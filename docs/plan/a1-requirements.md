@@ -329,7 +329,7 @@ case but a `RegistryError`):
 - `events[]`: `expiration` → `expiresAt`, `registration` → `registeredAt`. An unparsable date is rejected
   (fail closed). A missing date is null.
 - `status[]`: lowercased, kept only if it matches `^[a-z ]{1,64}$`, at most 20; anything else is dropped.
-- Registrar (Should 5): the entity whose `roles` contains `registrar`; its vCard `fn`, control characters
+- Registrar (Should 5): the entity whose `roles` contains `registrar`; its vCard `fn`, control and format characters (Unicode Cf)
   stripped, at most 120 characters.
 
 ### Health (`HealthClassifier`), in this order
@@ -389,7 +389,7 @@ controls and proofs, the response headers, and what is out of scope. In short:
 | Unit | `DomainName`: every rule above, plus the T7 and T8 attack datasets | Pest datasets |
 | Unit | `DomainListParser`: each separator and mixes of them, empty input, duplicates, valid and invalid mixed | datasets |
 | Unit | `RdapBootstrap`: picks the right URL; refuses `http`, user info, ports, unlisted hosts, `169.254.169.254`; bad file shape | a saved `dns.json` + edited copies |
-| Unit | `RdapDomainParser`: real .com and .org responses, wrong name, not a domain object, bad date, missing expiry, junk statuses, `<script>` and control characters in the registrar | `tests/fixtures/rdap/*.json` |
+| Unit | `RdapDomainParser`: real .com and .org responses, wrong name, not a domain object, bad date, missing expiry, junk statuses, `<script>`, control and format characters in the registrar | `tests/fixtures/rdap/*.json` |
 | Unit | `HealthClassifier`: 31, 30, 0 and −1 days; redemption with a future date; pending delete; no expiry; failed; never checked | a fixed "today" |
 | Unit | `ExpiryOrder`: each rule above, ties | plain arrays |
 | Unit | The serialised job contains only the row id | `serialize()` |
