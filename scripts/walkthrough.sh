@@ -8,7 +8,7 @@ cd "$(dirname "$0")/.."
 
 readonly RECORDING_DIR="e2e/report/walkthrough"
 readonly PUBLISHED_DIR="docs/walkthrough"
-readonly SOURCE_DIRS=(app bootstrap config database routes resources e2e)
+readonly SOURCE_DIRS=(app bootstrap config database routes resources tests e2e)
 
 github_url() {
     local remote="${1%.git}"

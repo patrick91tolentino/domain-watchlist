@@ -4,7 +4,6 @@ import {
     mkdirSync,
     readdirSync,
     readFileSync,
-    statSync,
     writeFileSync,
 } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -110,7 +109,9 @@ function readReferenced(ref, context) {
     }
     const source = context.readSource(filePath);
     if (source === null) {
-        return { problem: `${ref} names a file that doesn't exist` };
+        return {
+            problem: `${ref} names a file that doesn't exist in commit ${context.commit} (or isn't a regular file there)`,
+        };
     }
     const line = findSymbolLine(source, symbol);
     if (line === null) {
@@ -433,13 +434,37 @@ export function buildWalkthrough(input) {
     };
 }
 
-function readSourceFrom(root) {
+// Reads from the commit, not the working tree, so a symlink, an ignored or an untracked file can't be excerpted.
+export function readSourceAt(root, commit) {
+    const git = (args) =>
+        execFileSync('git', args, {
+            cwd: root,
+            encoding: 'utf8',
+            maxBuffer: 64 * 1024 * 1024,
+        });
     return (relativePath) => {
-        const fullPath = path.join(root, relativePath);
-        if (!existsSync(fullPath) || !statSync(fullPath).isFile()) {
+        const entries = git([
+            'ls-tree',
+            '-z',
+            '--end-of-options',
+            commit,
+            '--',
+            relativePath,
+        ])
+            .split('\0')
+            .filter((entry) => entry !== '');
+        const [meta, name] = (entries[0] ?? '').split('\t');
+        const [mode, type, object] = (meta ?? '').split(' ');
+        const regular = mode === '100644' || mode === '100755';
+        if (
+            entries.length !== 1 ||
+            name !== relativePath ||
+            type !== 'blob' ||
+            !regular
+        ) {
             return null;
         }
-        return readFileSync(fullPath, 'utf8');
+        return git(['cat-file', 'blob', object]);
     };
 }
 
@@ -470,7 +495,7 @@ export function buildFromDisk(options) {
         flowText: readFileSync(options.flow, 'utf8'),
         stateText: readFileSync(options.states, 'utf8'),
         template: readFileSync(path.join(HERE, 'page.html'), 'utf8'),
-        readSource: readSourceFrom(options.root),
+        readSource: readSourceAt(options.root, options.commit),
         changedFiles: options.changedFiles,
         repo: options.repo,
         commit: options.commit,

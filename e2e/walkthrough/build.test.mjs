@@ -1,7 +1,14 @@
 // oxlint-disable typescript/no-floating-promises -- node:test's runner awaits describe and it itself.
 import assert from 'node:assert/strict';
-import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, readFileSync, rmSync } from 'node:fs';
+import { execFileSync, spawnSync } from 'node:child_process';
+import {
+    existsSync,
+    mkdtempSync,
+    readFileSync,
+    rmSync,
+    symlinkSync,
+    writeFileSync,
+} from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { describe, it } from 'node:test';
@@ -11,6 +18,8 @@ import {
     buildFromDisk,
     buildWalkthrough,
     findSymbolLine,
+    readSourceAt,
+    resolveCode,
     reviewDirectly,
     toVttTime,
 } from './build.mjs';
@@ -521,7 +530,10 @@ describe('the sample', () => {
                 out,
                 changedFiles: ['app/Models/User.php'],
                 repo: REPO,
-                commit: COMMIT,
+                commit: execFileSync('git', ['rev-parse', 'HEAD'], {
+                    cwd: HERE,
+                    encoding: 'utf8',
+                }).trim(),
             });
             for (const file of [
                 'index.html',
@@ -537,6 +549,76 @@ describe('the sample', () => {
             }
         } finally {
             rmSync(out, { recursive: true, force: true });
+        }
+    });
+});
+
+function git(cwd, ...args) {
+    const identity = [
+        '-c',
+        'user.name=Test',
+        '-c',
+        'user.email=test@example.com',
+    ];
+    return execFileSync(
+        'git',
+        [...identity, '-c', 'commit.gpgsign=false', ...args],
+        {
+            cwd,
+            encoding: 'utf8',
+        },
+    ).trim();
+}
+
+function repositoryWithStrayFiles(root, outside) {
+    writeFileSync(
+        path.join(outside, 'secret.php'),
+        '<?php\nfunction secret() {}\n',
+    );
+    writeFileSync(path.join(root, 'routes.php'), '<?php\nfunction home() {}\n');
+    writeFileSync(path.join(root, '.gitignore'), '.env\n');
+    symlinkSync(
+        path.join(outside, 'secret.php'),
+        path.join(root, 'linked.php'),
+    );
+    git(root, 'init', '-q');
+    git(root, 'add', 'routes.php', '.gitignore', 'linked.php');
+    git(root, 'commit', '-q', '-m', 'test');
+    writeFileSync(path.join(root, '.env'), 'APP_KEY=base64:not-a-real-key\n');
+    writeFileSync(
+        path.join(root, 'untracked.php'),
+        '<?php\nfunction draft() {}\n',
+    );
+    return git(root, 'rev-parse', 'HEAD');
+}
+
+describe('reading the sources from the commit', () => {
+    it('refuses a symlinked, an ignored and an untracked file, and reads a committed one', () => {
+        const root = mkdtempSync(path.join(os.tmpdir(), 'walkthrough-repo-'));
+        const outside = mkdtempSync(
+            path.join(os.tmpdir(), 'walkthrough-outside-'),
+        );
+        try {
+            const commit = repositoryWithStrayFiles(root, outside);
+            const context = {
+                readSource: readSourceAt(root, commit),
+                repo: REPO,
+                commit,
+            };
+            assert.match(
+                resolveCode('routes.php#home', context).ref.excerpt,
+                /function home/,
+            );
+            for (const ref of ['linked.php', '.env', 'untracked.php']) {
+                assert.match(
+                    resolveCode(ref, context).problem ?? '',
+                    /names a file that doesn't exist in commit/,
+                    ref,
+                );
+            }
+        } finally {
+            rmSync(root, { recursive: true, force: true });
+            rmSync(outside, { recursive: true, force: true });
         }
     });
 });
