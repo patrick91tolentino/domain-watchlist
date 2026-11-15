@@ -7,7 +7,7 @@ become the README's "How I checked it works".
 Owner: the main session, in the main checkout, which is also the integrator: it alone changes frozen files.
 Time box: **45 minutes**, 20 of them for the review.
 Started: 2026-11-15 14:47
-Finished:
+Finished: 2026-11-15 16:08
 
 **Exit gate:** merged `main` passes `composer qa` and `node --test e2e/walkthrough/`; the end-to-end suite is
 green **twice in a row**; every sabotage check is caught; the drills and the ground truth are recorded below;
@@ -121,9 +121,13 @@ directly has been checked, and every finding is fixed and recorded below.
   `--build-only` (`31f8a56`): from the local file the track loads its 11 cues with no console error, and
   jsDelivr is still the only host requested. Nothing changed what the app does, so no new recording.
 
-- [ ] **4.9 Record and clean up.** Fill in the Results. Remove the worktrees (`git worktree remove ../dw-core`,
+- [x] **4.9 Record and clean up.** Fill in the Results. Remove the worktrees (`git worktree remove ../dw-core`,
   and the same for the other three) and delete the merged branches (`git branch -d phase3/core` and so on).
   Commit: `docs(plan): record the verification results`
+  Done: Results filled in. The four worktrees removed with `git worktree remove` (each was clean; the human
+  accepted losing each folder's ignored `.claude/settings.local.json`; main's stays); `git worktree list` shows
+  only the main checkout and no `dw-*` folder is left. **The `phase3/*` branches are kept** (the human's
+  decision), so `git branch -d` wasn't run. Exit gate below.
 
 **Optional, only if ahead:** Should 1, Refresh selected with the 5-minute cooldown (a new route on `main`, then
 the button). Commit: `feat(watchlist): refresh selected domains`
@@ -136,11 +140,13 @@ says so.
 
 | Suite | Count | Result |
 |---|---|---|
-| Unit | 133 | green (after 4.1's fixes) |
-| Feature | 182 | green (after 4.1's fixes) |
+| Unit | 133 | green (at the end of Phase 4) |
+| Feature | 182 | green (at the end of Phase 4) |
 | Arch | 9 | green (8 after 4.1's fixes; 9 with `AsciiCaseTest` from 4.4) |
+| Walkthrough builder (`node --test e2e/walkthrough/`) | 57 | green (56 merged; 57 with Finding 57's test) |
 | End-to-end, run 1 | 9 (smoke 2, edges 6, tour 1 with s1–s11) | green, 23.8 s |
 | End-to-end, run 2 | 9 | green, 21.6 s |
+| End-to-end, at the end of Phase 4 | 9 | green, 21.3 s (no app code changed since run 2; run again for the gate) |
 
 ### Sabotage checks
 
@@ -314,3 +320,13 @@ was in front of them, not a separate verdict per row.
   s4 (0.9 s) and s5 (1.6 s) are short, and "Checking…" shows only at s4's end and s5's start; s9 keeps its title
   "Remove two, confirmed" (the D9 box's label) though it also empties the list; in recording mode the limiter's
   window can restart, so s10's refused write may come later than the 11th; Review directly lists 79 files.
+
+- **2026-11-15 16:08. Phase 4 done.** Last step: 4.9. Exit gate: `composer qa` green (324 tests: Unit 133,
+  Feature 182, Arch 9) and `node --test e2e/walkthrough/` 57/57 on `main`; the end-to-end suite green twice in a
+  row in 4.3 and once more at the end (9/9); all eight sabotage checks caught (row 4 after `e7eaeed`); drills
+  and ground truth recorded (the network drill simulated, as the human decided); the walkthrough recorded and
+  rebuilt; the review done ("review ok"). Every finding is fixed except row 51, a known limitation the human
+  chose not to fix (limits unchanged), and the AI review findings rejected with reasons (rows 14, 27, 37, 46).
+  Worktrees removed; the `phase3/*` branches kept. Next: Phase 5 (`phase-5-handover.md`). For the README: the
+  "refresh selected" cut, Finding 51 as a known limitation, the network drill as a simulation, and `npm ci` in
+  `e2e/` before `./scripts/e2e.sh`. No open questions.
