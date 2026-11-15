@@ -9,6 +9,7 @@ use App\Rdap\RdapClient;
 use App\Watchlist\DomainName;
 use GuzzleHttp\Exception\ResponseTransferException;
 use GuzzleHttp\Promise\Create;
+use GuzzleHttp\Psr7\PumpStream;
 use GuzzleHttp\Psr7\Response as Psr7Response;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
@@ -108,6 +109,27 @@ it('refuses a body over the cap even without a Content-Length (T11)', function (
     fakeRegistry(Http::response($body . str_repeat(' ', 256 * 1024 + 1 - strlen($body))));
 
     expect(lookUpGoogle())->toEqual(LookupResult::failed(LookupFailure::ResponseTooLarge));
+});
+
+it('stops reading a body with no Content-Length one byte past the cap (T11)', function (): void {
+    $pulled = 0;
+    $tenMegabytes = new PumpStream(function (int $length) use (&$pulled): string|false {
+        $chunk = min($length, 10 * 1024 * 1024 - $pulled);
+        $pulled += $chunk;
+
+        return $chunk > 0 ? str_repeat(' ', $chunk) : false;
+    });
+    fakeRegistry(fn() => Create::promiseFor(new Psr7Response(200, [], $tenMegabytes)));
+
+    expect(lookUpGoogle())->toEqual(LookupResult::failed(LookupFailure::ResponseTooLarge))
+        ->and($pulled)->toBe(256 * 1024 + 1);
+});
+
+it('records a 200 cut off mid-body as no answer (T13)', function (): void {
+    $cutOff = new PumpStream(fn(): string => throw new RuntimeException('Connection reset by peer'));
+    fakeRegistry(fn() => Create::promiseFor(new Psr7Response(200, [], $cutOff)));
+
+    expect(lookUpGoogle())->toEqual(LookupResult::failed(LookupFailure::NoAnswer));
 });
 
 it('accepts a body of exactly the cap', function (): void {

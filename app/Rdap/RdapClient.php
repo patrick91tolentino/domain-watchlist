@@ -5,11 +5,13 @@ declare(strict_types=1);
 namespace App\Rdap;
 
 use App\Watchlist\DomainName;
+use GuzzleHttp\Psr7\Utils;
 use Illuminate\Config\Repository as Config;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\Factory as Http;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
+use RuntimeException;
 
 /**
  * GET {base}domain/{name}, with each answer mapped to a LookupResult as in A1's "Lookup" table
@@ -35,6 +37,7 @@ final class RdapClient
 
         try {
             $response = $this->http
+                ->withOptions(['stream' => true])
                 ->withHeaders(['Accept' => 'application/rdap+json', 'User-Agent' => self::USER_AGENT])
                 ->connectTimeout($this->config->integer('watchlist.connect_timeout_seconds'))
                 ->timeout($this->config->integer('watchlist.timeout_seconds'))
@@ -57,17 +60,32 @@ final class RdapClient
             $status === 404 => LookupResult::notRegistered(),
             $status === 429 => LookupResult::failed(LookupFailure::RateLimitedByRegistry),
             $status !== 200 => LookupResult::failed(LookupFailure::RegistryError, $status),
-            $this->isTooLarge($response) => LookupResult::failed(LookupFailure::ResponseTooLarge),
-            default => $this->parsed($response->body(), $domain),
+            default => $this->resultFromBody($response, $domain),
         };
     }
 
-    private function isTooLarge(Response $response): bool
+    private function resultFromBody(Response $response, DomainName $domain): LookupResult
     {
         $limit = $this->config->integer('watchlist.max_response_bytes');
         $declared = $response->header('Content-Length');
+        if ($declared !== '' && (int) $declared > $limit) {
+            return LookupResult::failed(LookupFailure::ResponseTooLarge);
+        }
 
-        return ($declared !== '' && (int) $declared > $limit) || strlen($response->body()) > $limit;
+        // The body is streamed, so reading one byte past the cap refuses a larger answer without
+        // ever holding it in memory (T11).
+        $stream = $response->toPsrResponse()->getBody();
+        try {
+            $body = Utils::copyToString($stream, $limit + 1);
+        } catch (RuntimeException) {
+            return LookupResult::failed(LookupFailure::NoAnswer);
+        } finally {
+            $stream->close();
+        }
+
+        return strlen($body) > $limit
+            ? LookupResult::failed(LookupFailure::ResponseTooLarge)
+            : $this->parsed($body, $domain);
     }
 
     private function parsed(string $body, DomainName $domain): LookupResult
