@@ -43,7 +43,7 @@ Create or edit only these, plus this phase file (its checkboxes, `Done:` notes, 
   Commit: `feat(security): add the security headers and CSP`
   Done: `composer qa` green, 166 tests; `tests/Feature/Security/SecurityHeadersTest.php` (6) checks every header on `/login` and `/watchlist`, the nonce on every executable script tag, no `X-Powered-By`, no font link, the Vite origin only with a hot file (T4, T13, T17).
 
-- [ ] **B2 Rate limits.** The limiters exist since Phase 2; wire up the rest:
+- [x] **B2 Rate limits.** The limiters exist since Phase 2; wire up the rest:
     - Registration: if `validation.md` V12 says Fortify doesn't throttle it, apply the `registration` limiter
       in `CreateNewUser` (a validation error when it's hit).
     - In `bootstrap/app.php`: a `ThrottleRequestsException` on an Inertia **write** comes back as a redirect to
@@ -54,6 +54,7 @@ Create or edit only these, plus this phase file (its checkboxes, `Done:` notes, 
   minute redirects with the flash; the 61st read gets 429.
   Check: `composer qa`.
   Commit: `feat(security): rate-limit registration and the watchlist`
+  Done: `composer qa` green, 171 tests; `tests/Feature/Security/RateLimitTest.php` (5): 6th failed login 429, 4th registration a validation error, 11th Inertia write redirects with `rateLimitedFor` 60, a non-Inertia write and the 61st read keep 429 (T10, T12).
 
 - [ ] **B3 Add pasted domains.**
     - `AddDomainsRequest`: `paste` required, a string, at most `pasteCharacters`. Its `after()` hook parses once
