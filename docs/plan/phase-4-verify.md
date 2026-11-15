@@ -46,9 +46,12 @@ directly has been checked, and every finding is fixed and recorded below.
   (e.g. sourceforge.net expires 2027-08-08, wikipedia.org 2027-01-13, mozilla.org 2027-01-23; the random name
   Not registered). `composer dev` stopped afterwards, `public/hot` removed.
 
-- [ ] **4.3 The end-to-end suite.** `./scripts/e2e.sh` (`composer qa` in 4.1 built the assets). Fix each failure
+- [x] **4.3 The end-to-end suite.** `./scripts/e2e.sh` (`composer qa` in 4.1 built the assets). Fix each failure
   in its own commit (`fix(<area>): …`) and re-run. Once it's green, run it **once more**, to catch flaky tests.
   Record the result below.
+  Done: the first run failed 2 of 9 (E10 and the tour at s9), both spec bugs, each fixed in its own commit
+  (Findings 54, 55: `01347a3`, `81c64cc`); then the full suite green **twice in a row**, 9/9 each (23.8 s and
+  21.6 s); s5's "Checking…" held both times; nothing left on 8081 or 8099.
 
 - [ ] **4.4 Sabotage checks.** For each row: break it, run the named checks, confirm they go **red**, then
   revert with `git checkout -- .`. Never commit a break. If nothing goes red, the check is too weak: strengthen
@@ -108,8 +111,8 @@ says so.
 | Unit | 133 | green (after 4.1's fixes) |
 | Feature | 182 | green (after 4.1's fixes) |
 | Arch | 8 | green (after 4.1's fixes) |
-| End-to-end, run 1 | | |
-| End-to-end, run 2 | | |
+| End-to-end, run 1 | 9 (smoke 2, edges 6, tour 1 with s1–s11) | green, 23.8 s |
+| End-to-end, run 2 | 9 | green, 21.6 s |
 
 ### Sabotage checks
 
@@ -208,6 +211,8 @@ Everything the gates, the AI reviews, the review briefs, the sabotage checks and
 | 51 | Integrator (3B's note) | **Known limitation, not fixed** (limits unchanged, the human's decision): two open tabs polling make 60 reads a minute, the read limit per user; the next read gets 429, and the page has no handler for a failed poll, so Inertia shows the 429 response in its error modal. A1 sizes polling at 30 a minute "well under" 60, which holds for one tab; it doesn't require more. For the README | — | — |
 | 52 | Integrator | The page title still fell back to "Laravel" when the build has no `VITE_APP_NAME` (left over from row 6) | `22f829c` | None (no frontend runner); checked by building with the variable empty |
 | 53 | Integrator | `scripts/e2e.sh` ran `npx playwright test`; without `e2e/node_modules`, npx runs whatever Playwright it finds or installs (without asking when not on a terminal), outside the lockfile and the audit. Approved by the human as a T15 addition | `90fb073` | None automated (shell). Checked on a scratch copy of the script: without the bin it refuses (exit 1) before writing anything; with it, it goes on to the next guard. `npx --no-install` in a folder without Playwright refuses to install it |
+| 54 | 4.3, first end-to-end run | E10 failed: Playwright follows a 302 with the same method and body, so the forged DELETE, redirected to its own URL, repeated ten times until the write limit answered 429 (ten `count: 0` log lines) | `01347a3` | E10 now sends it without following redirects and asserts the 302 back to the watchlist |
+| 55 | 4.3, first end-to-end run | The tour failed at s9: the polite live region (3B finding 7, row 21) carries the same words as the visible "Removed 2 domains.", so the text locator matched two elements | `81c64cc` | Tour s9 checks the visible message, not the live region |
 
 ### Review
 
