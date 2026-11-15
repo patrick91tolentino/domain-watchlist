@@ -5,7 +5,7 @@ Registry lookups, the health and ordering rules, and the queued job. Pure logic 
 Owner: the **core** session, in worktree `../dw-core`, branch `phase3/core`. Time box: **50 minutes**, the last 8 for the AI
 review.
 Started: 2026-11-15 12:53
-Finished:
+Finished: 2026-11-15 13:48
 
 **Exit gate:** `composer qa` green in this worktree; steps A1–A6 committed; the AI review done; the Review brief
 written.
@@ -103,9 +103,11 @@ Read-only for this track: everything Phase 2 froze, including the real fixtures 
   Done: 3 arch tests (the container helpers banned too; `App\Http` also can't use `RdapBootstrap` or `Illuminate\Http\Client`);
   a `config()` call or a `Cache` facade put into `HealthClassifier` fails the purity test; `composer qa` green, 260 tests.
 
-- [ ] **A7 Gate.** `composer qa` green. Run the **AI review** (see "How the build is checked" in
+- [x] **A7 Gate.** `composer qa` green. Run the **AI review** (see "How the build is checked" in
   `README.md`) and fix what it confirms. Fill in `Finished:`, write the **Review brief** below, and add a
   Handover entry: "ready to merge", plus the test count. Commit: `docs(plan): hand over phase 3A at step A7`
+  Done: `composer qa` green, 267 tests; AI review done in a fresh session, 4 findings fixed with tests (`44224ed`,
+  `83ebbf0`, `3fbb46b` + `30dc30d`, `ef20096`), 8 rejected with reasons; Review brief below.
 
 **Optional, only if ahead** (Should 2): `php artisan watchlist:lookup <domain>` prints one lookup and its health,
 without the queue. Commit: `feat(watchlist): add a lookup command for manual checks`
@@ -116,12 +118,82 @@ Written at the gate, for the human who reviews this track before it's merged.
 
 | File | What it does, in one line | Implements (an A1 rule, or an A3 state or transition) | Proved by |
 |---|---|---|---|
+| `app/Rdap/RdapDomainParser.php` | Decoded RDAP JSON → sanitised `DomainRecord`, or `UnexpectedRdapResponse` | A1 "Parsing"; D6 "Domain object, same name, valid dates?"; T4, T11 | `RdapDomainParserTest`: the two real-fixture tests; "refuses an answer it must not trust (T11)"; "refuses a date that is present but not strict RFC 3339 (T11)"; both "keeps a missing expiry date as null" tests; "lowercases statuses with ASCII rules before filtering them (T8, T11)"; "keeps only lower-case statuses of letters and spaces, at most 20 (T11)"; "strips control and format characters, U+202E included … (T4, T11)"; "caps the registrar name at 120 characters (T11)" |
+| `app/Rdap/UnexpectedRdapResponse.php` | The parser's refusal; its message is for developers and is never shown or stored | A1 "Parsing"; D6 "Unknown: unexpected answer" | "refuses an answer it must not trust (T11)" (thrown); `RdapClientTest` "maps each failure to a fixed LookupFailure (T13)", case "an answer for another name" (mapped to `UnexpectedResponse`) |
+| `app/Rdap/RdapBootstrap.php` | Extension → RDAP base URL from IANA's file: shape check, cached (not after a failed load), first URL that is `https`, without user info or port, on an allow-listed host; the `RDAP_*` overrides only in `local`, `testing`, `e2e` | A1 "Lookup" 1–2; D6 "Bootstrap file loaded and well formed?", "URL is https, no user or port, host on the allow-list?"; T6, T19 | `RdapBootstrapTest`: "finds the RDAP base URL for each extension in the real IANA file"; "caches the file, so a second lookup makes no request" (asserts the cache hit, **not** the 24-hour lifetime); "does not cache a failed load"; "treats a file of the wrong shape as unavailable, and does not cache it" (7 shapes); "refuses a URL that is not https on an allow-listed host with no user or port (T6)" (8 URLs); "takes the first URL that passes …"; "uses the end-to-end overrides outside production"; "still refuses plain http and a port outside production without RDAP_ALLOW_HTTP"; "ignores every override in production … (T19)"; "refuses plain http and a port in production even on an allow-listed host … (T19)" |
+| `app/Rdap/RdapClient.php` | `GET {base}domain/{name}` with the RDAP `Accept` header and a User-Agent, no redirects, the body streamed and read to one byte past 256 KB, each answer mapped to a `LookupResult` | A1 "Lookup" 3–4 and its table; D6 every outcome; D3 "Looking up" → Registered / Not registered / Unknown; T6, T11, T13 | `RdapClientTest`: "returns the parsed record for a 200 the parser accepts"; "asks for RDAP JSON with a User-Agent naming the app and its repo"; "reads a 404 with an empty body as not registered (V6)"; "maps each failure to a fixed LookupFailure (T13)" (429, 500, 503, 204, connection error, invalid JSON, not an object, wrong name); "records an error answer cut off mid-body as no answer, without throwing (T13)" (500, 404); "records a 200 cut off mid-body as no answer (T13)"; "does not follow a redirect, and records it as a registry error (T6)"; the three size tests and "stops reading a body with no Content-Length one byte past the cap (T11)"; "takes the cap from config"; "reports no RDAP server when the bootstrap is unavailable …". **No test asserts the 3 s connect and 5 s total timeouts.** |
+| `app/Watchlist/HealthClassifier.php` | (snapshot, today) → `HealthReport`, the rules in A1's order; the 30-day threshold from config through `#[Config]` | A1 "Health" 1–5; D7; D3 Registered: OK / Expiring soon / Expired / In redemption, "Registered, no expiry date", Not registered, Unknown, Queued (never checked) → Pending | `HealthClassifierTest`: "classifies by whole UTC days left" (31, 30, 0 twice, −1, −12); "counts days in UTC whatever the timezone of today"; "marks a domain in redemption or pending delete as expired, whatever its date"; "is unknown when the registry publishes no expiry date"; "is pending when the domain was never checked"; "is not registered after a 404"; "is unknown with the failure as the reason, even with earlier good data kept"; "puts the status code into a registry error reason"; "takes the expiring-soon threshold from config when resolved from the container" |
+| `app/Watchlist/ExpiryOrder.php` | Sorts the rows: in redemption, by UTC expiry date, then undated (Pending, Unknown), then Not registered; ties by name | A1 "Sorting" 1–4 | `ExpiryOrderTest`: one test per rule; "breaks ties by name" (in redemption, dated, not registered; the undated rows' name order is asserted in "puts undated rows after dated ones, and not registered last"); "treats expiries on the same UTC date as a tie, broken by name"; "returns an empty list unchanged" |
+| `app/Jobs/CheckWatchedDomain.php` | Reloads the row by id, looks it up, records the outcome with `forceFill`, always clears `check_queued_at`; `RateLimited('rdap')`, `retryUntil` and `$timeout` from config, `$maxExceptions = 1`, `$failOnTimeout`; `failed()` records `CheckDidNotFinish` | A1 "Background checks" and the data model; D4 Running → Skipped / Recorded, Waiting → Rate limited, Failed → Recorded; D3 Looking up → Registered / Not registered / Unknown, Queued → Unknown, "Queued → removed, the job finds no row"; T10, T18 | `CheckWatchedDomainTest`: "records a registered domain …"; "clears the record when the domain is no longer registered"; "keeps the last good data after a failed lookup, and the status code of a registry error"; "clears an earlier status code on any outcome but a registry error"; "exits quietly when the row was removed"; "records that the check did not finish when the job fails …"; "carries only the row id in its payload (T18)"; "is unique per row … (T10)"; "waits in the queue once the registry lookup limit is reached (T10)"; "retries until a deadline from config … (V9)". That last test asserts the **property values** only (`retryUntil`, no `$tries`, `$timeout`, `$maxExceptions`, `$failOnTimeout`), **not** that a worker fails the job on a crash or timeout: that is for Phase 4's end-to-end run |
+| `tests/Arch/PurityTest.php` | `App\Watchlist` and `RdapDomainParser` use no facades, `Illuminate\Http`, `Illuminate\Database` or container helpers; `App\Http` uses neither `RdapClient`, `RdapBootstrap`, the `Http` facade nor `Illuminate\Http\Client` | A1 "Architecture" rules; D1 | Itself. Putting a `config()` call or a `Cache` facade into `HealthClassifier` fails it (checked by hand at A6) |
+| `tests/fixtures/rdap/edited/*.json` (7) | Copies of the real answers, each changed only in the field under test (made with `jq`) | A1 "Testing" | Used by `RdapDomainParserTest` and `RdapClientTest` |
+| The seven test files above | The tests listed in this table | — | `composer qa`: 267 tests |
+| `docs/plan/phase-3a-core.md` | This track's progress, brief, questions and handover | — | — |
 
 **AI review findings** (`/code-review` and `/security-review`), each with its fix commit, or why it was
 rejected:
 
+The review ran in a fresh session on `main...phase3/core`. The `security-review` skill couldn't run: it needs
+`origin/HEAD`, which this unpushed repo lacks, so the reviewer applied its method by hand. The reviewer also
+confirmed by mutation testing that removing each of these fails a test: `withoutRedirecting()`, both size checks,
+the user-info and port checks, the `setting()` and `hosts()` production guards, the Cf stripping, the 120 cap, the
+status pattern's `D`, the 20-status slice, the `ldhName` and `objectClassName` checks, the date `getLastErrors`
+check, ASCII lowercasing, clearing `check_queued_at`, keeping the last good data, and `ShouldBeUnique`/`uniqueId`.
+
+Confirmed and fixed, each with a test that failed before the fix:
+
+1. **Medium, T11: the 256 KB cap applied only after the whole body was in memory** (`RdapClient`). The reviewer
+   measured a 328 MB peak on a 300 MB answer with no Content-Length; under `memory_limit=128M` the worker dies and
+   the job retries until `retryUntil`. Fixed in `ef20096`: the body is streamed and read to one byte past the cap;
+   Content-Length stays as a fast path. Test: "stops reading a body with no Content-Length one byte past the cap
+   (T11)" (it pulled all 10,485,760 bytes before the fix), plus "records a 200 cut off mid-body as no answer (T13)"
+   for the new read path. Checked by hand against a local server: the real fixture still parses, a 300 MB answer is
+   refused at a 28 MB peak under `memory_limit=128M`, and a 302 is still not followed.
+2. **Medium, T19: the production test didn't prove "https and no port"**: every URL in it was already refused by
+   the allow-list, so removing `$this->overridesAllowed() &&` from `allowsHttp()` left it green. Fixed in
+   `44224ed` (test only): "refuses plain http and a port in production even on an allow-listed host, with
+   RDAP_ALLOW_HTTP set (T19)" fails with that guard removed and passes with it.
+3. **Low–Medium, T13/T18/D4: a cut-off 4xx/5xx answer escaped `lookup()`** as a `RequestException`: the job
+   failed as `CheckDidNotFinish`, and the exception message carried part of the RDAP body into the log and
+   `failed_jobs`. Fixed in `3fbb46b`: it records `NoAnswer`, as a dropped connection does; the message is never
+   used. Test: "records an error answer cut off mid-body as no answer, without throwing (T13)" (500 and 404); before
+   the fix it threw. **Process slip:** `3fbb46b` was committed while Pint failed on that line (my command chain
+   didn't stop on the failed check); `30dc30d` fixes the formatting, and every later commit was gated on the
+   check's exit code.
+4. **Low, A1 Sorting rule 4: same-day expiries were ordered by time of day, not by name.** Fixed in `83ebbf0`: the
+   key is the UTC calendar date, the basis of days left. Test: "treats expiries on the same UTC date as a tie,
+   broken by name" (failed before the fix).
+
+Rejected, with the reasons (I agree with each):
+
+- `WatchedDomain::find()` in the job: A1 exempts the worker from the "start from the user's relation" rule, and
+  PHPStan allows it only in `app/Jobs/*`.
+- No `$uniqueFor`: under the plan's worker, a killed job is re-reserved and ends in `failed()`, which releases the
+  unique lock.
+- `allowsHttp()` reading the frozen `watchlist.allow_http`: it is hard-coded `false`; T19 is about the environment
+  overrides, which are guarded.
+- No negative cache for a failed bootstrap load: the plan says a failed load isn't cached, and the global lookup
+  limit bounds the requests to IANA.
+- U+2028, U+2029 and no-break space kept in the registrar name: they are outside Cc and Cf, and React renders them
+  as whitespace.
+- "(HTTP )" when a `RegistryError` has no status: unreachable, since the client always keeps the code.
+- Lower-case `t` and `z` in dates rejected: strict parsing, failing closed (T11).
+- The parser's limits (20, 64, 120) as class constants, not config: a plan conflict (config is frozen, the parser
+  must stay pure), not a defect.
+
 **Least sure about** (up to three places, each with its file and line, where the plan was unclear or the code
 had to guess):
+
+1. `app/Rdap/RdapClient.php:40` and `:79`: `['stream' => true]` sends lookups through Guzzle's stream handler
+   instead of curl. The tests use `Http::fake`, which never runs that handler; I checked it by hand (fixture
+   parsed, 300 MB refused at 28 MB, 302 not followed), but no test covers the 3 s connect and 5 s total timeouts
+   or TLS verification under it. The job's 30 s `$timeout` is the backstop.
+2. `app/Jobs/CheckWatchedDomain.php:33–35`: D4's "crash or 30 s timeout → Failed" rests on `$maxExceptions = 1`
+   and `$failOnTimeout = true` under `queue:listen --tries=1` with `retryUntil` (V9). The test checks the values,
+   not a worker run. Also `failed()` (line 122) sets `last_checked_at` even when the queue gave up without a lookup.
+3. `app/Watchlist/ExpiryOrder.php:50` and `app/Watchlist/HealthClassifier.php:40`: a failed row that kept an
+   earlier expiry date sorts with the undated rows, and `daysLeft` is null for In redemption and Unknown. That is
+   my reading of A1 ("Then rows with no date: Pending and Unknown"); 3B's page relies on it.
 
 ## Open questions
 
@@ -143,3 +215,7 @@ had to guess):
   The parser already follows the human's answers: Cf stripped, a missing `eventDate` gives null, statuses
   lowercased with ASCII rules before the filter. Once `main` is merged, run `composer qa`, tick A1 and commit
   it. Surprise: the Laravel arch preset bans exceptions outside `App\Exceptions`. Open question: the merge.
+
+- **2026-11-15 13:48.** Last step: A7, the gate. **Ready to merge.** `composer qa` green, 267 tests (107 added by this
+  track). The AI review's four confirmed findings are fixed, each with a test; the rest are rejected with reasons
+  in the Review brief. Surprise: `3fbb46b` went in with Pint failing, fixed in `30dc30d`. No open questions.
