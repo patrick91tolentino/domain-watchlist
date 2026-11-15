@@ -92,7 +92,7 @@ Create or edit only these, plus this phase file (its checkboxes, `Done:` notes, 
   Commit: `feat(watchlist): serve the watchlist page data`
   Done: `composer qa` green, 198 tests; `tests/Feature/Watchlist/WatchlistPageTest.php` (7): only your own rows (T1); every contract key typed, dates ISO 8601 `Z`; flashes and config limits passed; `checking` follows `check_queued_at`; a reload of `domains` alone; the same query count for 1 and 200 rows.
 
-- [ ] **B6 The page**, built to **A2**: the layouts, every screen state S0–S9, the badges, the copy deck word
+- [x] **B6 The page**, built to **A2**: the layouts, every screen state S0–S9, the badges, the copy deck word
   for word, the interaction details and the accessibility checklist, using the components A2 lists. It follows
   the page state machine (D8 in A3) and the UI contract in `a1-requirements.md`, with every `data-testid`:
   the paste form (with `paste-error`, and `rejectedInput` put back in the box); the summary, with invalid
@@ -104,6 +104,7 @@ Create or edit only these, plus this phase file (its checkboxes, `Done:` notes, 
   `<img src=x onerror=alert(1)>.com` and see it as text, with no alert; remove two rows; no CSP errors in the
   console; look at 375 px and 1280 px wide; tick through A2's accessibility checklist.
   Commit: `feat(watchlist): add the watchlist page`
+  Done: `composer qa` green, 202 tests (`HomePathTest`: login lands on `/watchlist`); the human checked the page: ok. Ownership exception, approved by the human: the six `route('dashboard', ...)` assertions in `tests/Feature/Auth/{Authentication,Registration,EmailVerification,VerificationNotification}Test.php` now expect `watchlist.index`, for the new home path. Human-accepted additions to the copy deck: the registration-limit message, the "Last confirmed" column header, a fixed number of seconds (no countdown) in the rate-limit message, and the relative times ("just now", "N min ago", "today", "1 day"). `SecurityHeadersTest` now ignores a running Vite dev server.
 
 - [ ] **B7 Seeders.** `DemoSeeder`: the two demo users and their domains from `a1-requirements.md`, verified,
   idempotent, each new row queued. `E2eSeeder`: `e2e-1@example.com` … `e2e-12@example.com`, verified, no

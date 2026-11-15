@@ -6,6 +6,11 @@ use App\Models\User;
 use Illuminate\Foundation\Vite;
 use Illuminate\Testing\TestResponse;
 
+beforeEach(function (): void {
+    // The policy must not depend on whether a developer's Vite server happens to be running.
+    app(Vite::class)->useHotFile(storage_path('framework/testing/no-vite-hot-file'));
+});
+
 function expectSecurityHeaders(TestResponse $response): void
 {
     $response->assertOk()
