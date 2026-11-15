@@ -50,7 +50,6 @@ export default function Watchlist(props: WatchlistPageProps) {
                     onNothingLeftToFix={closeAfterAdd}
                     onClosed={restoreFocus}
                     perPaste={props.limits.perPaste}
-                    rateLimitedFor={props.rateLimitedFor}
                 />
             </div>
         </>

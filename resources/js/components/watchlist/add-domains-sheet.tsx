@@ -25,7 +25,6 @@ type Props = {
     onNothingLeftToFix: () => void;
     onClosed: () => void;
     perPaste: number;
-    rateLimitedFor: number | null;
 };
 
 function useAddForm(
@@ -34,6 +33,8 @@ function useAddForm(
 ) {
     const form = useForm({ paste: '' });
     const [summary, setSummary] = useState<Summary | null>(null);
+    // This add's own rate limit; a remove's shows above the card only (A2 J6, S8).
+    const [rateLimitedFor, setRateLimitedFor] = useState<number | null>(null);
 
     function submit() {
         if (form.processing) {
@@ -46,6 +47,8 @@ function useAddForm(
             preserveScroll: true,
             onSuccess: (page) => {
                 const added = page.props.summary as Summary | null;
+                const wait = page.props.rateLimitedFor as number | null;
+                setRateLimitedFor(added ? null : wait);
 
                 // A rate-limited add comes back with no summary: the text and the sheet stay.
                 if (!added) {
@@ -69,7 +72,9 @@ function useAddForm(
         });
     }
 
-    return { form, summary, submit };
+    const onOpen = () => setRateLimitedFor(null);
+
+    return { form, summary, rateLimitedFor, submit, onOpen };
 }
 
 function SheetHeading() {
@@ -105,13 +110,13 @@ function SubmitFooter({ processing }: { processing: boolean }) {
 // A3 D8 AddSheet. The form state lives here, outside the sheet's content, so closing keeps the text.
 export function AddDomainsSheet(props: Props) {
     const input = useRef<HTMLTextAreaElement>(null);
-    const { form, summary, submit } = useAddForm(
+    const { form, summary, rateLimitedFor, submit, onOpen } = useAddForm(
         props.onNothingLeftToFix,
         input,
     );
     const message =
-        props.rateLimitedFor !== null ? (
-            <RateLimitAlert seconds={props.rateLimitedFor} />
+        rateLimitedFor !== null ? (
+            <RateLimitAlert seconds={rateLimitedFor} />
         ) : summary ? (
             <AddSummary summary={summary} />
         ) : null;
@@ -124,6 +129,7 @@ export function AddDomainsSheet(props: Props) {
                 className="w-full gap-0 border-line bg-surface shadow-sheet sm:max-w-[480px]"
                 onOpenAutoFocus={(event) => {
                     event.preventDefault();
+                    onOpen();
                     input.current?.focus();
                 }}
                 onCloseAutoFocus={(event) => {
