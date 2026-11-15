@@ -54,15 +54,22 @@ RDAP_BOOTSTRAP_URL=${registry_url}/dns.json
 RDAP_HOSTS=127.0.0.1
 RDAP_ALLOW_HTTP=true
 EOF
+# Laravel never overrides a variable that's already set, so anything exported in
+# this shell would beat .env.e2e: unset every key it sets, and DB_URL, which
+# would replace the database settings.
+while IFS='=' read -r key _; do
+    unset "$key"
+done < .env.e2e
+unset DB_URL
 # Laravel loads .env.e2e instead of .env for every command, and artisan serve
 # passes APP_ENV through to the server it starts (validation.md V9).
 export APP_ENV=e2e
 
-# Never wipe a database unless Laravel really loaded .env.e2e. Read into a
-# variable first: under pipefail, grep -q closing the pipe early can fail it.
-environment="$(php artisan env)"
-if [[ "$environment" != *'[e2e]'* ]]; then
-    refuse "Laravel didn't load .env.e2e (php artisan env doesn't report e2e), so the database is left alone."
+# Never wipe a database unless Laravel will use exactly this run's settings.
+expected="e2e|sqlite|${root}/database/e2e.sqlite|false"
+effective="$(php artisan tinker --execute='echo implode("|", [app()->environment(), config("database.default"), config("database.connections.sqlite.database"), var_export(config("app.debug"), true)]);')"
+if [[ "$effective" != "$expected" ]]; then
+    refuse "Laravel isn't set up for the e2e run (environment|connection|database|debug: $effective), so no database is touched."
 fi
 
 rm -f database/e2e.sqlite database/e2e.sqlite-wal database/e2e.sqlite-shm
