@@ -87,7 +87,8 @@ It ran well over the plan, for three reasons:
   equivalent; the end-to-end script and a merge from `main` were refused until I allowed them.
 
 **Cut for time:** the Should items. The first, refreshing selected domains, was cut, the first cut the plan
-names, so the four after it weren't started.
+names, so the four after it weren't started (the registrar's name is parsed and stored, but not shown as a
+column).
 
 **Where it departs from the plan**, each my decision and recorded in the phase files:
 
@@ -114,9 +115,10 @@ rows wait on "Checking…" and complete once one starts. The network drill was *
 registries behind a closed local port, because turning the network off would also have cut off the Claude session
 running it: the new domain showed Unknown, "No answer within 5 seconds", and the other rows kept their data.
 
-**AI review.** At the end of each part, a fresh Claude subagent that hadn't written it ran `/code-review` and
-`/security-review` on its changes. Each confirmed finding was fixed in its own commit, with a test where one
-could catch it; each rejected one is listed in the part's review brief with the reason.
+**AI review.** At the end of each part, a fresh Claude subagent that hadn't written it ran `/code-review` on its
+changes. `/security-review` couldn't run on a repo that had never been pushed (it needs `origin/HEAD`), so each
+reviewer applied its method to the diff by hand instead. Each confirmed finding was fixed in its own commit, with
+a test where one could catch it; each rejected one is listed in the part's review brief with the reason.
 
 **By hand.** I looked at the page twice in Phase 3 (before and after the redesign), ran the demo, and reviewed
 the [walkthrough](https://patrick91tolentino.github.io/domain-watchlist/walkthrough/) with "Pause before each
