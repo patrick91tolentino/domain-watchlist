@@ -150,11 +150,10 @@ had to guess):
 
 ## Open questions
 
-- **`hooks/use-appearance.tsx` can't be deleted yet (B6b).** The kit's `components/two-factor-setup-modal.tsx`
-  imports it to invert the 2FA QR code when the system theme is dark; that file isn't in B6b's list. Needed:
-  in it, remove the `useAppearance` import, the `const { resolvedAppearance } = useAppearance();` line and the
-  `style={{ filter: ... }}` on the QR `<img>`; then delete `hooks/use-appearance.tsx`. Until then, on a system
-  set to dark, the QR code shows inverted on the light page.
+- **`hooks/use-appearance.tsx` can't be deleted yet (B6b).** *Answered by the human:* the approved removal of
+  dark mode covers `components/two-factor-setup-modal.tsx`. Done in
+  `fix(ui): drop the last dark-mode switch from the two-factor setup`: the hook, its import and the QR code's
+  `filter` style are gone (the `<img>` and its `data:` URL stay); `LightOnlyTest` checks no source uses it.
 
 - **B7's check can't be run by this session.** `php artisan migrate:fresh --seed --force` was refused by the
   permission settings (as in Phase 2). B7's code is written and uncommitted: `database/seeders/DemoSeeder.php`,
