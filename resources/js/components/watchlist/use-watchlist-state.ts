@@ -95,7 +95,12 @@ export function useRemoval(selectedIds: number[], clear: () => void) {
             data: { ids: selectedIds },
             preserveScroll: true,
             onStart: () => setRemoving(true),
-            onSuccess: () => clear(),
+            // A rate-limited remove comes back with no count: the ticks stay for another try (D8).
+            onSuccess: (page) => {
+                if (page.props.removed !== null) {
+                    clear();
+                }
+            },
             onFinish: () => {
                 setRemoving(false);
                 setOpen(false);
