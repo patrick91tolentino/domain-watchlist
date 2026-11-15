@@ -46,8 +46,9 @@ final class ExpiryOrder
         }
 
         // An Unknown row may keep an earlier expiry date, but it has no days left, so it sorts as undated.
+        // Keyed on the UTC date, the basis of days left, so rows showing the same date tie on name.
         if ($report->daysLeft !== null && $expiresAt !== null) {
-            return [self::DATED, $expiresAt->getTimestamp(), $entry->name];
+            return [self::DATED, $expiresAt->utc()->startOfDay()->getTimestamp(), $entry->name];
         }
 
         return [self::UNDATED, 0, $entry->name];

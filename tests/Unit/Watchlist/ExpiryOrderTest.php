@@ -74,6 +74,15 @@ it('breaks ties by name', function (): void {
     expect(sortedNames($entries))->toBe(['c-redeem.com', 'd-redeem.com', 'a-same.com', 'b-same.com', 'y-gone.com', 'z-gone.com']);
 });
 
+it('treats expiries on the same UTC date as a tie, broken by name', function (): void {
+    $entries = [
+        orderEntry('a-late.com', LookupOutcome::Registered, '2027-05-05 23:00:00'),
+        orderEntry('b-early.com', LookupOutcome::Registered, '2027-05-05 01:00:00'),
+    ];
+
+    expect(sortedNames($entries))->toBe(['a-late.com', 'b-early.com']);
+});
+
 it('returns an empty list unchanged', function (): void {
     expect((new ExpiryOrder())->sort([]))->toBe([]);
 });
