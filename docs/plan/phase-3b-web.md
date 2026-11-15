@@ -106,12 +106,20 @@ Create or edit only these, plus this phase file (its checkboxes, `Done:` notes, 
   Commit: `feat(watchlist): add the watchlist page`
   Done: `composer qa` green, 202 tests (`HomePathTest`: login lands on `/watchlist`); the human checked the page: ok. Ownership exception, approved by the human: the six `route('dashboard', ...)` assertions in `tests/Feature/Auth/{Authentication,Registration,EmailVerification,VerificationNotification}Test.php` now expect `watchlist.index`, for the new home path. Human-accepted additions to the copy deck: the registration-limit message, the "Last confirmed" column header, a fixed number of seconds (no countdown) in the rate-limit message, and the relative times ("just now", "N min ago", "today", "1 day"). `SecurityHeadersTest` now ignores a running Vite dev server.
 
-- [ ] **B6b Redesign** (added after the first page review; the human approved the amended A2 in `d70beef`):
+- [x] **B6b Redesign** (added after the first page review; the human approved the amended A2 in `d70beef`):
   light only (the kit's Appearance setting and dark mode removed), the new tokens, logo and SVG favicon; adding
   moved into a right-side sheet (A2 "The add sheet", A3 D8 `AddSheet`, A1's new test ids); the landing page.
   Check: `composer qa`; **[you]** the real page against A2 and the approved mockup.
   Commits: `feat(ui): make the app light-only with the new tokens and logo`,
   `feat(watchlist): move adding into a side sheet`, `feat(ui): add the Domain Watchlist landing page`
+  Done: `composer qa` green after each commit, 209 tests at the end; `LightOnlyTest` (the Appearance page gives
+  404; light only; the SVG favicon alone), `LandingPageTest` (3), `SecurityHeadersTest` still green with no inline
+  theme script. The sheet's behaviour has no PHP test (no frontend runner): the end-to-end specs prove it; every
+  A1 test id is on its element. Ownership extension approved by the human for B6b: `app.css`, the logo, favicon
+  and binary icons, `welcome.tsx` and `welcome-backdrop.tsx`, the dark-mode and Appearance files, `sonner.tsx`,
+  the settings layout, `app.blade.php`, `routes/settings.php` and `EmailVerificationTest.php`.
+  `hooks/use-appearance.tsx` stays for now: the kit's `two-factor-setup-modal.tsx`, not in the list, still
+  imports it (see Open questions).
 
 - [x] **B7 Seeders.** `DemoSeeder`: the two demo users and their domains from `a1-requirements.md`, verified,
   idempotent, each new row queued. `E2eSeeder`: `e2e-1@example.com` … `e2e-12@example.com`, verified, no
@@ -141,6 +149,12 @@ rejected:
 had to guess):
 
 ## Open questions
+
+- **`hooks/use-appearance.tsx` can't be deleted yet (B6b).** The kit's `components/two-factor-setup-modal.tsx`
+  imports it to invert the 2FA QR code when the system theme is dark; that file isn't in B6b's list. Needed:
+  in it, remove the `useAppearance` import, the `const { resolvedAppearance } = useAppearance();` line and the
+  `style={{ filter: ... }}` on the QR `<img>`; then delete `hooks/use-appearance.tsx`. Until then, on a system
+  set to dark, the QR code shows inverted on the light page.
 
 - **B7's check can't be run by this session.** `php artisan migrate:fresh --seed --force` was refused by the
   permission settings (as in Phase 2). B7's code is written and uncommitted: `database/seeders/DemoSeeder.php`,
