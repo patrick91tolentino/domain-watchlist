@@ -17,43 +17,37 @@ import type { Health, WatchlistRow } from '@/types/watchlist';
 
 type BadgeStyle = { label: string; icon: LucideIcon; className: string };
 
-// Text uses the 700 shade where the 600 one is under 4.5:1 on white (amber, green).
+// A2 "Status badges": the fill's lightness follows urgency (solid red, amber, pale green).
 const STYLES: Record<Health, BadgeStyle> = {
     expired: {
         label: 'Expired',
         icon: CircleX,
-        className:
-            'border-red-600 bg-red-50 text-red-700 dark:border-red-400 dark:bg-red-950 dark:text-red-400',
+        className: 'border-danger bg-danger text-white',
     },
     expiring_soon: {
         label: 'Expiring soon',
         icon: Clock,
-        className:
-            'border-amber-600 bg-amber-50 text-amber-800 dark:border-amber-400 dark:bg-amber-950 dark:text-amber-400',
+        className: 'border-warning bg-warning text-warning-ink',
     },
     unknown: {
         label: 'Unknown',
         icon: CircleHelp,
-        className:
-            'border-gray-600 bg-gray-50 text-gray-700 dark:border-gray-400 dark:bg-gray-900 dark:text-gray-300',
+        className: 'border-line bg-surface-muted text-body',
     },
     pending: {
         label: 'Checking…',
         icon: Loader2,
-        className:
-            'border-blue-600 bg-blue-50 text-blue-700 dark:border-blue-400 dark:bg-blue-950 dark:text-blue-400',
+        className: 'border-brand-ring bg-brand-soft text-brand-hover',
     },
     ok: {
         label: 'OK',
         icon: CircleCheck,
-        className:
-            'border-green-600 bg-green-50 text-green-800 dark:border-green-400 dark:bg-green-950 dark:text-green-400',
+        className: 'border-success-line bg-success-soft text-success',
     },
     not_registered: {
         label: 'Not registered',
         icon: Minus,
-        className:
-            'border-slate-600 bg-transparent text-slate-700 dark:border-slate-400 dark:text-slate-300',
+        className: 'border-line-strong bg-surface text-ink-muted',
     },
 };
 
@@ -76,7 +70,7 @@ function Pill({
         <span
             data-testid={testId}
             className={cn(
-                'inline-flex w-fit items-center gap-1 rounded-md border px-2 py-0.5 text-xs font-medium whitespace-nowrap',
+                'inline-flex h-[22px] w-fit items-center gap-1 rounded-full border px-2 text-xs font-semibold whitespace-nowrap',
                 style.className,
             )}
         >
@@ -112,7 +106,10 @@ export function StatusBadge({ row }: { row: WatchlistRow }) {
     return (
         <Tooltip>
             <TooltipTrigger asChild>
-                <span tabIndex={0} className="w-fit rounded-md">
+                <span
+                    tabIndex={0}
+                    className="w-fit rounded-full outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
+                >
                     {pill}
                 </span>
             </TooltipTrigger>

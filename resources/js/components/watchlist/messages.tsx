@@ -1,15 +1,22 @@
-import { CircleAlert, CircleCheck, Info } from 'lucide-react';
+import { CircleAlert, CircleCheck, Info, Plus } from 'lucide-react';
+import type { MouseEvent } from 'react';
+import AppLogoIcon from '@/components/app-logo-icon';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { domainCount, secondsCount } from '@/components/watchlist/copy';
+import { cn } from '@/lib/utils';
 import type { AddSummary as Summary } from '@/types/watchlist';
+
+const ALERT =
+    'rounded-xl bg-surface shadow-card [&>svg]:size-5 [&>svg]:translate-y-0';
 
 export function AddSummary({ summary }: { summary: Summary }) {
     const invalidCount = summary.rejectedInput
         .split('\n')
         .filter((line) => line !== '').length;
+    const added = summary.added > 0;
     const parts = [
-        summary.added > 0 ? `Added ${summary.added}.` : 'Nothing added.',
+        added ? `Added ${summary.added}.` : 'Nothing added.',
         summary.alreadyListed > 0
             ? `${summary.alreadyListed} already on your list.`
             : null,
@@ -20,24 +27,21 @@ export function AddSummary({ summary }: { summary: Summary }) {
         <Alert
             role="status"
             data-testid="add-summary"
-            className={
-                summary.added > 0
-                    ? 'border-green-600 dark:border-green-400'
-                    : undefined
-            }
+            className={cn(ALERT, added ? 'border-success-line' : 'border-line')}
         >
-            {summary.added > 0 ? (
-                <CircleCheck aria-hidden="true" />
+            {added ? (
+                <CircleCheck aria-hidden="true" className="text-success" />
             ) : (
-                <Info aria-hidden="true" />
+                <Info aria-hidden="true" className="text-ink-muted" />
             )}
-            <AlertDescription className="text-foreground">
+            <AlertDescription className="text-body">
                 <p>{parts.filter((part) => part !== null).join(' ')}</p>
                 {summary.invalid.length > 0 && (
                     <ul data-testid="add-summary-invalid" className="list-none">
                         {summary.invalid.map((item) => (
                             <li key={item.entry} className="break-all">
-                                {item.entry}: {item.reason}
+                                <span className="font-mono">{item.entry}</span>:{' '}
+                                {item.reason}
                             </li>
                         ))}
                     </ul>
@@ -49,9 +53,9 @@ export function AddSummary({ summary }: { summary: Summary }) {
 
 export function RemovedAlert({ removed }: { removed: number }) {
     return (
-        <Alert role="status">
-            <CircleCheck aria-hidden="true" />
-            <AlertDescription className="text-foreground">
+        <Alert role="status" className={cn(ALERT, 'border-success-line')}>
+            <CircleCheck aria-hidden="true" className="text-success" />
+            <AlertDescription className="text-body">
                 Removed {domainCount(removed)}.
             </AlertDescription>
         </Alert>
@@ -63,26 +67,48 @@ export function RateLimitAlert({ seconds }: { seconds: number }) {
         <Alert
             role="alert"
             data-testid="rate-limit-message"
-            className="border-amber-600 dark:border-amber-400"
+            className={cn(ALERT, 'border-warning-line bg-warning-soft')}
         >
-            <CircleAlert aria-hidden="true" />
-            <AlertDescription className="text-foreground">
+            <CircleAlert aria-hidden="true" className="text-warning-icon" />
+            <AlertDescription className="text-warning-ink">
                 Too many requests. Try again in {secondsCount(seconds)}.
             </AlertDescription>
         </Alert>
     );
 }
 
-export function EmptyState() {
+type EmptyStateProps = {
+    onAdd: (event: MouseEvent<HTMLButtonElement>) => void;
+    underToolbar: boolean;
+};
+
+export function EmptyState({ onAdd, underToolbar }: EmptyStateProps) {
     return (
-        <Card data-testid="empty-state">
-            <CardContent className="flex flex-col gap-1 text-center">
-                <p className="font-medium">No domains yet.</p>
-                <p className="text-sm text-muted-foreground">
-                    Paste the domains you want to watch above. Expiry dates and
-                    statuses appear as each one is checked.
-                </p>
-            </CardContent>
-        </Card>
+        <div
+            data-testid="empty-state"
+            className={cn(
+                'flex flex-col items-center gap-2 px-4 py-12 text-center',
+                underToolbar && 'border-t border-line',
+            )}
+        >
+            <div className="flex size-12 items-center justify-center rounded-xl bg-brand-soft text-brand">
+                <AppLogoIcon aria-hidden="true" className="size-6" />
+            </div>
+            <p className="mt-2 text-base font-semibold text-ink">
+                No domains yet.
+            </p>
+            <p className="max-w-sm text-sm text-ink-muted">
+                Paste the domains you want to watch. Expiry dates and statuses
+                appear as each one is checked.
+            </p>
+            <Button
+                data-testid="empty-state-add"
+                className="mt-4 h-11 sm:h-10"
+                onClick={onAdd}
+            >
+                <Plus aria-hidden="true" />
+                Add domains
+            </Button>
+        </div>
     );
 }

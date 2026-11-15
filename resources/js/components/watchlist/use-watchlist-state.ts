@@ -1,5 +1,6 @@
 import { router, usePoll } from '@inertiajs/react';
 import { useEffect, useRef, useState } from 'react';
+import type { MouseEvent } from 'react';
 import { domainCount } from '@/components/watchlist/copy';
 import { destroy } from '@/routes/watchlist';
 import type { WatchlistRow } from '@/types/watchlist';
@@ -116,5 +117,36 @@ export function useRemoval(selectedIds: number[], clear: () => void) {
         confirm,
         toolbar,
         focusToolbar: () => toolbar.current?.focus(),
+    };
+}
+
+// A3 D8 AddSheet: focus goes back to the button that opened it, or to the header's button when that one is
+// gone or an add closed the sheet (A2, "The add sheet").
+export function useAddSheet() {
+    const [open, setOpen] = useState(false);
+    const headerButton = useRef<HTMLButtonElement>(null);
+    const opener = useRef<HTMLElement | null>(null);
+    const closedByAdd = useRef(false);
+
+    return {
+        open,
+        setOpen,
+        headerButton,
+        openFrom: (event: MouseEvent<HTMLButtonElement>) => {
+            opener.current = event.currentTarget;
+            closedByAdd.current = false;
+            setOpen(true);
+        },
+        closeAfterAdd: () => {
+            closedByAdd.current = true;
+            setOpen(false);
+        },
+        restoreFocus: () => {
+            const target =
+                !closedByAdd.current && opener.current?.isConnected
+                    ? opener.current
+                    : headerButton.current;
+            target?.focus();
+        },
     };
 }

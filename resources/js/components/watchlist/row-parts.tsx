@@ -46,7 +46,9 @@ export function RowStatus({ row }: { row: WatchlistRow }) {
                 {row.checking && row.health !== 'pending' && <CheckingBadge />}
             </div>
             {note && (
-                <span className="text-xs text-muted-foreground">{note}</span>
+                <span className="text-[13px] leading-[18px] text-ink-muted">
+                    {note}
+                </span>
             )}
         </div>
     );
@@ -58,7 +60,7 @@ export function ExpiryDays({ row }: { row: WatchlistRow }) {
     }
 
     return (
-        <span className="text-xs text-muted-foreground">
+        <span className="text-[13px] leading-[18px] text-ink-muted">
             {relativeDays(row.daysLeft)}
         </span>
     );
@@ -72,7 +74,7 @@ export function LastConfirmed({
     now: number;
 }) {
     if (row.lastConfirmedAt === null) {
-        return <span className="text-muted-foreground">—</span>;
+        return <span className="text-ink-muted">—</span>;
     }
 
     return (
@@ -81,7 +83,7 @@ export function LastConfirmed({
                 <time
                     tabIndex={0}
                     dateTime={row.lastConfirmedAt}
-                    className="rounded-sm"
+                    className="rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2"
                 >
                     {timeAgo(row.lastConfirmedAt, now)}
                 </time>
