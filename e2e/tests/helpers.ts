@@ -8,6 +8,8 @@ import { readFileSync } from 'node:fs';
 import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 
+import type { WatchlistPageProps } from '../../resources/js/types/watchlist';
+
 // E2eSeeder::PASSWORD (a1-requirements.md, "Demo data").
 export const PASSWORD = 'watchlist-demo';
 
@@ -52,6 +54,25 @@ export async function login(page: Page, userNumber: number): Promise<void> {
 export async function paste(page: Page, text: string): Promise<void> {
     await page.getByTestId('paste-input').fill(text);
     await page.getByTestId('add-button').click();
+}
+
+// Pastes, then returns the props of the page the add redirects to. Waiting for
+// that followed GET, not the redirect itself, means the page has its answer.
+export async function pasteAndReadProps(
+    page: Page,
+    text: string,
+): Promise<WatchlistPageProps> {
+    const followed = page.waitForResponse(
+        (response) =>
+            response.request().redirectedFrom()?.method() === 'POST' &&
+            new URL(response.url()).pathname === '/watchlist',
+    );
+    await paste(page, text);
+    const body = (await (await followed).json()) as {
+        props: WatchlistPageProps;
+    };
+
+    return body.props;
 }
 
 // A request made by hand, outside the page, with the session's CSRF token: what

@@ -6,6 +6,7 @@ import {
     expect,
     login,
     paste,
+    pasteAndReadProps,
     QUEUE_TIMEOUT,
     recording,
     test,
@@ -208,20 +209,13 @@ async function removeDomains(page: Page, recorder: Recorder) {
 }
 
 async function hitRateLimit(page: Page, recorder: Recorder) {
-    const message = page.getByTestId('rate-limit-message');
     for (let write = 1; write <= MAX_WRITES; write += 1) {
-        const answered = page.waitForResponse(
-            (response) =>
-                response.request().method() === 'POST' &&
-                new URL(response.url()).pathname === '/watchlist',
-        );
-        await paste(page, 'ok-e2e-test.com');
-        await answered;
-        if (await message.isVisible()) {
+        const props = await pasteAndReadProps(page, 'ok-e2e-test.com');
+        if (typeof props.rateLimitedFor === 'number') {
             break;
         }
     }
-    await expect(message).toHaveText(
+    await expect(page.getByTestId('rate-limit-message')).toHaveText(
         /^Too many requests\. Try again in \d+ seconds?\.$/,
     );
     // The first write of the loop added it back, so the list isn't empty.
