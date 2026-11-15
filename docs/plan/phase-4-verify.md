@@ -84,7 +84,7 @@ directly has been checked, and every finding is fixed and recorded below.
   extracted); the random name is a 404 at Verisign and Not registered in the app. `other@example.com`'s two rows
   are the same domains with the same dates.
 
-- [ ] **4.7 Record the walkthrough.**
+- [x] **4.7 Record the walkthrough.**
     1. In `e2e/walkthrough/narration.json`, fill in each step's `tests` and every `stateProofs` entry from the
        review briefs. Where a `code` symbol has a different name in the merged code, correct the narration;
        never rename the code to match it. Commit: `docs(walkthrough): point the narration at the tests`
@@ -92,6 +92,12 @@ directly has been checked, and every finding is fixed and recorded below.
        and run `./scripts/walkthrough.sh --build-only`.
 
   Commit: `docs(walkthrough): record the walkthrough`
+  Done: the narration points at 34 tests and 3 state proofs (`8c2b709`); explanations and tour cards follow the
+  run (`4e0b735`), then the recording (`cbac9dc`, `9ed7b80`); `./scripts/walkthrough.sh` recorded the tour
+  (passed, 43.1 s) and the builder built all 11 steps with no refusal, rebuilt with `--build-only` at `9ed7b80`.
+  Checked in Chromium from the local file: 11 chapters, both diagrams drawn, a chapter click seeks, "Pause before
+  each step" stops 1 ms before s7, and only `cdn.jsdelivr.net` is requested (Finding 57: the chapter track can't
+  load from a local file).
 
 - [ ] **4.8 The review.** **[you]** Open `docs/walkthrough/index.html` and turn on "Pause before each step".
   Time box: **20 minutes**.
@@ -167,12 +173,12 @@ says so.
 
 | Item | Value |
 |---|---|
-| Video length | |
-| Steps whose explanation was corrected to match the video | |
-| Code links the builder resolved | |
-| D3 states shown in the video / reached only by tests | |
-| Files under Review directly | |
-| Only fake data visible (T20) | |
+| Video length | 42.9 s, 11 chapters (s4 0.9 s and s5 1.6 s are the shortest) |
+| Steps whose explanation was corrected to match the video | 7 corrected: s2 and s3 (the paste box and the sheet's Add button are rung in s3, inside the sheet), s4, s8 and s10 (in the sheet), s5 (the first poll fills the rows in before the step ends), s9 (Select all then empties the list); 3 made precise: s1 and s11 (the users), s6 (the HTTP codes) |
+| Code links the builder resolved | 32 (28 `code` entries and 4 `%% source` lines), plus 34 test links and 3 state-proof links |
+| D3 states shown in the video / reached only by tests | 6 shown (Queued, Ok, Expired, InRedemption, NotRegistered, Unknown) / 2 by tests only (LookingUp, ExpiringSoon) |
+| Files under Review directly | 79, 4 of them deleted since the kit (the Appearance files) |
+| Only fake data visible (T20) | The builder's privacy check passed; the page holds no local path and no address but `e2e-1@` and `e2e-2@example.com`; the 11 screenshots show only fake names and "E2E user 1/2". The video itself is for the human's look in 4.8 |
 
 ### Findings
 
@@ -237,6 +243,7 @@ Everything the gates, the AI reviews, the review briefs, the sabotage checks and
 | 54 | 4.3, first end-to-end run | E10 failed: Playwright follows a 302 with the same method and body, so the forged DELETE, redirected to its own URL, repeated ten times until the write limit answered 429 (ten `count: 0` log lines) | `01347a3` | E10 now sends it without following redirects and asserts the 302 back to the watchlist |
 | 55 | 4.3, first end-to-end run | The tour failed at s9: the polite live region (3B finding 7, row 21) carries the same words as the visible "Removed 2 domains.", so the text locator matched two elements | `81c64cc` | Tour s9 checks the visible message, not the live region |
 | 56 | 4.4, sabotage row 4 | `mb_strtolower` in `DomainName` left every test green: the ASCII check before lowercasing already refuses the Kelvin sign, so the `strtolower` half of T8's control had no test (the same break in the parser's `ldhName` check was also uncaught) | `e7eaeed` | `tests/Arch/AsciiCaseTest.php`: no `mb_strtolower`, `mb_strtoupper` or `mb_convert_case` in `App\Watchlist` or `App\Rdap`; red on both breaks |
+| 57 | 4.7, the page from a local file | Opened as a local file, the page's `<track kind="chapters" src="chapters.vtt">` is refused by Chromium (a `file:` URL is its own origin) and logs a console error; the chapter list, highlights and pause work from the inlined data, and over HTTP (GitHub Pages) the track loads. A1 says the page "also works when opened as a local file" | Open question below (not fixed) | — |
 
 ### Review
 

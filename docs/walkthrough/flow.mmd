@@ -1,0 +1,22 @@
+flowchart TD
+  %% source x_paste_err: app/Http/Requests/AddDomainsRequest.php#after
+  %% source x_gave_up: app/Jobs/CheckWatchedDomain.php#failed
+  %% source x_cancel: resources/js/components/watchlist/remove-dialog.tsx#RemoveDialog
+  %% source x_other: app/Http/Controllers/WatchlistController.php#destroy
+  s1["Log in"] --> s2["Tour: the empty watchlist"]
+  s2 --> s3["Paste a mixed list"]
+  s3 --> d1{"Within the limits?"}
+  d1 -- "yes, this run" --> s4["Summary and reasons"]
+  d1 -. "no" .-> x_paste_err["Nothing added, paste error"]:::alt
+  s4 --> s5["Rows: Checking…"]
+  s5 --> d2{"Registry answer"}
+  d2 -- "200, 404, errors" --> s6["Statuses filled in"]
+  d2 -. "queue gives up" .-> x_gave_up["Unknown: check didn't finish"]:::alt
+  s6 --> s7["Most urgent first"]
+  s7 --> s8["Script pasted as text"]
+  s8 --> s9["Remove two, confirmed"]
+  s9 -. "Cancel" .-> x_cancel["Nothing removed"]:::alt
+  s9 --> s10["Too many requests"]
+  s10 --> s11["Another user: empty list"]
+  s11 -. "forged remove request" .-> x_other["Ignored, nothing removed"]:::alt
+  classDef alt stroke-dasharray: 5 5
