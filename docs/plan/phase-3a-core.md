@@ -56,7 +56,7 @@ Read-only for this track: everything Phase 2 froze, including the real fixtures 
   Done: 5 tests (redemption first, by date, undated then not registered, ties by name in every group, empty);
   `composer qa` green, 203 tests.
 
-- [ ] **A4 Look up domains.** `RdapBootstrap` and `RdapClient`, following "Lookup" in `a1-requirements.md`:
+- [x] **A4 Look up domains.** `RdapBootstrap` and `RdapClient`, following "Lookup" in `a1-requirements.md`:
     - The bootstrap validates the file's shape and caches it for 24 hours (a failed load isn't cached). It
       takes a URL only if it's `https`, has no user info or port, and its host is in `rdap_hosts`.
     - **T19:** `RdapBootstrap` uses the `RDAP_*` overrides only when `app()->environment(['local', 'testing',
@@ -72,6 +72,10 @@ Read-only for this track: everything Phase 2 froze, including the real fixtures 
   the bootstrap still requests `data.iana.org` and refuses a non-allow-listed host.
   Check: `composer qa`.
   Commit: `feat(rdap): look up domains through an allow-listed bootstrap`
+  Done: 25 bootstrap tests (real IANA file, cache and no cache on failure, 7 bad shapes, 8 refused URLs, T19 in
+  production) and 17 client tests (200, 404, 429, 500, 503, 204, 302 not followed, connection error, invalid JSON,
+  wrong name, Content-Length and actual size over 256 KB, exactly 256 KB); removing `withoutRedirecting()` fails the
+  302 test; `composer qa` green, 245 tests.
 
 - [ ] **A5 The queued job.** Fill in `CheckWatchedDomain`, following "Background checks" in `a1-requirements.md`:
   reload the row (exit quietly if it's gone); look it up; record the outcome with `forceFill()` as the data model
