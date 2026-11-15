@@ -85,14 +85,7 @@ test("E10: a forged remove request with another user's ids changes nothing", asy
     await expect(page.getByTestId('row-missing-e2e-test.org')).toBeVisible();
 });
 
-test('E12: the security headers are set and X-Powered-By is not', async ({
-    page,
-}) => {
-    await login(page, 7);
-    const response = await page.goto('/watchlist');
-    expect(response).not.toBeNull();
-    const headers = (await response?.allHeaders()) ?? {};
-
+function expectSecurityHeaders(headers: Record<string, string>): void {
     const policy = headers['content-security-policy'] ?? '';
     expect(policy).toContain("default-src 'self'");
     expect(policy).toMatch(/script-src 'self' 'nonce-[^']+'/);
@@ -102,6 +95,25 @@ test('E12: the security headers are set and X-Powered-By is not', async ({
     expect(headers['x-frame-options']).toBe('DENY');
     expect(headers['referrer-policy']).toBe('strict-origin-when-cross-origin');
     expect(headers).not.toHaveProperty('x-powered-by');
+}
+
+test('E12: the security headers are set and X-Powered-By is not', async ({
+    page,
+}) => {
+    await login(page, 7);
+    const response = await page.goto('/watchlist');
+    expect(response).not.toBeNull();
+    expectSecurityHeaders((await response?.allHeaders()) ?? {});
+
+    // PHP's built-in server adds X-Powered-By outside the response object, so
+    // only a real server shows that a 404 and the health check lose it (T13).
+    const health = await page.request.get('/up');
+    expect(health.status()).toBe(200);
+    expectSecurityHeaders(health.headers());
+
+    const missing = await page.request.get('/no-such-page');
+    expect(missing.status()).toBe(404);
+    expectSecurityHeaders(missing.headers());
     // The CSP watcher in helpers.ts fails this test, and every other one, on a
     // violation in the console.
 });
