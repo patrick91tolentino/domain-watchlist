@@ -56,8 +56,9 @@ Open `http://127.0.0.1:8000` and log in as one of the local demo users, each wit
 | `demo@example.com`  | `watchlist-demo` |
 | `other@example.com` | `watchlist-demo` |
 
-The seeded domains go from "Checking…" to their results as the worker looks them up. Reset with
-`php artisan migrate:fresh --seed`.
+The worker looks up the seeded domains as soon as `composer dev` starts, within seconds, so by the time you log
+in they usually show their results; a domain you add shows "Checking…" until its answer arrives. Stop the demo
+with Ctrl+C. Reset with `php artisan migrate:fresh --seed`.
 
 ### End-to-end suite
 
@@ -66,9 +67,10 @@ The seeded domains go from "Checking…" to their results as the worker looks th
 ./scripts/e2e.sh                                        # then, from the root
 ```
 
-It runs a throwaway copy of the app on `127.0.0.1:8081`, with its own database, a queue worker and a fake
-registry, so it never reaches a real one. It refuses to start until `npm ci` has run in `e2e/`, so it only ever
-runs the locked Playwright.
+Stop `composer dev` first: the script refuses while Vite's dev server runs, since the page would load its assets
+instead of the build. It runs a throwaway copy of the app on `127.0.0.1:8081`, with its own database, a queue
+worker and a fake registry, so it never reaches a real one. It refuses to start until `npm ci` has run in `e2e/`,
+so it only ever runs the locked Playwright.
 
 ## How I built it
 
@@ -215,7 +217,7 @@ one is listed in the part's review brief with the reason.
 
 ### What they caught
 
-All 58 findings are in the [Findings table](docs/plan/phase-4-verify.md#findings), with their fix commits and
+All 60 findings are in the [Findings table](docs/plan/phase-4-verify.md#findings), with their fix commits and
 tests. The main ones:
 
 **The AI reviews**, in Claude's code. 22 findings were rejected, with reasons.
