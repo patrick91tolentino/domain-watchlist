@@ -106,11 +106,12 @@ Create or edit only these, plus this phase file (its checkboxes, `Done:` notes, 
   Commit: `feat(watchlist): add the watchlist page`
   Done: `composer qa` green, 202 tests (`HomePathTest`: login lands on `/watchlist`); the human checked the page: ok. Ownership exception, approved by the human: the six `route('dashboard', ...)` assertions in `tests/Feature/Auth/{Authentication,Registration,EmailVerification,VerificationNotification}Test.php` now expect `watchlist.index`, for the new home path. Human-accepted additions to the copy deck: the registration-limit message, the "Last confirmed" column header, a fixed number of seconds (no countdown) in the rate-limit message, and the relative times ("just now", "N min ago", "today", "1 day"). `SecurityHeadersTest` now ignores a running Vite dev server.
 
-- [ ] **B7 Seeders.** `DemoSeeder`: the two demo users and their domains from `a1-requirements.md`, verified,
+- [x] **B7 Seeders.** `DemoSeeder`: the two demo users and their domains from `a1-requirements.md`, verified,
   idempotent, each new row queued. `E2eSeeder`: `e2e-1@example.com` … `e2e-12@example.com`, verified, no
   domains. `DatabaseSeeder` calls `DemoSeeder`.
   Check: `php artisan migrate:fresh --seed` runs twice without errors or duplicates.
   Commit: `feat(watchlist): seed the demo and end-to-end users`
+  Done: `DemoSeeder` adds A1's domains through `AddDomainsToWatchlist`, so only new rows are added and queued; `DatabaseSeeder` calls it; `DemoSeederTest` (2); `composer qa` green, 204 tests. `E2eSeeder` moved to `main` as a contract (`3eb9802`, human decision), so it isn't built here. Deviation: the plan's `migrate:fresh --seed` twice is denied by the human's global settings; the human chose this equivalent, which also proves a second run against existing data adds nothing: on a new scratch SQLite file, `migrate --seed` gave 2 verified users (demo, other), 10 rows all with `check_queued_at`, 10 jobs; `db:seed` again on the same file left 2 users, 10 distinct rows, 10 jobs. The scratch file was deleted; the dev database was untouched.
 
 - [ ] **B8 Gate.** `composer qa` green. Run the **AI review** (see "How the build is checked" in
   `README.md`) and fix what it confirms. Fill in `Finished:`, write the **Review brief** below, and add a
