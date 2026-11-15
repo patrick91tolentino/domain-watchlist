@@ -99,7 +99,7 @@ directly has been checked, and every finding is fixed and recorded below.
   each step" stops 1 ms before s7, and only `cdn.jsdelivr.net` is requested (Finding 57: the chapter track can't
   load from a local file).
 
-- [ ] **4.8 The review.** **[you]** Open `docs/walkthrough/index.html` and turn on "Pause before each step".
+- [x] **4.8 The review.** **[you]** Open `docs/walkthrough/index.html` and turn on "Pause before each step".
   Time box: **20 minutes**.
     1. **Each step:** before it plays, say what it should show. Then check that (a) the explanation describes
        what the video shows; (b) the highlighted states match the rows on screen; (c) the code excerpt does what
@@ -114,6 +114,12 @@ directly has been checked, and every finding is fixed and recorded below.
        `./scripts/e2e.sh` and record again; otherwise `./scripts/walkthrough.sh --build-only`.
 
   Commit: `docs(plan): record the review`
+  Done: the human reviewed the walkthrough page with "Pause before each step": **"review ok"**, no findings of
+  their own. The places pointed at first (s4 and s5's short chapters, s9's title, s10's refused write) are in
+  the table below. Finding 57 (the chapter track from a local file), raised before the review, was fixed as the
+  human chose, in the template (`e362f72`, a builder test that failed on the old template) and rebuilt with
+  `--build-only` (`31f8a56`): from the local file the track loads its 11 cues with no console error, and
+  jsDelivr is still the only host requested. Nothing changed what the app does, so no new recording.
 
 - [ ] **4.9 Record and clean up.** Fill in the Results. Remove the worktrees (`git worktree remove ../dw-core`,
   and the same for the other three) and delete the merged branches (`git branch -d phase3/core` and so on).
@@ -243,16 +249,31 @@ Everything the gates, the AI reviews, the review briefs, the sabotage checks and
 | 54 | 4.3, first end-to-end run | E10 failed: Playwright follows a 302 with the same method and body, so the forged DELETE, redirected to its own URL, repeated ten times until the write limit answered 429 (ten `count: 0` log lines) | `01347a3` | E10 now sends it without following redirects and asserts the 302 back to the watchlist |
 | 55 | 4.3, first end-to-end run | The tour failed at s9: the polite live region (3B finding 7, row 21) carries the same words as the visible "Removed 2 domains.", so the text locator matched two elements | `81c64cc` | Tour s9 checks the visible message, not the live region |
 | 56 | 4.4, sabotage row 4 | `mb_strtolower` in `DomainName` left every test green: the ASCII check before lowercasing already refuses the Kelvin sign, so the `strtolower` half of T8's control had no test (the same break in the parser's `ldhName` check was also uncaught) | `e7eaeed` | `tests/Arch/AsciiCaseTest.php`: no `mb_strtolower`, `mb_strtoupper` or `mb_convert_case` in `App\Watchlist` or `App\Rdap`; red on both breaks |
-| 57 | 4.7, the page from a local file | Opened as a local file, the page's `<track kind="chapters" src="chapters.vtt">` is refused by Chromium (a `file:` URL is its own origin) and logs a console error; the chapter list, highlights and pause work from the inlined data, and over HTTP (GitHub Pages) the track loads. A1 says the page "also works when opened as a local file" | Open question below (not fixed) | — |
+| 57 | 4.7, the page from a local file | Opened as a local file, the page's `<track kind="chapters" src="chapters.vtt">` is refused by Chromium (a `file:` URL is its own origin) and logs a console error; the chapter list, highlights and pause work from the inlined data, and over HTTP (GitHub Pages) the track loads. A1 says the page "also works when opened as a local file" | `e362f72` (rebuilt in `31f8a56`) | "builds the chapter track from the inlined chapters, so a local file fetches nothing" (failed on the old template) |
 
 ### Review
 
+The human's verdict was given for the page as a whole ("review ok", no findings); the rows below record what
+was in front of them, not a separate verdict per row.
+
 | Item | Checked | OK? | Finding # |
 |---|---|---|---|
-| s1 … s11, one row each | video, states, code, tests | | |
-| State: Looking up (tests only) | its tests | | |
-| State: Expiring soon (tests only) | its tests | | |
-| File: each one under Review directly | read | | |
+| s1 Log in | video, states, code, tests | ok | — |
+| s2 Tour: the empty watchlist | video, states, code, tests | ok | — |
+| s3 Paste a mixed list | video, states, code, tests | ok | — |
+| s4 Summary and reasons (0.9 s; "Checking…" shows at its end) | video, states, code, tests | ok | — |
+| s5 Rows: Checking… (1.6 s; the first poll fills the rows in before it ends) | video, states, code, tests | ok | — |
+| s6 Statuses filled in | video, states, code, tests | ok | — |
+| s7 Most urgent first | video, states, code, tests | ok | — |
+| s8 Script pasted as text | video, states, code, tests | ok | — |
+| s9 Remove two, confirmed (title kept to match D9; it also empties the list with Select all) | video, states, code, tests | ok | — |
+| s10 Too many requests (refused at the 11th write in the minute: "Try again in 40 seconds") | video, states, code, tests | ok | — |
+| s11 Another user: empty list | video, states, code, tests | ok | — |
+| State: Looking up (tests only): `CheckWatchedDomainTest`, `RdapClientTest` | its tests | ok | — |
+| State: Expiring soon (tests only): `HealthClassifierTest` (30 and 0 days) | its tests | ok | — |
+| Files under Review directly: 79, 4 of them deleted since the kit (listed on the page) | read | ok | — |
+| The page from a local file: the video's chapter track | Chromium, before the review | fixed | 57 |
+| Only fake names and `e2e-…@example.com` in the video, screenshots and excerpts (T20) | video, screenshots, excerpts | ok | — |
 
 ## Open questions
 
@@ -265,12 +286,10 @@ Everything the gates, the AI reviews, the review briefs, the sabotage checks and
   T15 addition.** Done in `fix(e2e): run only the locked Playwright`, with T15's control and proof in
   `docs/security.md`.
 
-- **The chapter track from a local file (Finding 57).** Opened as a local file, Chromium refuses
-  `chapters.vtt` for the video's `<track>` and logs an error; everything else on the page works from the
-  inlined data, and on GitHub Pages the track loads. A1 says the page "also works when opened as a local file".
-  Options: (a) accept it and say so in the README (the page works locally, the browser's own chapter track
-  doesn't); (b) fix it in the template: the page builds the track from the inlined chapters with a Blob URL, so
-  nothing is fetched (a builder test can assert the template has no `src="chapters.vtt"`). Which?
+- **The chapter track from a local file (Finding 57).** Opened as a local file, Chromium refused
+  `chapters.vtt` for the video's `<track>`. Options: (a) accept it and say so in the README; (b) build the track
+  from the inlined chapters with a Blob URL. **Answered by the human: (b).** Done in `e362f72`, rebuilt in
+  `31f8a56`.
 
 ## Handover
 
