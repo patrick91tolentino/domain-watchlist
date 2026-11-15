@@ -147,6 +147,11 @@ The job writes its results with `forceFill()`: it's internal, and `$fillable` st
     - **3B, `WatchlistPresenter`:** passes `last_http_status` into `DomainSnapshot` (a required argument).
 - **The fixtures' registrar names and phone numbers.** **Answered by the human: keep them as they are.** Only the
   email addresses were replaced.
+- **`E2eSeeder` is needed by 3C before Phase 4.** 3C's harness seeds with it, but B7 gave it to 3B. **Answered by
+  the human: move it to `main` as a contract**, frozen like the others: `database/seeders/E2eSeeder.php` and
+  `tests/Feature/E2eSeederTest.php`. It is no longer 3B's; B7 builds `DemoSeeder` only. 3C pulls it with `git merge main`.
+- **The end-to-end users' password** wasn't in the plan. **Answered by the human: the demo password,
+  `watchlist-demo`**, now in A1's "Demo data" and in `E2eSeeder::PASSWORD`.
 
 ## Handover
 
