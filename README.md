@@ -110,19 +110,19 @@ session, each in its own git worktree, plus a fresh reviewer subagent per part.
 Stage A and the practice runs weren't timed, so only the build is counted below: 15 November 2026, from each
 phase's `Started` and `Finished`.
 
-| Phase                               | Plan           | Started | Finished | Took                                        | Against the plan   |
-| ----------------------------------- | -------------- | ------- | -------- | ------------------------------------------- | ------------------ |
-| 0 Pre-flight (before the clock)     |                | 11:42   | 11:49    | 7 min                                       |                    |
-| 1 Setup                             | 15 min         | 11:50   | 12:02    | 12 min                                      | 3 min under        |
-| 2 Contracts and data validation     | 20 min         | 12:21   | 12:46    | 25 min                                      | 5 min over         |
-| 3 Four parts in parallel            | 50 min         | 12:53   | 14:45    | 1 h 52 min                                  | **1 h 2 min over** |
-| 4 Integrate, verify, record, review | 45 min         | 14:47   | 16:08    | 1 h 21 min                                  | **36 min over**    |
-| 5 Handover                          | 15 min         | 16:10   | TODO     | TODO                                        | TODO               |
-| **Total**, from 11:50               | **2 h 25 min** |         |          | **TODO** (4 h 18 min to the end of Phase 4) | TODO               |
+| Phase                               | Plan           | Started | Finished | Took           | Against the plan    |
+| ----------------------------------- | -------------- | ------- | -------- | -------------- | ------------------- |
+| 0 Pre-flight (before the clock)     |                | 11:42   | 11:49    | 7 min          |                     |
+| 1 Setup                             | 15 min         | 11:50   | 12:02    | 12 min         | 3 min under         |
+| 2 Contracts and data validation     | 20 min         | 12:21   | 12:46    | 25 min         | 5 min over          |
+| 3 Four parts in parallel            | 50 min         | 12:53   | 14:45    | 1 h 52 min     | **1 h 2 min over**  |
+| 4 Integrate, verify, record, review | 45 min         | 14:47   | 16:08    | 1 h 21 min     | **36 min over**     |
+| 5 Handover                          | 15 min         | 16:10   | 17:10    | 1 h            | **45 min over**     |
+| **Total**, from 11:50               | **2 h 25 min** |         |          | **5 h 20 min** | **2 h 55 min over** |
 
 ```mermaid
 gantt
-    title The build on 15 November 2026, phases 0 to 4
+    title The build on 15 November 2026, phases 0 to 5
     dateFormat HH:mm
     axisFormat %H:%M
     todayMarker off
@@ -137,6 +137,8 @@ gantt
     Web (1 h 52 min)        : 12:53, 14:45
     section Phase 4
     4 Integrate and verify  : 14:47, 16:08
+    section Phase 5
+    5 Handover              : 16:10, 17:10
 ```
 
 It ran well over the plan, for three reasons:

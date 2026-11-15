@@ -5,7 +5,7 @@ Write it up, publish it, and prove that a stranger can run it from a fresh clone
 Owner: the main session, in the main checkout. Time box: **15 minutes**. The README is written from the Phase 4
 Results, Findings and Review tables and the Handover entries; nothing new is measured here.
 Started: 2026-11-15 16:10
-Finished:
+Finished: 2026-11-15 17:10
 
 **Exit gate:** pushed; CI green, the end-to-end job included; the walkthrough is live on GitHub Pages; a fresh
 clone runs the demo and the end-to-end suite; the README and the security model are final.
@@ -119,9 +119,12 @@ clone runs the demo and the end-to-end suite; the README and the security model 
   was deleted. The README was wrong or silent in two places (Findings 59 and 60), fixed in `a2d2772`: the seeded
   rows are already filled in by the first login, and `composer dev` must be stopped before the end-to-end suite.
 
-- [ ] **5.8 Close.** Fill in `Finished:`, check the README's time section, and add a final Handover entry:
+- [x] **5.8 Close.** Fill in `Finished:`, check the README's time section, and add a final Handover entry:
   "Done", with the repo link.
   Commit: `docs(plan): close the build`
+  Done: `Finished:` 17:10. The README's time section now has Phase 5 (16:10–17:10, 1 h, 45 min over) and the
+  total (5 h 20 min from 11:50, against 2 h 25 min: 2 h 55 min over), and Phase 5 in its chart. `composer qa`
+  green (324 tests).
 
 ## Open questions
 
@@ -161,3 +164,13 @@ clone runs the demo and the end-to-end suite; the README and the security model 
   started or stopped here; it's still running. Corrections to the requested Requirements: `curl` isn't a PHP
   extension Composer requires, but the command is, for `scripts/e2e.sh`; Vite's 5173 is its default, not set in
   the config. Nothing of this session's is left running.
+
+- **2026-11-15 17:10. Done.** https://github.com/patrick91tolentino/domain-watchlist, with the walkthrough at
+  https://patrick91tolentino.github.io/domain-watchlist/walkthrough/. Exit gate: pushed (`main` and the `kit`
+  tag); CI's first run green, the end-to-end job included (43696840455, on `d146c24`); the walkthrough live on
+  Pages, seen by the human; a fresh clone ran the demo and the end-to-end suite (9 passed); the README and the
+  security model final. Since the last entry: 5.4 recorded with the human's answers; the human's README revision
+  (`155d2cb`); the push (Finding 58: the credentials Phase 0.3 expected didn't work); Pages; the fresh clone, which
+  corrected the README twice (Findings 59, 60). Known gaps, not fixed: two open tabs can hit the read limit
+  (Finding 51); the Pages site root is a 404 (the README links to `/walkthrough/`). The commits after `d146c24`
+  aren't pushed yet; the orchestrator pushes them after asking the human. No open questions.
