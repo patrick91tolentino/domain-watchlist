@@ -422,7 +422,8 @@ controls and proofs, the response headers, and what is out of scope. In short:
   `other@example.com` gets `wikipedia.org` and `mozilla.org`. On the first login, the reviewer sees the worker
   filling them in.
 - No invented data on real names. Expired, expiring-soon and redemption states are proven by tests, not seeded.
-- The end-to-end run seeds `E2eSeeder` instead: users `e2e-1@example.com` … `e2e-12@example.com`, no domains.
+- The end-to-end run seeds `E2eSeeder` instead: users `e2e-1@example.com` … `e2e-12@example.com`, verified, with
+  the same password `watchlist-demo`, no domains.
 
 ## Running it locally
 
