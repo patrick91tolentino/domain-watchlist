@@ -319,6 +319,10 @@ against the video in Phase 4** and corrected wherever the run showed something d
 | s10 | Too many requests | Rapid submissions: the 11th write in a minute shows "Too many requests. Try again in N seconds." | — | `app/Providers/AppServiceProvider.php#boot`, `bootstrap/app.php` |
 | s11 | Another user: empty list | Log in as a second user: an empty watchlist. Lists are private. | — | `app/Http/Controllers/WatchlistController.php#index`, `app/Http/Presenters/WatchlistPresenter.php` |
 
+Phase 4 corrected the explanations, tour cards and code in `e2e/walkthrough/narration.json` to the recorded run
+(adding moved into the side sheet, so its controls are ringed in s3; s9 also empties the list with Select all);
+that file, not this draft, is what the page shows.
+
 **What to check** (the closing card on the page): every row ends in the state D3 predicts; nothing invalid was
 added; the script never ran; the removal asked first; the rate limit held; the second user saw nothing.
 

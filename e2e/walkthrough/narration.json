@@ -7,7 +7,7 @@
         {
             "id": "s1",
             "step": "Log in",
-            "explain": "The starter kit's login. After signing in, the home page is the watchlist.",
+            "explain": "The starter kit's login, as e2e-1@example.com. After signing in, the home page is the watchlist.",
             "states": [],
             "code": ["routes/web.php", "config/fortify.php"],
             "tests": [
@@ -19,17 +19,12 @@
         {
             "id": "s2",
             "step": "Tour: the empty watchlist",
-            "explain": "What the page is for, then one card per control, each ringed in amber: the paste box (spaces, commas or new lines; up to 50 at a time); Add domains (checks the paste, adds the valid names, queues a check for each); Select all and Remove selected (disabled until something is ticked; removing asks first).",
+            "explain": "An empty watchlist: \"No domains yet.\" Then one card per control, each ringed in amber: Add domains (opens the side sheet where domains are pasted); Select all and Remove selected (disabled until something is ticked; removing asks first).",
             "tour": [
                 {
-                    "control": "Paste box",
-                    "testId": "paste-input",
-                    "explain": "Spaces, commas or new lines; up to 50 at a time."
-                },
-                {
                     "control": "Add domains",
-                    "testId": "add-button",
-                    "explain": "Checks the paste, adds the valid names, queues a check for each."
+                    "testId": "open-add-sheet",
+                    "explain": "Opens the side sheet where you paste domains."
                 },
                 {
                     "control": "Select all",
@@ -56,7 +51,19 @@
         {
             "id": "s3",
             "step": "Paste a mixed list",
-            "explain": "The eight fake names, one duplicate, and four invalid entries: www.foo.com, shop..com, https://x.com, bücher.com.",
+            "explain": "Add domains opens the side sheet with the paste box focused, and its two controls are ringed. Pasted: the eight fake names, one duplicate, and four invalid entries: www.foo.com, shop..com, https://x.com, bücher.com.",
+            "tour": [
+                {
+                    "control": "Paste box",
+                    "testId": "paste-input",
+                    "explain": "Spaces, commas or new lines; up to 50 at a time."
+                },
+                {
+                    "control": "Add domains",
+                    "testId": "add-button",
+                    "explain": "Checks the paste, adds the valid names, queues a check for each."
+                }
+            ],
             "states": [],
             "code": [
                 "resources/js/components/watchlist/add-domains-sheet.tsx#AddDomainsSheet",
@@ -72,7 +79,7 @@
         {
             "id": "s4",
             "step": "Summary and reasons",
-            "explain": "\"Added 8.\" and each invalid entry with its reason from the copy deck. The duplicate is collapsed. The four invalid entries are back in the box.",
+            "explain": "At the top of the sheet: \"Added 8.\" and each invalid entry with its reason from the copy deck. The duplicate is collapsed. The four invalid entries are back in the box, so the sheet stays open until Esc closes it.",
             "states": [],
             "code": [
                 "app/Watchlist/DomainName.php#tryFromInput",
@@ -89,7 +96,7 @@
         {
             "id": "s5",
             "step": "Rows: Checking…",
-            "explain": "Every new row shows Checking…; the page polls every 2 s. Behind it, one job per row waits its turn under the 20-a-minute limit.",
+            "explain": "With the sheet closed, every new row shows Checking… right after the add, and the page polls every 2 s while any row is checking. Behind it, one job per row waits its turn under the 20-a-minute limit.",
             "states": ["Queued"],
             "code": [
                 "app/Jobs/CheckWatchedDomain.php#middleware",
@@ -105,7 +112,7 @@
         {
             "id": "s6",
             "step": "Statuses filled in",
-            "explain": "Each row lands in its state from D3: OK; Expired; Expired (in redemption) despite its 2099 date; Not registered; and Unknown four ways (rate limited, registry error, a redirect that wasn't followed, an answer for the wrong name).",
+            "explain": "Each row lands in its state from D3, by polling, without a page load: OK; Expired; Expired (in redemption) despite its 2099 date; Not registered; and Unknown four ways (rate limited by the registry, a registry error with HTTP 500, a redirect that wasn't followed with HTTP 302, an answer for the wrong name).",
             "states": [
                 "Ok",
                 "Expired",
@@ -141,7 +148,7 @@
         {
             "id": "s8",
             "step": "Script pasted as text",
-            "explain": "ok-e2e-test.com <img/src/onerror=window.__xss=1>.com reports \"1 already on your list\" and lists the script as one invalid entry, shown as text. Nothing runs.",
+            "explain": "ok-e2e-test.com <img/src/onerror=window.__xss=1>.com, pasted in the sheet: \"Nothing added. 1 already on your list.\" and the script listed as one invalid entry, shown as text. Nothing runs. Esc closes the sheet.",
             "states": [],
             "code": [
                 "app/Watchlist/DomainName.php#tryFromInput",
@@ -157,7 +164,7 @@
         {
             "id": "s9",
             "step": "Remove two, confirmed",
-            "explain": "Tick two rows, Remove selected, the confirmation, \"Removed 2 domains.\"",
+            "explain": "Tick two rows, Remove selected, the confirmation \"Remove 2 domains?\", then \"Removed 2 domains.\" Then Select all and Remove selected empty the list the same way: \"Removed 6 domains.\"",
             "states": [],
             "code": [
                 "resources/js/components/watchlist/remove-dialog.tsx#RemoveDialog",
@@ -171,7 +178,7 @@
         {
             "id": "s10",
             "step": "Too many requests",
-            "explain": "Rapid submissions: the 11th write in a minute shows \"Too many requests. Try again in N seconds.\"",
+            "explain": "Rapid adds of ok-e2e-test.com from the sheet: the first puts it back on the empty list, the next find it already listed, and the 11th write in a minute is refused. The sheet stays open with \"Too many requests. Try again in N seconds.\" at its top, so the paste can be sent again.",
             "states": [],
             "code": [
                 "app/Providers/AppServiceProvider.php#configureRateLimiters",
@@ -186,7 +193,7 @@
         {
             "id": "s11",
             "step": "Another user: empty list",
-            "explain": "Log in as a second user: an empty watchlist. Lists are private.",
+            "explain": "Log in as a second user, e2e-2@example.com: an empty watchlist. Lists are private.",
             "states": [],
             "code": [
                 "app/Http/Controllers/WatchlistController.php#index",
