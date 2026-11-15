@@ -67,7 +67,7 @@ clone runs the demo and the end-to-end suite; the README and the security model 
   seeded rows, 7 OK and the random name Not registered, all filled in from 4.2, and "Demo user": no email, no
   other data; no console error; the PNG holds no metadata chunks. `composer qa` green (324 tests).
 
-- [ ] **5.4 Before pushing:**
+- [x] **5.4 Before pushing:**
     - `git ls-files | grep -E '(^|/)\.env|\.sqlite' | grep -v '\.env\.example$'` → nothing
     - `git grep -n '/Users/'` → nothing
     - `git grep -nE '[[:alnum:]._%+-]+@[[:alnum:].-]+\.[a-z]{2,}' -- ':!*.lock'` → only `@example.com` and
@@ -75,14 +75,15 @@ clone runs the demo and the end-to-end suite; the README and the security model 
     - `git log --format='%an <%ae>' | sort -u` → only the repo-local identity (and the Claude co-author)
     - **[you]** the private checks in your own checklist, outside the repo
 
-  Automated part, run at 16:22 (not ticked: the **[you]** check remains): `.env`/SQLite files: nothing.
-  Local paths: 3 lines, each the pattern quoted in rule text (`CLAUDE.md:78`, `phase-3d-walkthrough.md:52`, this
-  file's line above), no real local path. Emails: 77 lines; outside `@example.com`, `@example.org` and
-  `@example.net` only URL user info in credential-stripping tests and their record (`x:tok`, `user` and
-  `user:secret` before `github.com` or `rdap.verisign.com`: Open questions); the kit's two mixed-case addresses in
-  `ProfileUpdateTest` are example.com. Identities: one, the repo-local no-reply address (the Claude
-  co-author is a trailer, not an author). Also, not in the list: `npm audit --audit-level=high` 0 vulnerabilities
-  at the root and in `e2e/`; `composer audit` no advisories (run by `composer update --lock`).
+  Done: run again at 16:37 on `032d9af`. `.env`/SQLite files: nothing. Local paths: 3 lines, each quoting the
+  pattern in rule text (`CLAUDE.md:78`, `phase-3d-walkthrough.md:52`, this step's command), no real path.
+  Emails: 78 lines, all at example.com except fake credentials in the URLs of the credential-stripping tests and
+  3D's note quoting them (T6: user info `user` and `user:secret` on `rdap.verisign.com`; T14: `x:tok` on
+  `github.com`) and one input each at the reserved `example.org` and `example.net` in T20's refusal tests; the
+  human accepted both groups and the 3 path lines as not real (Open questions). Identities: one, the repo-local
+  no-reply address. Audits, earlier this session (no dependency changed since): `npm audit --audit-level=high`
+  0 vulnerabilities at the root and in `e2e/`; `composer audit` no advisories. The **[you]** checklist is the human's own, outside the repo; **the human
+  approved the push**, with the `kit` tag pushed alongside `main`.
 
 - [ ] **5.5 Push.** `git push -u origin main` (the remote was added in Phase 0). **[you]** CI is green on
   GitHub, the end-to-end job included. If it isn't, fix it in a commit and push again.
@@ -103,17 +104,18 @@ clone runs the demo and the end-to-end suite; the README and the security model 
 ## Open questions
 
 - **Stage A's and the practice runs' hours.** The README's time section needs them in hours, but no phase file
-  records them. They read `TODO` in `README.md` until the human gives them; fill them in before the push (5.5).
+  records them. **Answered by the human:** they weren't timed; the README says so (`032d9af`).
 
 - **The `kit` tag isn't on GitHub.** The walkthrough builder diffs against the local tag `kit` (`2e778c6`, Phase 1),
   and `git push -u origin main` pushes no tags (`git ls-remote --tags origin` lists none). On a fresh clone,
   `./scripts/walkthrough.sh`, which the README says re-records the walkthrough, would fail at `git diff kit`; 5.7
   doesn't run it, so it wouldn't show. Options: (a) at 5.5 also run `git push origin kit`, a ref to a commit
-  already in `main`; (b) say in the README that re-recording needs the tag. Proposed: (a).
+  already in `main`; (b) say in the README that re-recording needs the tag. Proposed: (a). **Answered by the
+  human:** (a), the tag is pushed with `main`.
 
 - **5.4's local-path check** expects nothing and finds three lines that quote the pattern itself (the rule in
   `CLAUDE.md`, the builder's refusal in `phase-3d-walkthrough.md`, and 5.4's own command). Accept them as rule
-  text, or reword them?
+  text, or reword them? **Answered by the human:** accepted, they quote the rule itself.
 
 - **5.4's email check** expects only `@example.com` and `noreply`. Outside the example domains it finds fake
   credentials in URLs, the inputs of the credential-stripping tests, not email addresses:
@@ -121,7 +123,8 @@ clone runs the demo and the end-to-end suite; the README and the security model 
   `rdap.verisign.com`), `e2e/walkthrough/build.test.mjs:401` (T14: user info `x:tok` on `github.com`) and
   `phase-3d-walkthrough.md:136` (3D's `Done:` note quoting the same test URLs). Left as they are. Also one
   address each at the reserved `example.org` and `example.net`, in `build.test.mjs:367` and `:383`, the inputs of
-  T20's refusal of emails outside example.com. Accept all of these as test data, or change them?
+  T20's refusal of emails outside example.com. Accept all of these as test data, or change them? **Answered by
+  the human:** accepted as not real addresses.
 
 ## Handover
 
