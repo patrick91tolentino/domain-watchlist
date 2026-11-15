@@ -4,7 +4,7 @@ Write it up, publish it, and prove that a stranger can run it from a fresh clone
 
 Owner: the main session, in the main checkout. Time box: **15 minutes**. The README is written from the Phase 4
 Results, Findings and Review tables and the Handover entries; nothing new is measured here.
-Started:
+Started: 2026-11-15 16:10
 Finished:
 
 **Exit gate:** pushed; CI green, the end-to-end job included; the walkthrough is live on GitHub Pages; a fresh
@@ -12,7 +12,7 @@ clone runs the demo and the end-to-end suite; the README and the security model 
 
 ## Steps
 
-- [ ] **5.1 README.md**, short, in this order:
+- [x] **5.1 README.md**, short, in this order:
     1. **What it does:** two sentences, the screenshot (5.3), and a link to **the walkthrough page** (GitHub
        Pages, 5.6).
     2. **Run it:** needs PHP 8.5 (with `pdo_sqlite` and `intl`), Composer and Node 26. `composer setup`, then
@@ -45,6 +45,10 @@ clone runs the demo and the end-to-end suite; the README and the security model 
       audit log; plus any Should items not built.
 
   Commit: `docs: write the README and notes`
+  Done: `README.md` and `docs/notes.md`, written from the Phase 4 Results, Findings and Review tables, the
+  Handover entries and each phase's `Started`/`Finished`; the walkthrough link is the Pages URL it will have
+  (5.6). Stage A's and the practice runs' hours aren't recorded in the repo, so they read `TODO` (Open
+  questions); Phase 5's end and the total are filled in at 5.8. `composer qa` green (324 tests).
 
 - [ ] **5.2 The security model.** In `docs/security.md`, replace each Proof with the actual test file or tool,
   and mark anything that isn't proven. Confirm there are no CSRF exceptions (T5).
@@ -78,5 +82,8 @@ clone runs the demo and the end-to-end suite; the README and the security model 
   Commit: `docs(plan): close the build`
 
 ## Open questions
+
+- **Stage A's and the practice runs' hours.** The README's time section needs them in hours, but no phase file
+  records them. They read `TODO` in `README.md` until the human gives them; fill them in before the push (5.5).
 
 ## Handover
