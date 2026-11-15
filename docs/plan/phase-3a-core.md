@@ -77,7 +77,7 @@ Read-only for this track: everything Phase 2 froze, including the real fixtures 
   wrong name, Content-Length and actual size over 256 KB, exactly 256 KB); removing `withoutRedirecting()` fails the
   302 test; `composer qa` green, 245 tests.
 
-- [ ] **A5 The queued job.** Fill in `CheckWatchedDomain`, following "Background checks" in `a1-requirements.md`:
+- [x] **A5 The queued job.** Fill in `CheckWatchedDomain`, following "Background checks" in `a1-requirements.md`:
   reload the row (exit quietly if it's gone); look it up; record the outcome with `forceFill()` as the data model
   describes; always clear `check_queued_at`; `middleware()` returns `RateLimited('rdap')`; `retryUntil()` from
   config instead of `$tries`; a 30 s `$timeout`; `failed()` records `CheckDidNotFinish` and clears
@@ -88,6 +88,10 @@ Read-only for this track: everything Phase 2 froze, including the real fixtures 
   `assertReleased()`).
   Check: `composer qa`.
   Commit: `feat(watchlist): check domains in a queued job`
+  Done: 12 tests through `handle()` with `Http::fake` (registered, not registered, failed keeping the last good data,
+  `last_http_status` kept only for a registry error, removed row, `failed()`, payload holds only the id, unique per row,
+  released at 1 per minute, `retryUntil`/`$timeout` from config with `$maxExceptions = 1` and `$failOnTimeout`, V9);
+  `composer qa` green, 257 tests.
 
 - [ ] **A6 Keep the logic pure.** `tests/Arch/PurityTest.php`: `App\Watchlist` and
   `App\Rdap\RdapDomainParser` use no facades, nothing from `Illuminate\Http` and nothing from
