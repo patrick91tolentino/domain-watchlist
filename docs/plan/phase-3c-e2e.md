@@ -93,7 +93,7 @@ questions and Handover). For anything else, stop and ask.
   and 8099 printed nothing and its three PIDs were gone (no `php -S` left). Also refuses when `php artisan env`
   isn't `e2e`, the config is cached, or something already answers on 8081 or 8099. Report in `e2e/report/html/`.
 
-- [ ] **C4 Helpers and the recording contract.** `e2e/tests/helpers.ts`:
+- [x] **C4 Helpers and the recording contract.** `e2e/tests/helpers.ts`:
     - `login(page, n)` as `e2e-n@example.com`; `paste(page, text)`; `xsrfRequest(page, method, url, body)`
       for E10's forged request.
     - A fixture that fails any test whose console shows a CSP violation (E12).
@@ -106,6 +106,9 @@ questions and Handover). For anything else, stop and ask.
 
   Check: `npx tsc --noEmit` in `e2e/`; the smoke test still passes.
   Commit: `test(e2e): add the helpers and the recording contract`
+  Done: `tsc --noEmit` in `e2e/` clean; `./scripts/e2e.sh` smoke 2 passed through the helpers' fixture (CSP
+  watcher on). `chapters.json` is an array of `{ id, startMs, endMs }`; step titles come from `narration.json`,
+  so an unknown id throws. Recording mode itself first runs in Phase 4 (the tour needs the merged app).
 
 - [ ] **C5 The specs.**
     - `e2e/tests/tour.spec.ts`, tagged `@tour`, one serial test as `e2e-1`: the chapters `s1`–`s11` from the
