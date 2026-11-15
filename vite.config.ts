@@ -29,6 +29,8 @@ export default defineConfig({
         }),
     ]),
     server: {
+        // CSP has no syntax for IPv6 literals, so a dev server announced as [::1] would be blocked.
+        host: '127.0.0.1',
         watch: {
             ignored: [
                 '**/.agents/**',
