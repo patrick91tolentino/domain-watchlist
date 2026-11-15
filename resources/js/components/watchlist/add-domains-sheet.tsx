@@ -1,5 +1,6 @@
 import { useForm } from '@inertiajs/react';
 import { useRef, useState } from 'react';
+import type { RefObject } from 'react';
 import { Button } from '@/components/ui/button';
 import {
     Sheet,
@@ -27,7 +28,10 @@ type Props = {
     rateLimitedFor: number | null;
 };
 
-function useAddForm(onNothingLeftToFix: () => void) {
+function useAddForm(
+    onNothingLeftToFix: () => void,
+    input: RefObject<HTMLTextAreaElement | null>,
+) {
     const form = useForm({ paste: '' });
     const [summary, setSummary] = useState<Summary | null>(null);
 
@@ -35,6 +39,8 @@ function useAddForm(onNothingLeftToFix: () => void) {
         if (form.processing) {
             return;
         }
+
+        let staysOpen = true;
 
         form.post(store().url, {
             preserveScroll: true,
@@ -50,7 +56,14 @@ function useAddForm(onNothingLeftToFix: () => void) {
                 form.setData('paste', added.rejectedInput);
 
                 if (added.rejectedInput === '') {
+                    staysOpen = false;
                     onNothingLeftToFix();
+                }
+            },
+            // The disabled button drops focus while the add runs; put it back in the box (A2, "The add sheet").
+            onFinish: () => {
+                if (staysOpen) {
+                    input.current?.focus();
                 }
             },
         });
@@ -91,8 +104,11 @@ function SubmitFooter({ processing }: { processing: boolean }) {
 
 // A3 D8 AddSheet. The form state lives here, outside the sheet's content, so closing keeps the text.
 export function AddDomainsSheet(props: Props) {
-    const { form, summary, submit } = useAddForm(props.onNothingLeftToFix);
     const input = useRef<HTMLTextAreaElement>(null);
+    const { form, summary, submit } = useAddForm(
+        props.onNothingLeftToFix,
+        input,
+    );
     const message =
         props.rateLimitedFor !== null ? (
             <RateLimitAlert seconds={props.rateLimitedFor} />
