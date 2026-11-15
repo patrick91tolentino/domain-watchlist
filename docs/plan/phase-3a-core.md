@@ -4,7 +4,7 @@ Registry lookups, the health and ordering rules, and the queued job. Pure logic 
 
 Owner: the **core** session, in worktree `../dw-core`, branch `phase3/core`. Time box: **50 minutes**, the last 8 for the AI
 review.
-Started:
+Started: 2026-11-15 12:53
 Finished:
 
 **Exit gate:** `composer qa` green in this worktree; steps A1–A6 committed; the AI review done; the Review brief
@@ -107,4 +107,22 @@ had to guess):
 
 ## Open questions
 
+- **A1: `UnexpectedRdapResponse` breaks the Laravel arch preset.** **Answered by the human:** the exception is
+  added to the preset's `ignoring` list, on `main` in `88b177e`.
+- **A2: where `HealthClassifier` gets the 30-day threshold.** **Answered by the human:**
+  `__construct(#[Config('watchlist.expiring_soon_days')] private int $expiringSoonDays)`; 3B resolves it from the
+  container, never with `new`.
+- **Registrar names with Unicode format characters (e.g. U+202E).** **Answered by the human:** an extension of
+  T4/T11, on `main` in `fe449cf`; the parser strips Cf as well as Cc.
+- **Blocker: this session can't pull `main`.** `git merge main --no-edit` (to pull `88b177e` and `fe449cf`) was
+  refused by the permission settings, so it wasn't retried any other way. Without `88b177e`, `composer qa` fails
+  on the preset and A1 can't be committed. Needed: someone runs that merge in this worktree, or allows it.
+
 ## Handover
+
+- **2026-11-15 13:06.** Last step: A0 (`composer qa` green, 160 tests). Next: A1, written and **uncommitted** in
+  the worktree: `app/Rdap/RdapDomainParser.php`, `app/Rdap/UnexpectedRdapResponse.php`,
+  `tests/Unit/Rdap/RdapDomainParserTest.php` (18 tests, passing), 7 fixtures in `tests/fixtures/rdap/edited/`.
+  The parser already follows the human's answers: Cf stripped, a missing `eventDate` gives null, statuses
+  lowercased with ASCII rules before the filter. Once `main` is merged, run `composer qa`, tick A1 and commit
+  it. Surprise: the Laravel arch preset bans exceptions outside `App\Exceptions`. Open question: the merge.
