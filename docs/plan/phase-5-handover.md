@@ -94,14 +94,14 @@ clone runs the demo and the end-to-end suite; the README and the security model 
   fine-grained token was refused for lack of write access, and VS Code's terminal supplied VS Code's own GitHub
   token through its askpass; a classic token, from a terminal outside VS Code, worked.
 
-- [ ] **5.6 GitHub Pages.** **[you]** In the repo's Settings → Pages: deploy from the `main` branch, folder
+- [x] **5.6 GitHub Pages.** **[you]** In the repo's Settings → Pages: deploy from the `main` branch, folder
   `/docs`. Open `https://<account>.github.io/domain-watchlist/walkthrough/`: the video plays; the chapters, the
   diagram and the state machine stay in sync; the code and test links open the right lines on GitHub; the
   browser console is clean. Put the link in the README if it isn't there yet.
-  So far (not ticked: **the human's own browser check is pending**): the human set Pages to deploy from `main`,
-  `/docs`; `pages-build-deployment` 43697198316 succeeded (17:01). The orchestrator checked that the page, its
-  `walkthrough.webm` and `chapters.vtt` answer 200, a sample code link (`blob/e362f72…/routes/web.php`) resolves on
-  GitHub, and the only external script is jsDelivr. Checked here in Chromium (17:04): 200, no console error, the
+  Done: **the human opened the live walkthrough in their browser and saw the page and the video.** The human set
+  Pages to deploy from `main`, `/docs`; `pages-build-deployment` 43697198316 succeeded (17:01). The orchestrator
+  checked that the page, its `walkthrough.webm` and `chapters.vtt` answer 200, a sample code link
+  (`blob/e362f72…/routes/web.php`) resolves on GitHub, and the only external script is jsDelivr. Checked here in Chromium (17:04): 200, no console error, the
   video 42.88 s with 11 chapter cues, both diagrams drawn, requests only to the Pages host and jsDelivr. The link
   is in the README. **Known gap, not fixed:** the site root `/domain-watchlist/` is a 404 (there's no
   `docs/index.html`); the README links straight to `/walkthrough/`.
