@@ -79,7 +79,7 @@
         {
             "id": "s4",
             "step": "Summary and reasons",
-            "explain": "At the top of the sheet: \"Added 8.\" and each invalid entry with its reason from the copy deck. The duplicate is collapsed. The four invalid entries are back in the box, so the sheet stays open until Esc closes it.",
+            "explain": "At the top of the sheet: \"Added 8.\" and each invalid entry with its reason from the copy deck. The duplicate is collapsed. The four invalid entries are back in the box, so the sheet stays open until Esc closes it; the summary then stays above the list, where every row shows Checking….",
             "states": [],
             "code": [
                 "app/Watchlist/DomainName.php#tryFromInput",
@@ -96,7 +96,7 @@
         {
             "id": "s5",
             "step": "Rows: Checking…",
-            "explain": "With the sheet closed, every new row shows Checking… right after the add, and the page polls every 2 s while any row is checking. Behind it, one job per row waits its turn under the 20-a-minute limit.",
+            "explain": "Right after the add, every new row shows Checking…, and the page polls every 2 s while any row is checking; the first poll brings the results in before the step ends. Behind it, one job per row waits its turn under the 20-a-minute limit.",
             "states": ["Queued"],
             "code": [
                 "app/Jobs/CheckWatchedDomain.php#middleware",
@@ -148,7 +148,7 @@
         {
             "id": "s8",
             "step": "Script pasted as text",
-            "explain": "ok-e2e-test.com <img/src/onerror=window.__xss=1>.com, pasted in the sheet: \"Nothing added. 1 already on your list.\" and the script listed as one invalid entry, shown as text. Nothing runs. Esc closes the sheet.",
+            "explain": "ok-e2e-test.com <img/src/onerror=window.__xss=1>.com, pasted in the sheet: \"Nothing added. 1 already on your list.\" and the script listed as one invalid entry, shown as text. Nothing runs. Esc closes the sheet, and the summary stays above the list.",
             "states": [],
             "code": [
                 "app/Watchlist/DomainName.php#tryFromInput",
