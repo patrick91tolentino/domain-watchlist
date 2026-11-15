@@ -144,34 +144,33 @@
 }
 
 /* A2 "Visual": the scrim behind the sheet and the remove dialog, the sheet's 40 px close button, and no slide
-   when reduced motion is on. The kit's components are styled here rather than edited. */
-@layer components {
-    [data-slot='sheet-overlay'],
-    [data-slot='dialog-overlay'] {
-        background-color: rgb(16 24 40 / 0.4);
-    }
+   when reduced motion is on. The kit's components are styled here rather than edited. Unlayered on purpose:
+   rules inside a @layer lose to the kit's utility classes, whatever their specificity. */
+[data-slot='sheet-overlay'],
+[data-slot='dialog-overlay'] {
+    background-color: rgb(16 24 40 / 0.4);
+}
 
-    [data-slot='sheet-content'] > button:last-child {
-        top: 0.875rem;
-        right: 1rem;
-        display: flex;
-        width: 2.5rem;
-        height: 2.5rem;
-        align-items: center;
-        justify-content: center;
-        border-radius: var(--radius);
-        color: var(--color-ink-muted);
-        opacity: 1;
-    }
+[data-slot='sheet-content'] > button:last-child {
+    top: 0.875rem;
+    right: 1rem;
+    display: flex;
+    width: 2.5rem;
+    height: 2.5rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: var(--radius);
+    color: var(--color-ink-muted);
+    opacity: 1;
+}
 
-    [data-slot='sheet-content'] > button:last-child:hover {
-        background-color: var(--color-ground);
-    }
+[data-slot='sheet-content'] > button:last-child:hover {
+    background-color: var(--color-ground);
+}
 
-    @media (prefers-reduced-motion: reduce) {
-        [data-slot='sheet-content'],
-        [data-slot='sheet-overlay'] {
-            animation: none;
-        }
+@media (prefers-reduced-motion: reduce) {
+    [data-slot='sheet-content'],
+    [data-slot='sheet-overlay'] {
+        animation: none;
     }
 }
