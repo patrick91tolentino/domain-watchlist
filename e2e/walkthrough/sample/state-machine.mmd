@@ -1,0 +1,14 @@
+stateDiagram-v2
+  state "Queued" as Queued
+  state "Looking up" as LookingUp
+  state "Unknown" as Unknown
+  state Registered {
+    state "OK" as Ok
+    state "Expired" as Expired
+    [*] --> Ok : more than 30 days left
+    [*] --> Expired : date passed
+  }
+  [*] --> Queued : added from a paste
+  Queued --> LookingUp : worker takes the job
+  LookingUp --> Registered : 200 and the answer is accepted
+  LookingUp --> Unknown : a bad answer

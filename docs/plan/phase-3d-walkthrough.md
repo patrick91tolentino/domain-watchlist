@@ -7,7 +7,7 @@ Phase 4 records the real run and generates the files that get committed.
 
 Owner: the **walkthrough** session, in worktree `../dw-walkthrough`, branch `phase3/walkthrough`. Time box:
 **50 minutes**, the last 8 for the AI review.
-Started:
+Started: 2026-11-15 12:53
 Finished:
 
 **Exit gate:** the builder's unit tests pass; the page builds from the sample data and its panels work for a
@@ -26,10 +26,13 @@ the host, because it reads the source files and `git`.
 
 ## Steps
 
-- [ ] **D0 Read** "Walkthrough", including "The review map", in `a1-requirements.md`; D3, D9, the walkthrough
+- [x] **D0 Read** "Walkthrough", including "The review map", in `a1-requirements.md`; D3, D9, the walkthrough
   script and the narration format in A3; "How the build is checked" in `README.md`. No commit.
+  Done: read; D3's ids come from its eight `state "…" as <Id>` lines (`Registered` is a composite, not one).
+  `chapters.json`'s shape isn't pinned beyond A1's `{ id, startMs }` / `{ endMs }`; the builder reads an array
+  of `{ id, startMs, endMs }`.
 
-- [ ] **D1 The builder.** `e2e/walkthrough/build.mjs` (plain ESM JavaScript, built-in modules only):
+- [x] **D1 The builder.** `e2e/walkthrough/build.mjs` (plain ESM JavaScript, built-in modules only):
     - **Input:** `narration.json`, `flow.mmd`, `state-machine.mmd`, a recording folder (`chapters.json`,
       `screens/`, `video.webm`), the commit and the repo URL. It also reads the source files the narration
       names, and runs `git diff --name-only kit <commit>`. **Output:** an out folder with every file in the
@@ -61,6 +64,9 @@ the host, because it reads the source files and `git`.
   inert in the output; the Mermaid script tag carries an `integrity` attribute (T20).
   Check: `node --test e2e/walkthrough/` passes.
   Commit: `feat(walkthrough): build the walkthrough and its review map`
+  Done: `node --test e2e/walkthrough/` 40/40 (23 refusal cases, the CLI's exit code 1, VTT times, symbol
+  lookup, Review directly, the merge, a `</script><img onerror>` payload inert, Mermaid's SRI); `vp check`
+  clean; a sabotage of the `<` escaping fails the payload test. `page.html` is a bare template until D2.
 
 - [ ] **D2 The page.** `e2e/walkthrough/page.html`, the template for `index.html`, light mode:
     - **Left:** the video, with `<track kind="chapters" src="chapters.vtt">`. Under it, **Now playing**: the

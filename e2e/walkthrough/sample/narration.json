@@ -1,0 +1,61 @@
+{
+    "title": "Domain Watchlist: sample walkthrough",
+    "kind": "walkthrough",
+    "build": "",
+    "purpose": "Sample data for the walkthrough builder: three steps, no recording.",
+    "steps": [
+        {
+            "id": "s1",
+            "step": "Log in",
+            "explain": "The starter kit's login. After signing in, the home page is the watchlist.",
+            "states": [],
+            "code": ["routes/web.php"],
+            "tests": ["tests/Feature/WatchlistRoutesTest.php"]
+        },
+        {
+            "id": "s2",
+            "step": "Paste a mixed list",
+            "explain": "Valid names are added and queued for a check; each invalid entry comes back with its reason.",
+            "tour": [
+                {
+                    "control": "Paste box",
+                    "testId": "paste-input",
+                    "explain": "Spaces, commas or new lines; up to 50 at a time."
+                },
+                {
+                    "control": "Add domains",
+                    "testId": "add-button",
+                    "explain": "Checks the paste, adds the valid names, queues a check for each."
+                }
+            ],
+            "states": ["Queued"],
+            "code": [
+                "app/Watchlist/DomainListParser.php#parse",
+                "app/Watchlist/DomainName.php#tryFromInput"
+            ],
+            "tests": [
+                "tests/Unit/Watchlist/DomainListParserTest.php",
+                "tests/Unit/Watchlist/DomainNameTest.php"
+            ]
+        },
+        {
+            "id": "s3",
+            "step": "Statuses filled in",
+            "explain": "Each row lands in its state: OK when the registry answers with a date well ahead, Unknown when it can't be checked.",
+            "states": ["Ok", "Unknown"],
+            "code": [
+                "app/Watchlist/HealthClassifier.php#classify",
+                "app/Watchlist/ExpiryOrder.php#sort"
+            ],
+            "tests": ["tests/Feature/WatchedDomainTest.php"]
+        }
+    ],
+    "stateProofs": {
+        "LookingUp": ["tests/Feature/WatchedDomainTest.php"],
+        "Expired": ["tests/Unit/Watchlist/DomainNameTest.php"]
+    },
+    "checks": [
+        "Each step shows its code and tests.",
+        "The dashed states show their tests."
+    ]
+}

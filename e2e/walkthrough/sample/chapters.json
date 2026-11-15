@@ -1,0 +1,5 @@
+[
+    { "id": "s1", "startMs": 0, "endMs": 4200 },
+    { "id": "s2", "startMs": 4200, "endMs": 15800 },
+    { "id": "s3", "startMs": 15800, "endMs": 27350 }
+]
