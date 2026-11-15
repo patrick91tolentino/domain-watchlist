@@ -134,4 +134,19 @@ had to guess):
 
 ## Open questions
 
+- **B7's check can't be run by this session.** `php artisan migrate:fresh --seed --force` was refused by the
+  permission settings (as in Phase 2). B7's code is written and uncommitted: `database/seeders/DemoSeeder.php`,
+  `database/seeders/DatabaseSeeder.php` (calls `DemoSeeder` only; the kit's `test@example.com` is gone),
+  `tests/Feature/Watchlist/DemoSeederTest.php` (2 tests: users, domains and 10 queued checks; a second run adds
+  and queues nothing). `composer qa` is green with it (204 tests). Needed: someone allowed to run, in this
+  worktree, `php artisan migrate:fresh --seed --force` twice, then check 2 users, 10 rows, 10 with
+  `check_queued_at`, 10 jobs. Or permission for this session to run it.
+
 ## Handover
+
+- **2026-11-15 13:42.** Last step done: B6 (`c0a6b6a`). Next: B7's check (see Open questions), then commit B7 with
+  its message; then the redesign step the orchestrator will hand over (amended A2), and only after it the B8 gate
+  and AI review. Surprises: while `composer dev` runs, `public/hot` makes Inertia render through the Vite dev
+  server, so every page-rendering test hits `preventStrayRequests` and `composer qa` fails in that checkout (a
+  one-line `useHotFile` in `tests/TestCase.php` would fix it; not this track's file). The kit has no `Textarea`,
+  `Table` or `AlertDialog` component, so the page uses native markup and the kit's `Dialog`.
