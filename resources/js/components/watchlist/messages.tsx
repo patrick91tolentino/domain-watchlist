@@ -10,22 +10,45 @@ import type { AddSummary as Summary } from '@/types/watchlist';
 const ALERT =
     'rounded-xl bg-surface shadow-card [&>svg]:size-5 [&>svg]:translate-y-0';
 
-export function AddSummary({ summary }: { summary: Summary }) {
+function summaryLine(summary: Summary): string {
     const invalidCount = summary.rejectedInput
         .split('\n')
         .filter((line) => line !== '').length;
-    const added = summary.added > 0;
     const parts = [
-        added ? `Added ${summary.added}.` : 'Nothing added.',
+        summary.added > 0 ? `Added ${summary.added}.` : 'Nothing added.',
         summary.alreadyListed > 0
             ? `${summary.alreadyListed} already on your list.`
             : null,
         invalidCount > 0 ? `${invalidCount} not valid:` : null,
     ];
 
+    return parts.filter((part) => part !== null).join(' ');
+}
+
+// What the polite live regions read out: the alerts below are mounted with their text already in them, which
+// screen readers don't reliably announce, so an always-mounted region carries the words instead.
+export function summaryText(summary: Summary): string {
+    const entries = summary.invalid.map(
+        (item) => `${item.entry}: ${item.reason}`,
+    );
+
+    return [summaryLine(summary), ...entries].join(' ');
+}
+
+export function LiveRegion({ text }: { text: string }) {
+    return (
+        <p aria-live="polite" className="sr-only">
+            {text}
+        </p>
+    );
+}
+
+export function AddSummary({ summary }: { summary: Summary }) {
+    const added = summary.added > 0;
+
     return (
         <Alert
-            role="status"
+            role="none"
             data-testid="add-summary"
             className={cn(ALERT, added ? 'border-success-line' : 'border-line')}
         >
@@ -35,7 +58,7 @@ export function AddSummary({ summary }: { summary: Summary }) {
                 <Info aria-hidden="true" className="text-ink-muted" />
             )}
             <AlertDescription className="text-body">
-                <p>{parts.filter((part) => part !== null).join(' ')}</p>
+                <p>{summaryLine(summary)}</p>
                 {summary.invalid.length > 0 && (
                     <ul data-testid="add-summary-invalid" className="list-none">
                         {summary.invalid.map((item) => (
@@ -53,7 +76,7 @@ export function AddSummary({ summary }: { summary: Summary }) {
 
 export function RemovedAlert({ removed }: { removed: number }) {
     return (
-        <Alert role="status" className={cn(ALERT, 'border-success-line')}>
+        <Alert role="none" className={cn(ALERT, 'border-success-line')}>
             <CircleCheck aria-hidden="true" className="text-success" />
             <AlertDescription className="text-body">
                 Removed {domainCount(removed)}.
@@ -128,15 +151,22 @@ export function PageMessages({
     rateLimitedFor,
     sheetOpen,
 }: PageMessagesProps) {
+    const showSummary = !sheetOpen && rateLimitedFor === null && summary;
+    const announcement =
+        removed !== null
+            ? `Removed ${domainCount(removed)}.`
+            : showSummary
+              ? summaryText(summary)
+              : '';
+
     return (
         <>
+            <LiveRegion text={announcement} />
             {removed !== null && <RemovedAlert removed={removed} />}
             {!sheetOpen && rateLimitedFor !== null && (
                 <RateLimitAlert seconds={rateLimitedFor} />
             )}
-            {!sheetOpen && rateLimitedFor === null && summary && (
-                <AddSummary summary={summary} />
-            )}
+            {showSummary && <AddSummary summary={summary} />}
         </>
     );
 }

@@ -15,7 +15,12 @@ import {
     ADD_DOMAINS_FORM_ID,
     AddDomainsForm,
 } from '@/components/watchlist/add-domains-form';
-import { AddSummary, RateLimitAlert } from '@/components/watchlist/messages';
+import {
+    AddSummary,
+    LiveRegion,
+    RateLimitAlert,
+    summaryText,
+} from '@/components/watchlist/messages';
 import { store } from '@/routes/watchlist';
 import type { AddSummary as Summary } from '@/types/watchlist';
 
@@ -27,14 +32,33 @@ type Props = {
     perPaste: number;
 };
 
+// The sheet's own messages: this add's rate limit (a remove's shows above the card only, A2 J6, S8) and the
+// words for its live region. Both start empty each time the sheet opens (D8).
+function useSheetMessages() {
+    const [rateLimitedFor, setRateLimitedFor] = useState<number | null>(null);
+    const [announcement, setAnnouncement] = useState('');
+
+    return {
+        rateLimitedFor,
+        announcement,
+        answered: (added: Summary | null, wait: number | null) => {
+            setRateLimitedFor(added ? null : wait);
+            setAnnouncement(added ? summaryText(added) : '');
+        },
+        onOpen: () => {
+            setRateLimitedFor(null);
+            setAnnouncement('');
+        },
+    };
+}
+
 function useAddForm(
     onNothingLeftToFix: () => void,
     input: RefObject<HTMLTextAreaElement | null>,
 ) {
     const form = useForm({ paste: '' });
     const [summary, setSummary] = useState<Summary | null>(null);
-    // This add's own rate limit; a remove's shows above the card only (A2 J6, S8).
-    const [rateLimitedFor, setRateLimitedFor] = useState<number | null>(null);
+    const messages = useSheetMessages();
 
     function submit() {
         if (form.processing) {
@@ -47,8 +71,10 @@ function useAddForm(
             preserveScroll: true,
             onSuccess: (page) => {
                 const added = page.props.summary as Summary | null;
-                const wait = page.props.rateLimitedFor as number | null;
-                setRateLimitedFor(added ? null : wait);
+                messages.answered(
+                    added,
+                    page.props.rateLimitedFor as number | null,
+                );
 
                 // A rate-limited add comes back with no summary: the text and the sheet stay.
                 if (!added) {
@@ -72,9 +98,7 @@ function useAddForm(
         });
     }
 
-    const onOpen = () => setRateLimitedFor(null);
-
-    return { form, summary, rateLimitedFor, submit, onOpen };
+    return { form, summary, submit, ...messages };
 }
 
 function SheetHeading() {
@@ -110,10 +134,8 @@ function SubmitFooter({ processing }: { processing: boolean }) {
 // A3 D8 AddSheet. The form state lives here, outside the sheet's content, so closing keeps the text.
 export function AddDomainsSheet(props: Props) {
     const input = useRef<HTMLTextAreaElement>(null);
-    const { form, summary, rateLimitedFor, submit, onOpen } = useAddForm(
-        props.onNothingLeftToFix,
-        input,
-    );
+    const { form, summary, rateLimitedFor, announcement, submit, onOpen } =
+        useAddForm(props.onNothingLeftToFix, input);
     const message =
         rateLimitedFor !== null ? (
             <RateLimitAlert seconds={rateLimitedFor} />
@@ -138,6 +160,7 @@ export function AddDomainsSheet(props: Props) {
                 }}
             >
                 <SheetHeading />
+                <LiveRegion text={announcement} />
                 <AddDomainsForm
                     form={form}
                     input={input}
