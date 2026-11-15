@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Http\Requests;
 
+use App\Actions\AddDomainsToWatchlist;
 use App\Models\User;
 use App\Watchlist\DomainListParser;
 use App\Watchlist\DomainName;
@@ -94,9 +95,7 @@ final class AddDomainsRequest extends FormRequest
         $new = count($names) - $this->owner()->watchedDomains()->whereIn('name', $names)->count();
 
         if ($listed + $new > $perUser) {
-            $verb = $new === 1 ? 'is' : 'are';
-
-            return "This would take your list over {$perUser} domains (you have {$listed}, and {$new} {$verb} new).";
+            return AddDomainsToWatchlist::listFullMessage($perUser, $listed, $new);
         }
 
         return null;

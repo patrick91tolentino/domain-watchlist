@@ -145,3 +145,30 @@ it('sends guests to the login page', function (): void {
 
     Queue::assertNothingPushed();
 });
+
+function parsedPaste(string $paste): App\Watchlist\ParsedDomainList
+{
+    return (new App\Watchlist\DomainListParser())->parse($paste, ['com', 'net', 'org']);
+}
+
+it('re-checks the 200 cap inside the insert, for a paste that raced another (T9)', function (): void {
+    $perUser = config()->integer('watchlist.limits.domains_per_user');
+    WatchedDomain::factory()->for($this->user)->count($perUser - 1)->create();
+
+    expect(fn() => app(App\Actions\AddDomainsToWatchlist::class)->handle($this->user, parsedPaste('one.com two.com')))
+        ->toThrow(Illuminate\Validation\ValidationException::class, 'This would take your list over 200 domains (you have 199, and 2 are new).');
+
+    expect($this->user->watchedDomains()->count())->toBe($perUser - 1);
+    Queue::assertNothingPushed();
+});
+
+it('counts a name that hits the unique index as already on the list, not a 500', function (): void {
+    WatchedDomain::factory()->for($this->user)->create(['name' => 'example.com']);
+
+    $summary = app(App\Actions\AddDomainsToWatchlist::class)->handle($this->user, parsedPaste('example.com new.com'));
+
+    expect($summary['added'])->toBe(1)
+        ->and($summary['alreadyListed'])->toBe(1)
+        ->and(listedNames($this->user))->toBe(['example.com', 'new.com']);
+    Queue::assertPushed(CheckWatchedDomain::class, 1);
+});
