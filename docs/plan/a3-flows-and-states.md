@@ -262,6 +262,7 @@ stateDiagram-v2
     SConfirm --> SSome : Cancel
     SConfirm --> SRemoving : Remove
     SRemoving --> SNone : removed message shown
+    SRemoving --> SSome : too many requests, ticks kept, message above the card
   }
 ```
 
