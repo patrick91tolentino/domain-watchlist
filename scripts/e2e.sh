@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # The end-to-end suite against a throwaway copy of the app: its own database,
 # port, environment and a fake registry (a1-requirements.md, "End-to-end suite").
-# RECORD=1 runs only the tour, on video, for the walkthrough.
+# RECORD=1 runs only the tour, on video, for the walkthrough. Any arguments go
+# to Playwright, e.g. ./scripts/e2e.sh tests/smoke.spec.ts
 set -euo pipefail
 
 cd "$(dirname "$0")/.."
@@ -98,6 +99,6 @@ for check in "web server|$app_url/up" "fake registry|$registry_url/dns.json"; do
 done
 
 status=0
-(cd e2e && E2E_BASE_URL="$app_url" RECORD="${RECORD:-}" npx playwright test) || status=$?
+(cd e2e && E2E_BASE_URL="$app_url" RECORD="${RECORD:-}" npx playwright test "$@") || status=$?
 echo "Report: $report (logs in $logs/)"
 exit "$status"

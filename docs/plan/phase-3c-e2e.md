@@ -110,7 +110,7 @@ questions and Handover). For anything else, stop and ask.
   watcher on). `chapters.json` is an array of `{ id, startMs, endMs }`; step titles come from `narration.json`,
   so an unknown id throws. Recording mode itself first runs in Phase 4 (the tour needs the merged app).
 
-- [ ] **C5 The specs.**
+- [x] **C5 The specs.**
     - `e2e/tests/tour.spec.ts`, tagged `@tour`, one serial test as `e2e-1`: the chapters `s1`–`s11` from the
       A3 walkthrough script, **using the ids from `e2e/walkthrough/narration.json`**, with an assertion in every
       chapter (the scenarios it covers are listed in "End-to-end suite"). In s2, `spotlight` each control the
@@ -121,6 +121,9 @@ questions and Handover). For anything else, stop and ask.
 
   Check: `npx tsc --noEmit` in `e2e/`, and the smoke test still passes. The specs run in Phase 4.
   Commit: `test(e2e): add the tour and edge-case specs`
+  Done: `tsc --noEmit` in `e2e/` clean; `./scripts/e2e.sh tests/smoke.spec.ts` 2 passed (the script now passes its
+  arguments to Playwright). A full run, as expected before the merge: smoke passed; the tour logged in and stopped
+  at s1 on the stub page; E1 reached `/watchlist`; E7 and E10 found no paste box; E12 found no CSP.
 
 - [ ] **C6 Gate.** Run the **AI review** (see "How the build is checked" in `README.md`) and fix what it
   confirms. Fill in `Finished:`, write the **Review brief** below, and add a Handover entry: "ready to merge".
