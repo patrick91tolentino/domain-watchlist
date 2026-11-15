@@ -46,6 +46,8 @@ fi
 repo_url="$(github_url "$(git remote get-url origin)")"
 
 if [[ "$build_only" == false ]]; then
+    # e2e.sh serves whatever public/build holds; rebuilding makes the video match HEAD, like the excerpts.
+    npm run build
     RECORD=1 ./scripts/e2e.sh
 fi
 
