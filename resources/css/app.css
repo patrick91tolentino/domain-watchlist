@@ -143,7 +143,7 @@
     }
 }
 
-/* A2 "Visual": the scrim behind the sheet and the remove dialog, the sheet's 40 px close button, and no slide
+/* A2 "Visual": the scrim behind the sheet and the remove dialog, their 40 px close buttons, and no slide
    when reduced motion is on. The kit's components are styled here rather than edited. Unlayered on purpose:
    rules inside a @layer lose to the kit's utility classes, whatever their specificity. */
 [data-slot='sheet-overlay'],
@@ -151,7 +151,8 @@
     background-color: rgb(16 24 40 / 0.4);
 }
 
-[data-slot='sheet-content'] > button:last-child {
+[data-slot='sheet-content'] > button:last-child,
+[data-slot='dialog-content'] > button:last-child {
     top: 0.875rem;
     right: 1rem;
     display: flex;
@@ -164,7 +165,8 @@
     opacity: 1;
 }
 
-[data-slot='sheet-content'] > button:last-child:hover {
+[data-slot='sheet-content'] > button:last-child:hover,
+[data-slot='dialog-content'] > button:last-child:hover {
     background-color: var(--color-ground);
 }
 

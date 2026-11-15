@@ -41,11 +41,14 @@ export function RemoveDialog({
                 </DialogDescription>
                 <DialogFooter className="gap-2">
                     <DialogClose asChild>
-                        <Button variant="outline">Cancel</Button>
+                        <Button variant="outline" className="h-11 sm:h-10">
+                            Cancel
+                        </Button>
                     </DialogClose>
                     <Button
                         data-testid="confirm-remove"
                         variant="destructive"
+                        className="h-11 sm:h-10"
                         disabled={removing}
                         onClick={onConfirm}
                     >
