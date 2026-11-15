@@ -19,9 +19,12 @@ use Psr\Log\LoggerInterface;
 
 class WatchlistController extends Controller
 {
+    private const array FLASHED = ['summary', 'removed', 'rateLimitedFor'];
+
     public function index(Request $request, WatchlistPresenter $presenter): Response
     {
         $user = $this->owner($request);
+        $this->keepFlashesThroughPolls($request);
 
         return Inertia::render('watchlist/index', [
             'domains' => fn(): array => $presenter->rows($user->watchedDomains()->get(), CarbonImmutable::now('UTC')),
@@ -52,6 +55,22 @@ class WatchlistController extends Controller
         $log->info('Removed watched domains', ['user_id' => $user->id, 'action' => 'remove', 'count' => $removed]);
 
         return to_route('watchlist.index')->with('removed', $removed);
+    }
+
+    /**
+     * A poll can land between a write and the redirect's full visit; it doesn't show the flashes, so it mustn't
+     * use them up (A2 S2, S7, S8).
+     */
+    private function keepFlashesThroughPolls(Request $request): void
+    {
+        $partial = $request->header('X-Inertia-Partial-Data');
+
+        if (! is_string($partial)) {
+            return;
+        }
+
+        $requested = explode(',', $partial);
+        $request->session()->keep(array_values(array_diff(self::FLASHED, $requested)));
     }
 
     private function owner(Request $request): User

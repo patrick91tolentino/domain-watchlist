@@ -119,3 +119,27 @@ it('runs the same number of queries for 1 row as for 200 (no N+1)', function ():
 
     expect($countQueries(200))->toBe($countQueries(1));
 });
+
+it('keeps a flash for the full page when a poll lands between the write and its redirect', function (string $flash, Closure $write): void {
+    Illuminate\Support\Facades\Queue::fake();
+    $user = User::factory()->create();
+    $row = WatchedDomain::factory()->for($user)->create();
+    $this->actingAs($user);
+    $version = $this->get(route('watchlist.index'))->viewData('page')['version'];
+
+    $write($this, $row);
+
+    $this->withHeaders([
+        'X-Inertia' => 'true',
+        'X-Inertia-Version' => (string) $version,
+        'X-Inertia-Partial-Component' => 'watchlist/index',
+        'X-Inertia-Partial-Data' => 'domains',
+    ])->get(route('watchlist.index'))->assertOk()->assertJsonMissingPath("props.{$flash}");
+    $this->flushHeaders();
+
+    $this->get(route('watchlist.index'))
+        ->assertInertia(fn(AssertableInertia $page) => $page->whereNot($flash, null));
+})->with([
+    'the add summary' => ['summary', fn($test) => $test->post(route('watchlist.store'), ['paste' => 'example.com'])],
+    'the removed count' => ['removed', fn($test, WatchedDomain $row) => $test->delete(route('watchlist.destroy'), ['ids' => [$row->id]])],
+]);
