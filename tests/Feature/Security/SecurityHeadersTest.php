@@ -81,9 +81,11 @@ it('uses a new nonce for each response', function (): void {
     expect($first)->not->toBe($second);
 });
 
-it('loads no external font', function (): void {
+it('loads no external font, and the build fetches none', function (): void {
     expect((string) $this->get('/login')->getContent())->not->toContain('fonts.bunny.net')
         ->not->toContain('instrument-sans');
+
+    expect((string) file_get_contents(base_path('vite.config.ts')))->not->toContain('laravel-vite-plugin/fonts');
 });
 
 it('allows the Vite dev server only while its hot file exists', function (): void {
