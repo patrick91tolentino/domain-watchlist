@@ -93,13 +93,15 @@ Read-only for this track: everything Phase 2 froze, including the real fixtures 
   released at 1 per minute, `retryUntil`/`$timeout` from config with `$maxExceptions = 1` and `$failOnTimeout`, V9);
   `composer qa` green, 257 tests.
 
-- [ ] **A6 Keep the logic pure.** `tests/Arch/PurityTest.php`: `App\Watchlist` and
+- [x] **A6 Keep the logic pure.** `tests/Arch/PurityTest.php`: `App\Watchlist` and
   `App\Rdap\RdapDomainParser` use no facades, nothing from `Illuminate\Http` and nothing from
   `Illuminate\Database`.
   And `App\Http` uses neither `App\Rdap\RdapClient` nor the `Http` facade, so the web app never waits on a
   registry (D1).
   Check: `composer qa`.
   Commit: `test(arch): keep the domain logic pure`
+  Done: 3 arch tests (the container helpers banned too; `App\Http` also can't use `RdapBootstrap` or `Illuminate\Http\Client`);
+  a `config()` call or a `Cache` facade put into `HealthClassifier` fails the purity test; `composer qa` green, 260 tests.
 
 - [ ] **A7 Gate.** `composer qa` green. Run the **AI review** (see "How the build is checked" in
   `README.md`) and fix what it confirms. Fill in `Finished:`, write the **Review brief** below, and add a
