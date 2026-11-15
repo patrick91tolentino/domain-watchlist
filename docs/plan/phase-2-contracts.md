@@ -11,7 +11,7 @@ tracks build on. Three things, in this order:
 
 Owner: the main session, in the main checkout. Time box: **20 minutes**.
 Started: 2026-11-15 12:21
-Finished:
+Finished: 2026-11-15 12:46
 
 **Exit gate:** `composer qa` green; every fact in `validation.md` filled in; real fixtures saved and checked by
 a test; the contracts pass PHPStan at max; the input-validation tests pass, attack datasets included.
@@ -124,8 +124,12 @@ The job writes its results with `forceFill()`: it's internal, and `$fillable` st
   `shop..com` reports its empty part as A1 and A2 show; `Empty` has no copy in A2, so its label is `''`. No
   regex can backtrack: the labels are checked with `strspn`, and the split is A1's single character class (T9).
 
-- [ ] **2.4 Gate and hand-off to Phase 3.** Run `composer qa`. Fill in `Finished:`. Create the worktrees
+- [x] **2.4 Gate and hand-off to Phase 3.** Run `composer qa`. Fill in `Finished:`. Create the worktrees
   (commands in `README.md`). **[you]** Open the four Phase 3 sessions.
+
+  Done: `composer qa` green: Pint, PHPStan (0 errors), build, Pest (158 passed, 422 assertions), `vp check`, `tsc`.
+  25 minutes against a 20-minute box. The worktrees weren't created in this session: the orchestrating session
+  creates them from this commit, after the open question below is settled.
 
 ## Open questions
 
@@ -140,3 +144,12 @@ The job writes its results with `forceFill()`: it's internal, and `$fillable` st
   `DomainSnapshot` (all frozen), and the work of 3A (classifier, job) and 3B (presenter).
 
 ## Handover
+
+- **2026-11-15 12:46.** Last step: 2.4, the gate (`composer qa` green). Next: settle the open question on `main`,
+  run `php artisan migrate:fresh` once (this session wasn't allowed to), then create the worktrees and start
+  Phase 3. Surprises: the 404 body is empty; PIR dates carry fractional seconds; `composer dev` runs
+  `queue:listen --tries=1 --timeout=0`, under which `retryUntil` still applies, but a crash or timeout then retries
+  until the deadline unless the job sets `$maxExceptions = 1` and `$failOnTimeout = true` (V9, for 3A); the
+  disallowed-calls extension matches the declaring class, so the T1 ban names Eloquent's `Model` and `Builder`;
+  the Laravel arch preset wants enums in `App\Enums`; the formatter would rewrite the real fixtures, so
+  `tests/fixtures/**` is excluded. Open question: `RegistryError`'s `{code}` has no column to come from.
