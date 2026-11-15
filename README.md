@@ -215,7 +215,7 @@ one is listed in the part's review brief with the reason.
 
 ### What they caught
 
-All 57 findings are in the [Findings table](docs/plan/phase-4-verify.md#findings), with their fix commits and
+All 58 findings are in the [Findings table](docs/plan/phase-4-verify.md#findings), with their fix commits and
 tests. The main ones:
 
 **The AI reviews**, in Claude's code. 22 findings were rejected, with reasons.

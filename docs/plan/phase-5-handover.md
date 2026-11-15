@@ -85,13 +85,26 @@ clone runs the demo and the end-to-end suite; the README and the security model 
   0 vulnerabilities at the root and in `e2e/`; `composer audit` no advisories. The **[you]** checklist is the human's own, outside the repo; **the human
   approved the push**, with the `kit` tag pushed alongside `main`.
 
-- [ ] **5.5 Push.** `git push -u origin main` (the remote was added in Phase 0). **[you]** CI is green on
+- [x] **5.5 Push.** `git push -u origin main` (the remote was added in Phase 0). **[you]** CI is green on
   GitHub, the end-to-end job included. If it isn't, fix it in a commit and push again.
+  Done: the human pushed at about 16:56, from their own terminal: `main` at `d146c24` and the `kit` tag at
+  `2e778c6` are on GitHub (`git ls-remote origin`), tracking `origin/main`. CI's first run, 43696840455, on
+  `d146c24`: **success**, `php`, `frontend` and `e2e` all green, 1 min 28 s. Phase 0.3's "pushes log in as the
+  owner" was wrong (Finding 58 in `phase-4-verify.md`): the keychain's stale credential got a 403, the human's
+  fine-grained token was refused for lack of write access, and VS Code's terminal supplied VS Code's own GitHub
+  token through its askpass; a classic token, from a terminal outside VS Code, worked.
 
 - [ ] **5.6 GitHub Pages.** **[you]** In the repo's Settings → Pages: deploy from the `main` branch, folder
   `/docs`. Open `https://<account>.github.io/domain-watchlist/walkthrough/`: the video plays; the chapters, the
   diagram and the state machine stay in sync; the code and test links open the right lines on GitHub; the
   browser console is clean. Put the link in the README if it isn't there yet.
+  So far (not ticked: **the human's own browser check is pending**): the human set Pages to deploy from `main`,
+  `/docs`; `pages-build-deployment` 43697198316 succeeded (17:01). The orchestrator checked that the page, its
+  `walkthrough.webm` and `chapters.vtt` answer 200, a sample code link (`blob/e362f72…/routes/web.php`) resolves on
+  GitHub, and the only external script is jsDelivr. Checked here in Chromium (17:04): 200, no console error, the
+  video 42.88 s with 11 chapter cues, both diagrams drawn, requests only to the Pages host and jsDelivr. The link
+  is in the README. **Known gap, not fixed:** the site root `/domain-watchlist/` is a 404 (there's no
+  `docs/index.html`); the README links straight to `/walkthrough/`.
 
 - [ ] **5.7 Fresh clone.** In an empty temporary folder: `git clone <repo URL> .`, `composer setup`,
   `composer dev`, and log in. Stop it; then `npm ci` in `e2e/` and `./scripts/e2e.sh`. Both must work exactly as
