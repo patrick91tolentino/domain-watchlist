@@ -76,9 +76,13 @@ directly has been checked, and every finding is fixed and recorded below.
   five drill domains were removed afterwards, the demo rows compared equal to before, and nothing was left
   running.
 
-- [ ] **4.6 Ground truth.** For each seeded registered domain, compare the app's expiry date with the
+- [x] **4.6 Ground truth.** For each seeded registered domain, compare the app's expiry date with the
   registry's, e.g. `curl -s <base>domain/google.com | jq -r '.events[] | select(.eventAction=="expiration") |
   .eventDate'`.
+  Done: all 7 registered seeded domains match their registry to the second (the app's UTC `expires_at` from the
+  demo database, filled by the worker at 15:01; the registries asked at 15:53, only the expiration date
+  extracted); the random name is a 404 at Verisign and Not registered in the app. `other@example.com`'s two rows
+  are the same domains with the same dates.
 
 - [ ] **4.7 Record the walkthrough.**
     1. In `e2e/walkthrough/narration.json`, fill in each step's `tests` and every `stateProofs` entry from the
@@ -150,7 +154,14 @@ says so.
 
 | Domain | App: expires | Registry: expiration | Match |
 |---|---|---|---|
-| | | | |
+| google.com | 2028-09-14 04:00:00 | 2028-09-14T04:00:00Z | yes |
+| github.com | 2028-10-09 18:20:50 | 2028-10-09T18:20:50Z | yes |
+| laravel.com | 2031-03-16 18:43:18 | 2031-03-16T18:43:18Z | yes |
+| php.net | 2029-11-17 05:00:00 | 2029-11-17T05:00:00Z | yes |
+| sourceforge.net | 2027-08-08 04:47:54 | 2027-08-08T04:47:54Z | yes |
+| wikipedia.org | 2027-01-13 00:12:14 | 2027-01-13T00:12:14Z | yes |
+| mozilla.org | 2027-01-23 05:00:00 | 2027-01-23T05:00:00Z | yes |
+| ifviges9e95zj7moubsjnqp782r5.com | Not registered | HTTP 404 | yes |
 
 ### Walkthrough
 
