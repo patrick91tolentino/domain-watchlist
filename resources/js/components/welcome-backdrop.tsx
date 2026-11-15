@@ -46,6 +46,70 @@ const TICKS = Array.from({ length: STRIP_WIDTH / DAY_PITCH }, (_, day) =>
     tick(day),
 );
 
+function SoftLine() {
+    return (
+        <svg
+            className="absolute inset-x-0 top-0 h-[calc(100%-3rem)] w-full"
+            viewBox={`0 0 ${LINE_WIDTH} ${LINE_HEIGHT}`}
+            preserveAspectRatio="xMidYMax slice"
+        >
+            <defs>
+                <linearGradient id={WASH_ID} x1="0" y1="0" x2="0" y2="1">
+                    <stop
+                        offset="0"
+                        stopOpacity="0.08"
+                        className="[stop-color:var(--color-brand)]"
+                    />
+                    <stop
+                        offset="1"
+                        stopOpacity="0"
+                        className="[stop-color:var(--color-brand)]"
+                    />
+                </linearGradient>
+            </defs>
+            <path d={AREA} fill={`url(#${WASH_ID})`} />
+            <path
+                d={LINE}
+                className="fill-none stroke-brand/40"
+                strokeWidth="1.5"
+                strokeLinejoin="round"
+                vectorEffect="non-scaling-stroke"
+            />
+        </svg>
+    );
+}
+
+function CalendarStrip() {
+    return (
+        <svg
+            className="absolute inset-x-0 bottom-6 h-7 w-full"
+            viewBox={`0 0 ${STRIP_WIDTH} ${STRIP_HEIGHT}`}
+            preserveAspectRatio="xMidYMax slice"
+        >
+            {TICKS.map((day) => (
+                <g key={day.x}>
+                    <rect
+                        x={day.x}
+                        y={STRIP_HEIGHT - day.height}
+                        width="2"
+                        height={day.height}
+                        rx="1"
+                        className={day.tint}
+                    />
+                    {day.marker && (
+                        <circle
+                            cx={day.x + 1}
+                            cy="2.5"
+                            r="2.5"
+                            className="fill-brand/30"
+                        />
+                    )}
+                </g>
+            ))}
+        </svg>
+    );
+}
+
 // Decoration only: brand and neutral tints, never a status colour, so it can't be read as a status.
 export default function WelcomeBackdrop() {
     return (
@@ -53,60 +117,8 @@ export default function WelcomeBackdrop() {
             aria-hidden="true"
             className="pointer-events-none relative h-44 shrink-0 [mask-image:linear-gradient(to_right,transparent,black_18%,black_82%,transparent)] select-none sm:h-56 lg:h-64"
         >
-            <svg
-                className="absolute inset-x-0 top-0 h-[calc(100%-3rem)] w-full"
-                viewBox={`0 0 ${LINE_WIDTH} ${LINE_HEIGHT}`}
-                preserveAspectRatio="xMidYMax slice"
-            >
-                <defs>
-                    <linearGradient id={WASH_ID} x1="0" y1="0" x2="0" y2="1">
-                        <stop
-                            offset="0"
-                            stopOpacity="0.08"
-                            className="[stop-color:var(--color-brand)]"
-                        />
-                        <stop
-                            offset="1"
-                            stopOpacity="0"
-                            className="[stop-color:var(--color-brand)]"
-                        />
-                    </linearGradient>
-                </defs>
-                <path d={AREA} fill={`url(#${WASH_ID})`} />
-                <path
-                    d={LINE}
-                    className="fill-none stroke-brand/40"
-                    strokeWidth="1.5"
-                    strokeLinejoin="round"
-                    vectorEffect="non-scaling-stroke"
-                />
-            </svg>
-            <svg
-                className="absolute inset-x-0 bottom-6 h-7 w-full"
-                viewBox={`0 0 ${STRIP_WIDTH} ${STRIP_HEIGHT}`}
-                preserveAspectRatio="xMidYMax slice"
-            >
-                {TICKS.map((day) => (
-                    <g key={day.x}>
-                        <rect
-                            x={day.x}
-                            y={STRIP_HEIGHT - day.height}
-                            width="2"
-                            height={day.height}
-                            rx="1"
-                            className={day.tint}
-                        />
-                        {day.marker && (
-                            <circle
-                                cx={day.x + 1}
-                                cy="2.5"
-                                r="2.5"
-                                className="fill-brand/30"
-                            />
-                        )}
-                    </g>
-                ))}
-            </svg>
+            <SoftLine />
+            <CalendarStrip />
         </div>
     );
 }

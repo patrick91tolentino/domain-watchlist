@@ -112,3 +112,31 @@ export function EmptyState({ onAdd, underToolbar }: EmptyStateProps) {
         </div>
     );
 }
+
+type PageMessagesProps = {
+    removed: number | null;
+    summary: Summary | null;
+    rateLimitedFor: number | null;
+    sheetOpen: boolean;
+};
+
+// A2 "Layout": the messages between the header and the card. While the sheet is open, an add's messages show
+// in it instead, so each renders once, where the user is.
+export function PageMessages({
+    removed,
+    summary,
+    rateLimitedFor,
+    sheetOpen,
+}: PageMessagesProps) {
+    return (
+        <>
+            {removed !== null && <RemovedAlert removed={removed} />}
+            {!sheetOpen && rateLimitedFor !== null && (
+                <RateLimitAlert seconds={rateLimitedFor} />
+            )}
+            {!sheetOpen && rateLimitedFor === null && summary && (
+                <AddSummary summary={summary} />
+            )}
+        </>
+    );
+}
