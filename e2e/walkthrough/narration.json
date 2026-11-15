@@ -104,7 +104,7 @@
         {
             "id": "s8",
             "step": "Script pasted as text",
-            "explain": "ok-e2e-test.com <img src=x onerror=window.__xss=1>.com reports \"1 already on your list\" and lists the script pieces as invalid text. Nothing runs.",
+            "explain": "ok-e2e-test.com <img/src/onerror=window.__xss=1>.com reports \"1 already on your list\" and lists the script as one invalid entry, shown as text. Nothing runs.",
             "states": [],
             "code": [
                 "app/Watchlist/DomainName.php#tryFromInput",

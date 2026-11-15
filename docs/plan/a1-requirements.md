@@ -494,7 +494,7 @@ limits never interfere between scenarios.
 | E5 | The rows are in the documented order | sorting |
 | E6 | Pasting an existing domain again reports "already on your list" | duplicates |
 | E7 | 51 entries, and 5,001 characters, are rejected and add nothing | input limits (T9) |
-| E8 | `<img src=x onerror=window.__xss=1>.com` is shown as text and never runs | XSS (T4) |
+| E8 | `<img/src/onerror=window.__xss=1>.com` is shown as text and never runs | XSS (T4) |
 | E9 | Remove selected (with the confirmation), then select all and remove | bulk remove |
 | E10 | User B doesn't see user A's list, and a hand-made remove request with A's ids changes nothing | isolation (T1) |
 | E11 | The 11th write in a minute shows "Too many requests" | rate limits (T10) |
