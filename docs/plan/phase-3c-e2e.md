@@ -137,4 +137,31 @@ had to guess):
 
 ## Open questions
 
+- **Running the harness was refused.** `./scripts/e2e.sh` (C3's check, and C4's and C5's "the smoke test still
+  passes") was refused by this session's permission settings, probably because it runs
+  `php artisan migrate:fresh --force --seed --seeder=E2eSeeder`. That command only touches `database/e2e.sqlite`:
+  the script writes `DB_DATABASE` as that file's absolute path into `.env.e2e`, exports `APP_ENV=e2e`, and refuses
+  to run while the config is cached (a cached config would skip `.env.e2e`). **Needed:** the human allows
+  `./scripts/e2e.sh` for this track, or runs it and passes the output back. Nothing was rephrased to get round it.
+- **`E2eSeeder` doesn't exist on this branch.** It's track 3B's file (B7), but step 3 of the harness seeds with
+  it, so even with permission the smoke test fails at the seed until it exists here. **Proposed:** make
+  `database/seeders/E2eSeeder.php` a contract on `main` (`e2e-1@example.com` … `e2e-12@example.com`, verified, no
+  domains, the password below), take it off 3B's list, and merge `main` into `phase3/e2e` and `phase3/web`.
+  The alternative, committing C3–C5 with their smoke checks unrun until Phase 4, breaks "never commit with a
+  failing check".
+- **The end-to-end users' password isn't in the plan.** A1 gives the demo users `watchlist-demo` and the e2e users
+  none; C4's `login(page, n)` and B7's `E2eSeeder` have to agree. **Proposed:** state it in A1's "Demo data"
+  (for example `watchlist-e2e`), and the seeder from the point above uses it.
+
 ## Handover
+
+- **2026-11-15 13:01.** Last step: C2. Next: C3; its files are written but **not committed**: `e2e/package.json`
+  and `package-lock.json` (Playwright 1.65.1, TypeScript 5.9.3, the root's version), `e2e/.gitignore`,
+  `e2e/tsconfig.json` (needed for `npx tsc --noEmit`; its `node` types come from the root install),
+  `e2e/playwright.config.ts`, `e2e/tests/smoke.spec.ts` and `scripts/e2e.sh`. Static checks pass (`bash -n`,
+  `tsc --noEmit` in `e2e/`, `vp check`); the script itself hasn't run (Open questions). Surprises: Playwright's
+  HTML reporter clears its folder when it writes, so the report goes to `e2e/report/html/` and test results to
+  `e2e/report/test-results/`, which keeps `e2e/report/walkthrough/` safe; Playwright's screenshot option has no
+  `retain-on-failure`, so `only-on-failure`; `artisan serve` moves to the next port when 8081 is taken, so the
+  script refuses while anything answers on 8081 or 8099; the server, worker and registry logs go to
+  `e2e/report/logs/`, which CI uploads on failure. Nothing left running (`lsof` on 8081 and 8099 empty).
