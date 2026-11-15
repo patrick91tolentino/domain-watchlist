@@ -630,6 +630,16 @@ describe('the page', () => {
         );
     });
 
+    it('builds the chapter track from the inlined chapters, so a local file fetches nothing', () => {
+        const { html, vtt } = buildWalkthrough(validInput());
+        assert.equal(inlineData(html).chapterTrack, vtt);
+        assert.ok(!/src\s*=\s*['"]chapters\.vtt['"]/.test(TEMPLATE));
+        assert.match(
+            TEMPLATE,
+            /URL\.createObjectURL\(\s*new Blob\(\[data\.chapterTrack\]/,
+        );
+    });
+
     it('inlines the diagrams and marks the missing video', () => {
         const data = inlineData(buildWalkthrough(validInput()).html);
         assert.equal(data.video, null);

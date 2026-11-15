@@ -468,14 +468,17 @@ export function renderPage(template, pageData) {
 
 export function buildWalkthrough(input) {
     const merged = buildReviewMap(input);
+    const vtt = toVtt(merged.steps);
     const pageData = {
         ...merged,
         video: input.hasVideo ? 'walkthrough.webm' : null,
+        // Inlined too: a page opened as a local file may not fetch chapters.vtt (A1, "works as a local file").
+        chapterTrack: vtt,
         diagrams: { flow: input.flowText, states: input.stateText },
     };
     return {
         merged,
-        vtt: toVtt(merged.steps),
+        vtt,
         html: renderPage(input.template, pageData),
     };
 }

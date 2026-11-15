@@ -630,7 +630,10 @@
                 video.src = data.video;
                 const track = element('track');
                 track.kind = 'chapters';
-                track.src = 'chapters.vtt';
+                // A file: page is its own origin and can't fetch chapters.vtt; a Blob URL is the page's own.
+                track.src = URL.createObjectURL(
+                    new Blob([data.chapterTrack], { type: 'text/vtt' }),
+                );
                 track.srclang = 'en';
                 track.label = 'Steps';
                 track.default = true;
