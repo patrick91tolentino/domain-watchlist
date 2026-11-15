@@ -50,9 +50,15 @@ clone runs the demo and the end-to-end suite; the README and the security model 
   (5.6). Stage A's and the practice runs' hours aren't recorded in the repo, so they read `TODO` (Open
   questions); Phase 5's end and the total are filled in at 5.8. `composer qa` green (324 tests).
 
-- [ ] **5.2 The security model.** In `docs/security.md`, replace each Proof with the actual test file or tool,
+- [x] **5.2 The security model.** In `docs/security.md`, replace each Proof with the actual test file or tool,
   and mark anything that isn't proven. Confirm there are no CSRF exceptions (T5).
   Commit: `docs(security): link each proof to its test`
+  Done: each of T1–T20's Proof names its test file and test (every quoted name checked against `tests/` and
+  `e2e/`), or its tool; marked **manual**: T5, T14's pre-push checks, the shell guards in T13, T15 and T19, T20's
+  review; **not proven**: T9's regex rule, T16 (out of scope); **not built**: the refresh parts of T1 and T10;
+  **not tested here**: T12's kit and framework limits. T5: `git grep` finds no `preventRequestForgery`,
+  `validateCsrfTokens`, `PreventRequestForgery` or `withoutMiddleware` in `app/`, `bootstrap/`, `config/`,
+  `routes/`, `resources/` or `database/`: no CSRF exceptions. `composer qa` green (324 tests).
 
 - [ ] **5.3 The screenshot.** The demo (`composer dev`), logged in as `demo@example.com`, results filled in,
   saved as `docs/screenshot.png`. Commit it with 5.1 or on its own: `docs: add a screenshot`
