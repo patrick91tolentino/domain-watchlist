@@ -106,9 +106,18 @@ clone runs the demo and the end-to-end suite; the README and the security model 
   is in the README. **Known gap, not fixed:** the site root `/domain-watchlist/` is a 404 (there's no
   `docs/index.html`); the README links straight to `/walkthrough/`.
 
-- [ ] **5.7 Fresh clone.** In an empty temporary folder: `git clone <repo URL> .`, `composer setup`,
+- [x] **5.7 Fresh clone.** In an empty temporary folder: `git clone <repo URL> .`, `composer setup`,
   `composer dev`, and log in. Stop it; then `npm ci` in `e2e/` and `./scripts/e2e.sh`. Both must work exactly as
   the README says.
+  Done: at 17:04, in an empty scratch folder, `git clone` of the GitHub repo (`d146c24`, with the `kit` tag).
+  `composer setup`: exit 0 in 10 s (migrations, `DemoSeeder`, `npm ci` 0 vulnerabilities, build). `composer dev`
+  on 8000: the worker checked all 10 seeded domains at 17:05, no error; logged in with Playwright as
+  `demo@example.com`: 8 rows, 7 OK with the ground-truth dates and the random name Not registered; as
+  `other@example.com`: its own 2 rows; no console error. Stopped with an interrupt: no process left, nothing on
+  8000 or 5173, `public/hot` gone. Then `(cd e2e && npm ci && npx playwright install chromium)` (0
+  vulnerabilities) and `./scripts/e2e.sh`: **9 passed (21.4 s)**, exit 0, nothing left on 8081 or 8099. The clone
+  was deleted. The README was wrong or silent in two places (Findings 59 and 60), fixed in `a2d2772`: the seeded
+  rows are already filled in by the first login, and `composer dev` must be stopped before the end-to-end suite.
 
 - [ ] **5.8 Close.** Fill in `Finished:`, check the README's time section, and add a final Handover entry:
   "Done", with the repo link.
