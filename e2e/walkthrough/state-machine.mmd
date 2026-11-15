@@ -1,0 +1,31 @@
+stateDiagram-v2
+  state "Queued" as Queued
+  state "Looking up" as LookingUp
+  state "Not registered" as NotRegistered
+  state "Unknown" as Unknown
+  state Registered {
+    state "OK" as Ok
+    state "Expiring soon" as ExpiringSoon
+    state "Expired" as Expired
+    state "In redemption" as InRedemption
+    [*] --> Ok : more than 30 days left
+    [*] --> ExpiringSoon : 30 days or fewer
+    [*] --> Expired : date passed
+    [*] --> InRedemption : status says redemption or pending delete
+    Ok --> ExpiringSoon : time passes
+    ExpiringSoon --> Expired : time passes
+  }
+  [*] --> Queued : added from a paste
+  Queued --> Queued : rate limit reached, job waits
+  Queued --> LookingUp : worker takes the job
+  LookingUp --> Registered : 200 and the answer is accepted
+  LookingUp --> NotRegistered : 404
+  LookingUp --> Unknown : 429, 3xx, 5xx, timeout or a bad answer
+  Queued --> Unknown : the queue gives up
+  Registered --> Queued : refresh
+  NotRegistered --> Queued : refresh
+  Unknown --> Queued : refresh
+  Registered --> [*] : removed
+  NotRegistered --> [*] : removed
+  Unknown --> [*] : removed
+  Queued --> [*] : removed, the job finds no row

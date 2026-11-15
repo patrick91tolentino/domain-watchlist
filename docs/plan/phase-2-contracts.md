@@ -48,7 +48,7 @@ a test; the contracts pass PHPStan at max; the input-validation tests pass, atta
   wikipedia.org) are now `redacted@example.com`, nothing else changed (noted in `validation.md`), and the test
   rejects any other address. `tests/fixtures/**` is kept out of the formatter, so the responses stay as received.
 
-- [ ] **2.2 Contracts.** Create these files. After this step, each one is either **frozen** (changed only on
+- [x] **2.2 Contracts.** Create these files. After this step, each one is either **frozen** (changed only on
   `main`, by the integrator) or handed to the track named.
 
   | File | What it holds | After Phase 2 |
@@ -90,6 +90,16 @@ The job writes its results with `forceFill()`: it's internal, and `$fillable` st
   Check: `composer qa` green (PHPStan at max covers the stubs); `php artisan migrate:fresh` works.
   Commit: `feat(contracts): add the shared config, types, schema and stubs`
 
+  Done: `composer qa` green (88 tests, 302 assertions; PHPStan 0 errors). `php artisan migrate:fresh` was refused
+  by this session's permission settings, so the migrations ran on a new, empty database instead (all 6 `DONE`).
+  T1: the extension matches the class that declares a method, so `WatchedDomain::*()` would catch nothing; the ban
+  names `Eloquent\Model::*()` and `Eloquent\Builder::*()` as static calls (allowed in `app/Jobs`,
+  `database/seeders` and the kit's `CreateNewUser`); a probe file had all 8 forms reported in `app/Http`, none in
+  `app/Jobs` or a seeder. The Laravel arch preset wants enums in `App\Enums`, so it ignores the plan's enums. Added:
+  `rateLimitedFor` in the props type (V17), `WATCHLIST_LOOKUPS_PER_MINUTE` for the end-to-end run,
+  `HealthReport::NO_EXPIRY_DATE`; model, route and limiter tests; `CopyDeckTest` reads A2 itself, and 2.3 adds
+  `NameRejection` to it.
+
 - [ ] **2.3 Input validation**, implemented and tested here because every track depends on it. Both files are
   **frozen** afterwards.
     - `app/Watchlist/NameRejection.php`: enum `Empty`, `NotAscii`, `LooksLikeUrl`, `Subdomain`, `EmptyLabel`,
@@ -111,5 +121,15 @@ The job writes its results with `forceFill()`: it's internal, and `$fillable` st
   (commands in `README.md`). **[you]** Open the four Phase 3 sessions.
 
 ## Open questions
+
+- **`RegistryError` can't show its status code (blocks Phase 3; decide on `main` before the worktrees).** The copy
+  deck says "The registry answered with an error (HTTP {code})", and A1 keeps the code in
+  `LookupResult::$httpStatus` "for the message", but the data model has no column for it and says a failure
+  changes only `last_outcome`, `last_failure` and `last_checked_at`. The page reads the row, so nothing can fill
+  `{code}`. The contracts follow the plan as written: no column, and `RegistryError->label()` returns the deck text
+  with `{code}` in it. Options: (a) a nullable `last_http_status` column, set with a `RegistryError` and cleared
+  otherwise, plus `?httpStatus` on `DomainSnapshot`, so the classifier fills `{code}`; (b) drop "(HTTP {code})"
+  from the copy deck. Recommended: (a). It touches the migration, `WatchedDomain`, its factory and
+  `DomainSnapshot` (all frozen), and the work of 3A (classifier, job) and 3B (presenter).
 
 ## Handover

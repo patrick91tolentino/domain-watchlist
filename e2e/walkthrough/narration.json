@@ -1,0 +1,158 @@
+{
+    "title": "Domain Watchlist: a guided run",
+    "kind": "walkthrough",
+    "build": "",
+    "purpose": "Keep a private list of domains and see, most urgent first, which ones need attention.",
+    "steps": [
+        {
+            "id": "s1",
+            "step": "Log in",
+            "explain": "The starter kit's login. After signing in, the home page is the watchlist.",
+            "states": [],
+            "code": ["routes/web.php"],
+            "tests": []
+        },
+        {
+            "id": "s2",
+            "step": "Tour: the empty watchlist",
+            "explain": "What the page is for, then one card per control, each ringed in amber: the paste box (spaces, commas or new lines; up to 50 at a time); Add domains (checks the paste, adds the valid names, queues a check for each); Select all and Remove selected (disabled until something is ticked; removing asks first).",
+            "tour": [
+                {
+                    "control": "Paste box",
+                    "testId": "paste-input",
+                    "explain": "Spaces, commas or new lines; up to 50 at a time."
+                },
+                {
+                    "control": "Add domains",
+                    "testId": "add-button",
+                    "explain": "Checks the paste, adds the valid names, queues a check for each."
+                },
+                {
+                    "control": "Select all",
+                    "testId": "select-all",
+                    "explain": "Disabled until something is ticked; removing asks first."
+                },
+                {
+                    "control": "Remove selected",
+                    "testId": "remove-selected",
+                    "explain": "Disabled until something is ticked; removing asks first."
+                }
+            ],
+            "states": [],
+            "code": ["resources/js/pages/watchlist/index.tsx"],
+            "tests": []
+        },
+        {
+            "id": "s3",
+            "step": "Paste a mixed list",
+            "explain": "The eight fake names, one duplicate, and four invalid entries: www.foo.com, shop..com, https://x.com, bücher.com.",
+            "states": [],
+            "code": [
+                "app/Http/Requests/AddDomainsRequest.php#rules",
+                "app/Watchlist/DomainListParser.php#parse"
+            ],
+            "tests": []
+        },
+        {
+            "id": "s4",
+            "step": "Summary and reasons",
+            "explain": "\"Added 8.\" and each invalid entry with its reason from the copy deck. The duplicate is collapsed. The four invalid entries are back in the box.",
+            "states": [],
+            "code": [
+                "app/Watchlist/DomainName.php#tryFromInput",
+                "app/Actions/AddDomainsToWatchlist.php"
+            ],
+            "tests": []
+        },
+        {
+            "id": "s5",
+            "step": "Rows: Checking…",
+            "explain": "Every new row shows Checking…; the page polls every 2 s. Behind it, one job per row waits its turn under the 20-a-minute limit.",
+            "states": ["Queued"],
+            "code": [
+                "app/Jobs/CheckWatchedDomain.php#middleware",
+                "resources/js/pages/watchlist/index.tsx"
+            ],
+            "tests": []
+        },
+        {
+            "id": "s6",
+            "step": "Statuses filled in",
+            "explain": "Each row lands in its state from D3: OK; Expired; Expired (in redemption) despite its 2099 date; Not registered; and Unknown four ways (rate limited, registry error, a redirect that wasn't followed, an answer for the wrong name).",
+            "states": [
+                "Ok",
+                "Expired",
+                "InRedemption",
+                "NotRegistered",
+                "Unknown"
+            ],
+            "code": [
+                "app/Jobs/CheckWatchedDomain.php#handle",
+                "app/Rdap/RdapClient.php",
+                "app/Watchlist/HealthClassifier.php#classify"
+            ],
+            "tests": []
+        },
+        {
+            "id": "s7",
+            "step": "Most urgent first",
+            "explain": "The order from A1: in redemption, then expired, then by date, then the rows with no date, then not registered.",
+            "states": [],
+            "code": ["app/Watchlist/ExpiryOrder.php#sort"],
+            "tests": []
+        },
+        {
+            "id": "s8",
+            "step": "Script pasted as text",
+            "explain": "ok-e2e-test.com <img src=x onerror=window.__xss=1>.com reports \"1 already on your list\" and lists the script pieces as invalid text. Nothing runs.",
+            "states": [],
+            "code": [
+                "app/Watchlist/DomainName.php#tryFromInput",
+                "app/Http/Middleware/SecurityHeaders.php#handle"
+            ],
+            "tests": []
+        },
+        {
+            "id": "s9",
+            "step": "Remove two, confirmed",
+            "explain": "Tick two rows, Remove selected, the confirmation, \"Removed 2 domains.\"",
+            "states": [],
+            "code": [
+                "resources/js/components/watchlist/RemoveDialog.tsx#RemoveDialog",
+                "app/Http/Controllers/WatchlistController.php#destroy"
+            ],
+            "tests": []
+        },
+        {
+            "id": "s10",
+            "step": "Too many requests",
+            "explain": "Rapid submissions: the 11th write in a minute shows \"Too many requests. Try again in N seconds.\"",
+            "states": [],
+            "code": [
+                "app/Providers/AppServiceProvider.php#boot",
+                "bootstrap/app.php"
+            ],
+            "tests": []
+        },
+        {
+            "id": "s11",
+            "step": "Another user: empty list",
+            "explain": "Log in as a second user: an empty watchlist. Lists are private.",
+            "states": [],
+            "code": [
+                "app/Http/Controllers/WatchlistController.php#index",
+                "app/Http/Presenters/WatchlistPresenter.php"
+            ],
+            "tests": []
+        }
+    ],
+    "stateProofs": {},
+    "checks": [
+        "Every row ends in the state D3 predicts.",
+        "Nothing invalid was added.",
+        "The script never ran.",
+        "The removal asked first.",
+        "The rate limit held.",
+        "The second user saw nothing."
+    ]
+}

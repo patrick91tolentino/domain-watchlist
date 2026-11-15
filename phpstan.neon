@@ -13,8 +13,8 @@ parameters:
 
     level: max
 
-    # Facade and Model::__callStatic calls resolve to the class behind them, so one
-    # list naming those classes bans both the instance and the static forms.
+    # Facade and Model::__callStatic calls resolve to the class behind them, so the
+    # static list repeats the method list to ban both forms.
     disallowedMethodCalls:
         -
             method: 'Illuminate\Http\Request::all()'
@@ -38,7 +38,43 @@ parameters:
                 - 'Illuminate\Database\Eloquent\Builder::groupByRaw()'
             message: 'raw SQL is banned (T3); use the query builder with bindings'
 
-    disallowedStaticCalls: %disallowedMethodCalls%
+    disallowedStaticCalls:
+        -
+            method: 'Illuminate\Http\Request::all()'
+            message: 'read validated input from a Form Request instead'
+        -
+            method:
+                - 'Illuminate\Database\Connection::raw()'
+                - 'Illuminate\Database\Connection::statement()'
+                - 'Illuminate\Database\Connection::unprepared()'
+                - 'Illuminate\Database\Query\Builder::whereRaw()'
+                - 'Illuminate\Database\Query\Builder::orWhereRaw()'
+                - 'Illuminate\Database\Query\Builder::orderByRaw()'
+                - 'Illuminate\Database\Query\Builder::selectRaw()'
+                - 'Illuminate\Database\Query\Builder::havingRaw()'
+                - 'Illuminate\Database\Query\Builder::groupByRaw()'
+                - 'Illuminate\Database\Eloquent\Builder::whereRaw()'
+                - 'Illuminate\Database\Eloquent\Builder::orWhereRaw()'
+                - 'Illuminate\Database\Eloquent\Builder::orderByRaw()'
+                - 'Illuminate\Database\Eloquent\Builder::selectRaw()'
+                - 'Illuminate\Database\Eloquent\Builder::havingRaw()'
+                - 'Illuminate\Database\Eloquent\Builder::groupByRaw()'
+            message: 'raw SQL is banned (T3); use the query builder with bindings'
+        # T1: no direct WatchedDomain queries outside the job and the seeders. The extension
+        # matches the class that declares a method, never the one the call is written on, so
+        # 'App\Models\WatchedDomain::*()' would catch nothing: this bans static Eloquent
+        # queries on every model, which covers WatchedDomain::query(), ::where(), ::find()...
+        -
+            method:
+                - 'Illuminate\Database\Eloquent\Model::*()'
+                - 'Illuminate\Database\Eloquent\Builder::*()'
+            exclude:
+                - 'Illuminate\Database\Eloquent\Model::shouldBeStrict()'
+            message: 'start from $request->user()->watchedDomains(), so a user only reaches their own rows (T1)'
+            allowIn:
+                - app/Jobs/*
+                - database/seeders/*
+                - app/Actions/Fortify/CreateNewUser.php
 
     disallowedFunctionCalls:
         -
