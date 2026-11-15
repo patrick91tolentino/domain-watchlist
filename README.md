@@ -10,9 +10,23 @@ first, so a lapsing domain is noticed before it's lost.
 main flow, a chapter per step, with the flow diagram and the state machine following the video, and the code and
 the tests behind each step. It also works opened as a local file, `docs/walkthrough/index.html`.
 
-## Run it
+## Requirements
 
-Needs PHP 8.5 (with `pdo_sqlite` and `intl`), Composer and Node 26. No containers and no database server.
+- **PHP 8.5** with `pdo_sqlite` and `intl`, plus Laravel's usual extensions (`mbstring`, `openssl`,
+  `fileinfo`, `tokenizer`, `ctype`, `dom` and `xml`), normally bundled.
+- **Composer 2.**
+- **Node.js 26** and npm, as in CI.
+- **git**; for the end-to-end suite, **bash** and **curl** too.
+- **No database server, Redis or Docker:** SQLite, with the queue, the cache and the sessions in the database.
+- **Network access** to IANA's RDAP bootstrap file and the .com, .net and .org registries, for the demo's real
+  lookups (and for the installs). The tests and the end-to-end suite reach no registry: the tests fake every
+  request, and the suite has its own fake registry.
+- **Free ports:** 8000 (the app) and 5173 (Vite's default) for `composer dev`; 8081 and 8099 for the end-to-end
+  suite, which refuses to start while anything answers on them.
+- **For the end-to-end suite and the walkthrough:** the locked Playwright (1.65.1) and its Chromium, installed
+  once in `e2e/` (below). `./scripts/e2e.sh` refuses to run until `npm ci` has run there.
+
+## Run it
 
 ```sh
 composer setup   # install, .env, app key, migrate and seed, build the assets
