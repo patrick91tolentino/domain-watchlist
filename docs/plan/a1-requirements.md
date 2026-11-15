@@ -239,16 +239,19 @@ run raises the lookup limit (its registry is fake), so the suite isn't slowed do
 | statuses | json | at most 20 strings matching `^[a-z ]{1,64}$` |
 | last_outcome | string, nullable | `registered`, `not_registered`, `failed`; null = never checked |
 | last_failure | string, nullable | a `LookupFailure` value; never free text |
+| last_http_status | unsigned small integer, nullable | the registry's status code with a `RegistryError`, for its message; null otherwise |
 | check_queued_at | timestamp, nullable | set when a check is queued, cleared when it ends |
 | last_checked_at | timestamp, nullable | the last attempt |
 | last_confirmed_at | timestamp, nullable | the last **successful** lookup |
 | timestamps | | |
 
-What each lookup outcome changes (`check_queued_at` is cleared in every case):
+What each lookup outcome changes (`check_queued_at` is cleared in every case, and `last_http_status` in every
+case but a `RegistryError`):
 
 - **registered:** record fields replaced; `last_outcome` set; `last_confirmed_at` = now.
 - **not_registered:** record fields cleared; `last_confirmed_at` = now.
-- **failed:** only `last_outcome`, `last_failure` and `last_checked_at` change. The last good data stays.
+- **failed:** only `last_outcome`, `last_failure`, `last_http_status` and `last_checked_at` change. The last
+  good data stays.
 
 ## Behaviour
 

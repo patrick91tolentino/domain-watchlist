@@ -25,11 +25,14 @@ it('creates a never-checked row through the user', function (): void {
         ->and($domain->check_queued_at)->toBeNull();
 });
 
-it('refuses result fields in a mass assignment (T2)', function (): void {
+it('refuses result fields in a mass assignment (T2)', function (string $field, string|int $value): void {
     $user = User::factory()->create();
 
-    $user->watchedDomains()->create(['name' => 'example.com', 'last_outcome' => 'registered']);
-})->throws(MassAssignmentException::class);
+    $user->watchedDomains()->create(['name' => 'example.com', $field => $value]);
+})->throws(MassAssignmentException::class)->with([
+    ['last_outcome', 'registered'],
+    ['last_http_status', 500],
+]);
 
 it('keeps one row per name for each user', function (): void {
     $user = User::factory()->create();
@@ -83,6 +86,15 @@ it('stores a failed lookup and keeps the last good data', function (): void {
         ->and($domain->last_failure)->toBe(LookupFailure::NoAnswer)
         ->and($domain->expires_at?->equalTo($expiresAt))->toBeTrue()
         ->and($domain->last_confirmed_at)->toBeInstanceOf(CarbonImmutable::class);
+});
+
+it('keeps the registry status code with a registry error, and clears it on success', function (): void {
+    $failed = WatchedDomain::factory()->failed(LookupFailure::RegistryError, 503)->create()->refresh();
+    $recovered = WatchedDomain::factory()->failed(LookupFailure::RegistryError, 503)->registered(null)->create()->refresh();
+
+    expect($failed->last_failure)->toBe(LookupFailure::RegistryError)
+        ->and($failed->last_http_status)->toBe(503)
+        ->and($recovered->last_http_status)->toBeNull();
 });
 
 it('stores a queued check', function (): void {

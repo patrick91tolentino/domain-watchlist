@@ -133,15 +133,20 @@ The job writes its results with `forceFill()`: it's internal, and `$fillable` st
 
 ## Open questions
 
-- **`RegistryError` can't show its status code (blocks Phase 3; decide on `main` before the worktrees).** The copy
-  deck says "The registry answered with an error (HTTP {code})", and A1 keeps the code in
-  `LookupResult::$httpStatus` "for the message", but the data model has no column for it and says a failure
-  changes only `last_outcome`, `last_failure` and `last_checked_at`. The page reads the row, so nothing can fill
-  `{code}`. The contracts follow the plan as written: no column, and `RegistryError->label()` returns the deck text
-  with `{code}` in it. Options: (a) a nullable `last_http_status` column, set with a `RegistryError` and cleared
-  otherwise, plus `?httpStatus` on `DomainSnapshot`, so the classifier fills `{code}`; (b) drop "(HTTP {code})"
-  from the copy deck. Recommended: (a). It touches the migration, `WatchedDomain`, its factory and
-  `DomainSnapshot` (all frozen), and the work of 3A (classifier, job) and 3B (presenter).
+- **`RegistryError` can't show its status code.** The copy deck says "The registry answered with an error (HTTP
+  {code})", but the data model had nowhere to keep the code. **Answered by the human: option (a), a column.**
+  Done in `fix(contracts): keep the registry's HTTP status for the error message`: a nullable
+  `last_http_status` (unsigned small integer) in the migration, A1's data model and `WatchedDomain` (cast to int,
+  not mass-assignable, T2); `?int $httpStatus` on `DomainSnapshot`, after `failure`; `failed(LookupFailure, ?int
+  $httpStatus = null)` in the factory. In Phase 3, each file stays with its owner:
+    - **3A, `CheckWatchedDomain`:** with `forceFill`, writes the status code to `last_http_status` with a
+      `RegistryError` (A1 keeps a code for every one of them), and sets it to null on every other outcome,
+      `failed()`'s `CheckDidNotFinish` included.
+    - **3A, `HealthClassifier`:** for a `RegistryError`, the reason is the label with `{code}` replaced by
+      `DomainSnapshot::$httpStatus`. `LookupFailure::label()` stays as the copy deck words it; no new enum method.
+    - **3B, `WatchlistPresenter`:** passes `last_http_status` into `DomainSnapshot` (a required argument).
+- **The fixtures' registrar names and phone numbers.** **Answered by the human: keep them as they are.** Only the
+  email addresses were replaced.
 
 ## Handover
 
@@ -153,3 +158,6 @@ The job writes its results with `forceFill()`: it's internal, and `$fillable` st
   disallowed-calls extension matches the declaring class, so the T1 ban names Eloquent's `Model` and `Builder`;
   the Laravel arch preset wants enums in `App\Enums`; the formatter would rewrite the real fixtures, so
   `tests/fixtures/**` is excluded. Open question: `RegistryError`'s `{code}` has no column to come from.
+- **2026-11-15 12:50.** The human answered both open questions; the contract fix for the registry's status code is
+  committed on `main` (see Open questions). Next: run `php artisan migrate:fresh` once, then create the worktrees
+  and start Phase 3. No open questions.

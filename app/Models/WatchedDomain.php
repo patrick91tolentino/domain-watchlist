@@ -25,6 +25,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
  * @property list<string> $statuses
  * @property LookupOutcome|null $last_outcome
  * @property LookupFailure|null $last_failure
+ * @property int|null $last_http_status
  * @property CarbonImmutable|null $check_queued_at
  * @property CarbonImmutable|null $last_checked_at
  * @property CarbonImmutable|null $last_confirmed_at
@@ -55,6 +56,7 @@ class WatchedDomain extends Model
             'statuses' => 'array',
             'last_outcome' => LookupOutcome::class,
             'last_failure' => LookupFailure::class,
+            'last_http_status' => 'integer',
             'check_queued_at' => 'immutable_datetime',
             'last_checked_at' => 'immutable_datetime',
             'last_confirmed_at' => 'immutable_datetime',

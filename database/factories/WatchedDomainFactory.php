@@ -33,6 +33,7 @@ class WatchedDomainFactory extends Factory
             'statuses' => [],
             'last_outcome' => null,
             'last_failure' => null,
+            'last_http_status' => null,
             'check_queued_at' => null,
             'last_checked_at' => null,
             'last_confirmed_at' => null,
@@ -51,6 +52,7 @@ class WatchedDomainFactory extends Factory
             'statuses' => ['client transfer prohibited'],
             'last_outcome' => LookupOutcome::Registered,
             'last_failure' => null,
+            'last_http_status' => null,
             'last_checked_at' => CarbonImmutable::now(),
             'last_confirmed_at' => CarbonImmutable::now(),
         ]);
@@ -65,6 +67,7 @@ class WatchedDomainFactory extends Factory
             'statuses' => [],
             'last_outcome' => LookupOutcome::NotRegistered,
             'last_failure' => null,
+            'last_http_status' => null,
             'last_checked_at' => CarbonImmutable::now(),
             'last_confirmed_at' => CarbonImmutable::now(),
         ]);
@@ -73,11 +76,12 @@ class WatchedDomainFactory extends Factory
     /**
      * Keeps whatever record data the other states set: a failure never clears it.
      */
-    public function failed(LookupFailure $failure): static
+    public function failed(LookupFailure $failure, ?int $httpStatus = null): static
     {
         return $this->state(fn(): array => [
             'last_outcome' => LookupOutcome::Failed,
             'last_failure' => $failure,
+            'last_http_status' => $httpStatus,
             'last_checked_at' => CarbonImmutable::now(),
         ]);
     }

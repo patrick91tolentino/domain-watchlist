@@ -19,6 +19,7 @@ return new class extends Migration {
             $table->json('statuses');
             $table->string('last_outcome')->nullable();
             $table->string('last_failure')->nullable();
+            $table->unsignedSmallInteger('last_http_status')->nullable();
             $table->timestamp('check_queued_at')->nullable();
             $table->timestamp('last_checked_at')->nullable();
             $table->timestamp('last_confirmed_at')->nullable();
