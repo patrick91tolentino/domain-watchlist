@@ -9,8 +9,12 @@
             "step": "Log in",
             "explain": "The starter kit's login. After signing in, the home page is the watchlist.",
             "states": [],
-            "code": ["routes/web.php"],
-            "tests": []
+            "code": ["routes/web.php", "config/fortify.php"],
+            "tests": [
+                "tests/Feature/Watchlist/HomePathTest.php",
+                "tests/Feature/Auth/AuthenticationTest.php",
+                "e2e/tests/edges.spec.ts"
+            ]
         },
         {
             "id": "s2",
@@ -39,8 +43,15 @@
                 }
             ],
             "states": [],
-            "code": ["resources/js/pages/watchlist/index.tsx"],
-            "tests": []
+            "code": [
+                "resources/js/pages/watchlist/index.tsx",
+                "resources/js/components/watchlist/messages.tsx#EmptyState",
+                "resources/js/components/watchlist/watchlist-toolbar.tsx#WatchlistToolbar"
+            ],
+            "tests": [
+                "tests/Feature/Watchlist/WatchlistPageTest.php",
+                "e2e/tests/tour.spec.ts#showEmptyWatchlist"
+            ]
         },
         {
             "id": "s3",
@@ -48,10 +59,15 @@
             "explain": "The eight fake names, one duplicate, and four invalid entries: www.foo.com, shop..com, https://x.com, bücher.com.",
             "states": [],
             "code": [
+                "resources/js/components/watchlist/add-domains-sheet.tsx#AddDomainsSheet",
                 "app/Http/Requests/AddDomainsRequest.php#rules",
                 "app/Watchlist/DomainListParser.php#parse"
             ],
-            "tests": []
+            "tests": [
+                "tests/Feature/Watchlist/AddDomainsTest.php",
+                "tests/Unit/Watchlist/DomainListParserTest.php",
+                "e2e/tests/tour.spec.ts#pasteMixedList"
+            ]
         },
         {
             "id": "s4",
@@ -60,9 +76,15 @@
             "states": [],
             "code": [
                 "app/Watchlist/DomainName.php#tryFromInput",
-                "app/Actions/AddDomainsToWatchlist.php"
+                "app/Actions/AddDomainsToWatchlist.php#handle",
+                "resources/js/components/watchlist/messages.tsx#AddSummary"
             ],
-            "tests": []
+            "tests": [
+                "tests/Unit/Watchlist/DomainNameTest.php",
+                "tests/Feature/Watchlist/AddDomainsTest.php",
+                "tests/Unit/CopyDeckTest.php",
+                "e2e/tests/tour.spec.ts#showSummary"
+            ]
         },
         {
             "id": "s5",
@@ -71,9 +93,14 @@
             "states": ["Queued"],
             "code": [
                 "app/Jobs/CheckWatchedDomain.php#middleware",
-                "resources/js/pages/watchlist/index.tsx"
+                "resources/js/components/watchlist/use-watchlist-state.ts#useCheckPolling"
             ],
-            "tests": []
+            "tests": [
+                "tests/Feature/Watchlist/WatchlistPageTest.php",
+                "tests/Feature/Watchlist/AddDomainsTest.php",
+                "tests/Feature/Jobs/CheckWatchedDomainTest.php",
+                "e2e/tests/tour.spec.ts#showChecking"
+            ]
         },
         {
             "id": "s6",
@@ -88,10 +115,17 @@
             ],
             "code": [
                 "app/Jobs/CheckWatchedDomain.php#handle",
-                "app/Rdap/RdapClient.php",
+                "app/Rdap/RdapClient.php#lookup",
+                "app/Rdap/RdapDomainParser.php#parse",
                 "app/Watchlist/HealthClassifier.php#classify"
             ],
-            "tests": []
+            "tests": [
+                "tests/Feature/Jobs/CheckWatchedDomainTest.php",
+                "tests/Feature/Rdap/RdapClientTest.php",
+                "tests/Unit/Rdap/RdapDomainParserTest.php",
+                "tests/Unit/Watchlist/HealthClassifierTest.php",
+                "e2e/tests/tour.spec.ts#showStatuses"
+            ]
         },
         {
             "id": "s7",
@@ -99,7 +133,10 @@
             "explain": "The order from A1: in redemption, then expired, then by date, then the rows with no date, then not registered.",
             "states": [],
             "code": ["app/Watchlist/ExpiryOrder.php#sort"],
-            "tests": []
+            "tests": [
+                "tests/Unit/Watchlist/ExpiryOrderTest.php",
+                "e2e/tests/tour.spec.ts#showUrgencyOrder"
+            ]
         },
         {
             "id": "s8",
@@ -108,9 +145,14 @@
             "states": [],
             "code": [
                 "app/Watchlist/DomainName.php#tryFromInput",
+                "resources/js/components/watchlist/messages.tsx#AddSummary",
                 "app/Http/Middleware/SecurityHeaders.php#handle"
             ],
-            "tests": []
+            "tests": [
+                "tests/Unit/Watchlist/DomainNameTest.php",
+                "tests/Feature/Security/SecurityHeadersTest.php",
+                "e2e/tests/tour.spec.ts#pasteScript"
+            ]
         },
         {
             "id": "s9",
@@ -121,7 +163,10 @@
                 "resources/js/components/watchlist/remove-dialog.tsx#RemoveDialog",
                 "app/Http/Controllers/WatchlistController.php#destroy"
             ],
-            "tests": []
+            "tests": [
+                "tests/Feature/Watchlist/RemoveDomainsTest.php",
+                "e2e/tests/tour.spec.ts#removeDomains"
+            ]
         },
         {
             "id": "s10",
@@ -129,10 +174,14 @@
             "explain": "Rapid submissions: the 11th write in a minute shows \"Too many requests. Try again in N seconds.\"",
             "states": [],
             "code": [
-                "app/Providers/AppServiceProvider.php#boot",
-                "bootstrap/app.php"
+                "app/Providers/AppServiceProvider.php#configureRateLimiters",
+                "bootstrap/app.php",
+                "resources/js/components/watchlist/messages.tsx#RateLimitAlert"
             ],
-            "tests": []
+            "tests": [
+                "tests/Feature/Security/RateLimitTest.php",
+                "e2e/tests/tour.spec.ts#hitRateLimit"
+            ]
         },
         {
             "id": "s11",
@@ -141,12 +190,23 @@
             "states": [],
             "code": [
                 "app/Http/Controllers/WatchlistController.php#index",
-                "app/Http/Presenters/WatchlistPresenter.php"
+                "app/Http/Presenters/WatchlistPresenter.php#rows"
             ],
-            "tests": []
+            "tests": [
+                "tests/Feature/Watchlist/WatchlistPageTest.php",
+                "tests/Feature/Watchlist/RemoveDomainsTest.php",
+                "e2e/tests/tour.spec.ts#switchUser",
+                "e2e/tests/edges.spec.ts"
+            ]
         }
     ],
-    "stateProofs": {},
+    "stateProofs": {
+        "LookingUp": [
+            "tests/Feature/Jobs/CheckWatchedDomainTest.php",
+            "tests/Feature/Rdap/RdapClientTest.php"
+        ],
+        "ExpiringSoon": ["tests/Unit/Watchlist/HealthClassifierTest.php"]
+    },
     "checks": [
         "Every row ends in the state D3 predicts.",
         "Nothing invalid was added.",
