@@ -13,8 +13,9 @@ beforeEach(function (): void {
 
 function expectSecurityHeaders(TestResponse $response): void
 {
-    $response->assertOk()
-        ->assertHeader('X-Content-Type-Options', 'nosniff')
+    // In-process, PHP's own X-Powered-By never reaches the response object, so assertHeaderMissing below can't
+    // fail; E12 (a real server) is the proof that it's gone.
+    $response->assertHeader('X-Content-Type-Options', 'nosniff')
         ->assertHeader('X-Frame-Options', 'DENY')
         ->assertHeader('Referrer-Policy', 'strict-origin-when-cross-origin')
         ->assertHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()')
@@ -31,11 +32,31 @@ function expectSecurityHeaders(TestResponse $response): void
 }
 
 it('sends every security header on the login page', function (): void {
-    expectSecurityHeaders($this->get('/login'));
+    expectSecurityHeaders($this->get('/login')->assertOk());
+});
+
+it('sends every header on responses the auth and throttle middleware answer, and on a 404', function (): void {
+    expectSecurityHeaders($this->get('/watchlist')->assertRedirect(route('login')));
+    expectSecurityHeaders($this->get('/no-such-page')->assertNotFound());
+
+    $this->actingAs(User::factory()->create());
+
+    foreach (range(1, config()->integer('watchlist.limits.reads_per_minute')) as $ignored) {
+        $this->get(route('watchlist.index'));
+    }
+    expectSecurityHeaders($this->get(route('watchlist.index'))->assertTooManyRequests());
+
+    foreach (range(1, config()->integer('watchlist.limits.writes_per_minute')) as $ignored) {
+        $this->withHeader('X-Inertia', 'true')->delete(route('watchlist.destroy'), ['ids' => [1]]);
+    }
+    expectSecurityHeaders(
+        $this->withHeader('X-Inertia', 'true')->delete(route('watchlist.destroy'), ['ids' => [1]])
+            ->assertRedirect(route('watchlist.index')),
+    );
 });
 
 it('sends every security header on the watchlist page', function (): void {
-    expectSecurityHeaders($this->actingAs(User::factory()->create())->get('/watchlist'));
+    expectSecurityHeaders($this->actingAs(User::factory()->create())->get('/watchlist')->assertOk());
 });
 
 it('gives every executable script tag the nonce from the policy', function (): void {
