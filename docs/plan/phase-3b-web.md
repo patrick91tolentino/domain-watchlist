@@ -56,7 +56,7 @@ Create or edit only these, plus this phase file (its checkboxes, `Done:` notes, 
   Commit: `feat(security): rate-limit registration and the watchlist`
   Done: `composer qa` green, 171 tests; `tests/Feature/Security/RateLimitTest.php` (5): 6th failed login 429, 4th registration a validation error, 11th Inertia write redirects with `rateLimitedFor` 60, a non-Inertia write and the 61st read keep 429 (T10, T12).
 
-- [ ] **B3 Add pasted domains.**
+- [x] **B3 Add pasted domains.**
     - `AddDomainsRequest`: `paste` required, a string, at most `pasteCharacters`. Its `after()` hook parses once
       with `DomainListParser` and adds an error to `paste` if `entryCount` exceeds `perPaste` or the list would
       exceed `perUser`. `parsedList()` returns the result.
@@ -71,6 +71,7 @@ Create or edit only these, plus this phase file (its checkboxes, `Done:` notes, 
   the payload change nothing (T2); guests are redirected to login.
   Check: `composer qa`.
   Commit: `feat(watchlist): add pasted domains and queue their checks`
+  Done: `composer qa` green, 181 tests; `tests/Feature/Watchlist/AddDomainsTest.php` (10): mixed paste rows, 2 jobs with `afterCommit`, exact summary; 5,001 characters (also 422 as JSON), 51 entries and 201 domains add nothing (T9); smuggled `user_id` and result fields change nothing (T2); guests go to login.
 
 - [ ] **B4 Remove selected domains.** `SelectedDomainsRequest`: `ids` required, 1–200 distinct integers.
   `WatchlistController::destroy`: delete through `$user->watchedDomains()->whereKey($ids)`; log the user id,
