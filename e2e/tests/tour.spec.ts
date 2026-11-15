@@ -107,6 +107,8 @@ async function showEmptyWatchlist(page: Page, recorder: Recorder) {
         'select-all',
         'remove-selected',
     ]) {
+        // So a missing control fails every run, not only the recording.
+        await expect(page.getByTestId(testId)).toBeVisible();
         await recorder.spotlight(testId, SPOTLIGHT_MS);
     }
 }
