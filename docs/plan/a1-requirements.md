@@ -612,6 +612,7 @@ interface WatchlistPageProps {
     domains: WatchlistRow[];        // already sorted by ExpiryOrder
     summary: AddSummary | null;     // flashed after an add
     removed: number | null;         // flashed after a remove
+    rateLimitedFor: number | null;  // seconds; flashed when a write hits its limit (validation.md V17)
     limits: { perPaste: number; perUser: number; pasteCharacters: number };
 }
 ```
@@ -620,10 +621,13 @@ interface WatchlistPageProps {
 
 | Element | `data-testid` |
 |---|---|
-| Paste box | `paste-input` |
-| Add button | `add-button` |
+| The header's Add domains button (opens the add sheet) | `open-add-sheet` |
+| The empty state's Add domains button (opens the add sheet) | `empty-state-add` |
+| The add sheet | `add-sheet` |
+| Paste box (in the sheet) | `paste-input` |
+| Add button (in the sheet) | `add-button` |
 | Summary after an add | `add-summary` (`add-summary-invalid` for the invalid list) |
-| Validation error for the whole paste | `paste-error` |
+| Validation error for the whole paste (in the sheet) | `paste-error` |
 | Rate-limit message | `rate-limit-message` |
 | A row | `row-{name}` |
 | A row's status badge | `status-{name}` (its text is the visible label) |
@@ -632,6 +636,11 @@ interface WatchlistPageProps {
 | Remove selected | `remove-selected` |
 | Confirm in the dialog | `confirm-remove` |
 | Empty state | `empty-state` |
+
+The paste box, the add button and the paste error exist only while the add sheet is open, so a scenario opens
+it with `open-add-sheet` first; the sheet closes itself when an add leaves nothing to fix (A2, "The add
+sheet"). `add-summary` and `rate-limit-message` are rendered once, where the user is: inside `add-sheet` while
+it's open, otherwise on the page.
 
 **Status labels** (the badge text the scenarios assert): `OK`, `Expiring soon`, `Expired`,
 `Expired (in redemption)`, `Not registered`, `Unknown`, `Checking…`.

@@ -92,7 +92,7 @@ Set by `App\Http\Middleware\SecurityHeaders` on every web response and checked b
 - `Permissions-Policy: camera=(), microphone=(), geolocation=()`
 - `Cross-Origin-Opener-Policy: same-origin`
 
-The starter kit's inline theme script gets the nonce (`Vite::useCspNonce()`). Its external web font is removed
+The starter kit's inline theme script is removed with dark mode (A2: light only); the script tags Vite and Inertia emit carry the nonce (`Vite::useCspNonce()`). Its external web font is removed
 in favour of the system font stack, so the page makes no third-party requests.
 
 ## Out of scope for this demo

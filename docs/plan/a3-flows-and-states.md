@@ -213,10 +213,21 @@ flowchart TD
 
 ## D8: State machine, the page
 
-Three independent parts of the page, each with its own states:
+Four parts of the page, each with its own states. The paste form lives in the add sheet: it's Idle each time
+the sheet opens, and the sheet closes itself only when an add leaves nothing to fix (every entry added or
+already listed), showing the summary on the page. A summary with invalid entries, a paste error or a rate limit
+keeps it open.
 
 ```mermaid
 stateDiagram-v2
+  state AddSheet {
+    state "Closed" as AClosed
+    state "Open" as AOpen
+    [*] --> AClosed
+    AClosed --> AOpen : Add domains
+    AOpen --> AClosed : Esc, Close, or a click outside
+    AOpen --> AClosed : add with nothing left to fix
+  }
   state PasteForm {
     state "Idle" as FIdle
     state "Submitting" as FSubmitting
