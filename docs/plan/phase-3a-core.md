@@ -49,10 +49,12 @@ Read-only for this track: everything Phase 2 froze, including the real fixtures 
   Done: 18 tests (31/30/0/−1 days, UTC midnight, redemption and pending delete with 2099, no date, failed with the
   `{code}` filled, never checked, not registered, the threshold from config via the container); `composer qa` green, 198 tests.
 
-- [ ] **A3 Order by expiry.** `ExpiryOrder::sort()`, following "Sorting" in `a1-requirements.md`, with a test for each
+- [x] **A3 Order by expiry.** `ExpiryOrder::sort()`, following "Sorting" in `a1-requirements.md`, with a test for each
   rule and for ties.
   Check: `composer qa`.
   Commit: `feat(watchlist): order domains by expiry`
+  Done: 5 tests (redemption first, by date, undated then not registered, ties by name in every group, empty);
+  `composer qa` green, 203 tests.
 
 - [ ] **A4 Look up domains.** `RdapBootstrap` and `RdapClient`, following "Lookup" in `a1-requirements.md`:
     - The bootstrap validates the file's shape and caches it for 24 hours (a failed load isn't cached). It
