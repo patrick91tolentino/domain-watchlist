@@ -10,7 +10,7 @@ tracks build on. Three things, in this order:
    else relies on.
 
 Owner: the main session, in the main checkout. Time box: **20 minutes**.
-Started:
+Started: 2026-11-15 12:21
 Finished:
 
 **Exit gate:** `composer qa` green; every fact in `validation.md` filled in; real fixtures saved and checked by
@@ -18,7 +18,7 @@ a test; the contracts pass PHPStan at max; the input-validation tests pass, atta
 
 ## Steps
 
-- [ ] **2.1 Data validation: real fixtures and facts.** Save the real responses:
+- [x] **2.1 Data validation: real fixtures and facts.** Save the real responses:
 
   ```sh
   mkdir -p tests/fixtures/rdap
@@ -41,6 +41,12 @@ a test; the contracts pass PHPStan at max; the input-validation tests pass, atta
 
   Check: `php artisan test --filter=FixturesTest` passes.
   Commit: `test: save real RDAP fixtures and record the data validation`
+
+  Done: `FixturesTest` 11 passed (32 assertions); `composer qa` green (58 tests). V1–V17 filled in. The 404 body
+  is empty (0 bytes); PIR dates carry fractional seconds; `composer dev` runs `queue:listen --tries=1`, under
+  which `retryUntil` still applies. Per the human's decision, the 3 email addresses (1 in google.com, 2 in
+  wikipedia.org) are now `redacted@example.com`, nothing else changed (noted in `validation.md`), and the test
+  rejects any other address. `tests/fixtures/**` is kept out of the formatter, so the responses stay as received.
 
 - [ ] **2.2 Contracts.** Create these files. After this step, each one is either **frozen** (changed only on
   `main`, by the integrator) or handed to the track named.

@@ -73,6 +73,7 @@ export default defineConfig({
             'docs/**',
             'resources/js/components/ui/*',
             'resources/views/mail/*',
+            'tests/fixtures/**',
         ],
         sortTailwindcss: {
             functions: ['clsx', 'cn', 'cva'],

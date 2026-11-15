@@ -6,20 +6,29 @@ code relies on them. Each fact records how it was checked and when. If a fact co
 
 | # | Question | Answer | How it was checked | Date |
 |---|---|---|---|---|
-| V1 | RDAP base URL for .com, .net and .org | | `jq` on `iana-dns.json` | |
-| V2 | The host allow-list (the hosts in V1) | | from V1 | |
-| V3 | `ldhName` casing in the Verisign and PIR responses | | the fixtures | |
-| V4 | `eventAction` values present (`registration`, `expiration`, others) | | the fixtures | |
-| V5 | `status` strings exactly as returned | | the fixtures | |
-| V6 | The 404 answer: status, content type, body | | `curl -D -` | |
-| V7 | Response sizes in bytes, compared with the 256 KB cap | | `wc -c` | |
-| V8 | The status string for redemption (not observable live) | `redemption period` per RFC 8056, unless the fixtures suggest another format | RFC 8056 | |
-| V9 | What the kit's `composer setup` and `composer dev` run (the server's port, the queue command and its flags); that the job's `retryUntil` still applies under them; that `php artisan serve` passes `APP_ENV` through, so it loads `.env.e2e` | | `composer.json`, Laravel's `ServeCommand` and queue docs | |
-| V10 | The installed Inertia version; `usePoll` available | | `package.json`, the docs | |
-| V11 | Laravel's `sqlite` connection accepts `journal_mode` and `busy_timeout` | | `config/database.php` | |
-| V12 | Does Fortify throttle registration already? | | the Fortify config and routes | |
-| V13 | The kit's frontend linter, formatter and test runner | | `package.json` | |
-| V14 | The `laravel new` flags used | | `laravel new --help` | |
-| V15 | The Playwright version (from Phase 0) | | `npm view @playwright/test version` | |
-| V16 | Does the kit require verified email for the dashboard routes? | | `routes/web.php` | |
-| V17 | How a 429 reaches an Inertia page (Inertia shows non-Inertia responses in a modal) | | the Inertia docs and a quick test | |
+| V1 | RDAP base URL for .com, .net and .org | com `https://rdap.verisign.com/com/v1/`; net `https://rdap.verisign.com/net/v1/`; org `https://rdap.publicinterestregistry.org/rdap/`. One URL each, all `https`, no port (file published 2026-10-28T22:00:04Z) | `jq` on `iana-dns.json` | 2026-11-15 |
+| V2 | The host allow-list (the hosts in V1) | `rdap.verisign.com`, `rdap.publicinterestregistry.org` | from V1 | 2026-11-15 |
+| V3 | `ldhName` casing in the Verisign and PIR responses | Verisign upper case (`GOOGLE.COM`); PIR lower case (`wikipedia.org`, plus a `unicodeName`). A1's case-insensitive comparison is needed | the fixtures | 2026-11-15 |
+| V4 | `eventAction` values present (`registration`, `expiration`, others) | Verisign: `registration`, `expiration`, `last changed`, `last update of RDAP database`. PIR: the same plus `transfer`. Dates are RFC 3339 in UTC (`Z`); PIR adds fractional seconds of varying length on some events (`.754Z`, `.41Z`; its `expiration` has none), so the parser must accept them or wikipedia.org fails closed | the fixtures | 2026-11-15 |
+| V5 | `status` strings exactly as returned | google.com: `client delete prohibited`, `client transfer prohibited`, `client update prohibited`, `server delete prohibited`, `server transfer prohibited`, `server update prohibited`. wikipedia.org: the three `client …` ones. All lower case with spaces, all match `^[a-z ]{1,64}$` | the fixtures | 2026-11-15 |
+| V6 | The 404 answer: status, content type, body | `404 Not Found`, `Content-Type: application/rdap+json`, an **empty body** (0 bytes, no `Content-Length`, no RDAP error object). Saved as an empty `verisign-com-not-found.json` | `curl -D -` | 2026-11-15 |
+| V7 | Response sizes in bytes, compared with the 256 KB cap | `iana-dns.json` 71,328; google.com 2,822 (2,811 after the email edit below); wikipedia.org 8,085 (8,074 after it); the 404 body 0. The cap is 262,144: the largest domain answer is about 3% of it | `wc -c` | 2026-11-15 |
+| V8 | The status string for redemption (not observable live) | `redemption period` (and `pending delete`), the RFC 8056 names for EPP `redemptionPeriod` and `pendingDelete`. The fixtures use the same RFC 8056 form for every other status (V5), so nothing suggests another format | RFC 8056 | 2026-11-15 |
+| V9 | What the kit's `composer setup` and `composer dev` run (the server's port, the queue command and its flags); that the job's `retryUntil` still applies under them; that `php artisan serve` passes `APP_ENV` through, so it loads `.env.e2e` | `setup`: `composer install`, `.env` from `.env.example`, `key:generate`, `migrate --seed --force`, `npm ci`, `npm run build`. `dev` runs `php artisan dev` (Laravel 13's `DevCommand`); `dev:list`: `php artisan serve` (`127.0.0.1:8000` unless `SERVER_HOST`/`SERVER_PORT`; it moves to the next port if 8000 is taken), `php artisan queue:listen --tries=1 --timeout=0`, `pail`, `npm run dev`. `retryUntil` applies: the worker skips the `--tries` check while `retryUntil()` is in the future, and the job's own `$timeout` wins over `--timeout=0` (pcntl is loaded); `retry_after` is 90 s. **For 3A:** with `retryUntil`, a job that throws or times out is retried until the deadline instead of failing; D4's "crash or 30 s timeout → Failed" needs `$maxExceptions = 1` and `$failOnTimeout = true`. `serve` passes `APP_ENV` through, and Laravel then loads `.env.{APP_ENV}` | `composer.json`, `php artisan dev:list`, `ServeCommand::$passthroughVariables`, `Queue\Worker` (`markJobAsFailedIfAlreadyExceedsMaxAttempts`, `timeoutForJob`), `LoadEnvironmentVariables` | 2026-11-15 |
+| V10 | The installed Inertia version; `usePoll` available | `@inertiajs/react` and `@inertiajs/core` 3.11.0 (the lock file); `inertiajs/inertia-laravel` 3.7.0. `usePoll(interval, requestOptions, { autoStart, mode, background })` is exported and returns `{ start, stop, polling }` | `package-lock.json`, `composer show`, the package's type definitions | 2026-11-15 |
+| V11 | Laravel's `sqlite` connection accepts `journal_mode` and `busy_timeout` | Yes. `SQLiteConnector` runs `pragma busy_timeout` and `pragma journal_mode` from the connection config; on the local database `PRAGMA journal_mode` is `wal` and `PRAGMA busy_timeout` 5000 | `config/database.php`, `SQLiteConnector`, `tinker` | 2026-11-15 |
+| V12 | Does Fortify throttle registration already? | No. Fortify's limiters are `login`, `two-factor` and `passkeys`; its `POST /register` route has only the `guest` middleware. So B2 applies the `registration` limiter in `CreateNewUser` | `config/fortify.php`, Fortify's `routes.php` | 2026-11-15 |
+| V13 | The kit's frontend linter, formatter and test runner | Linter: Oxlint through Vite+ (`vp check`; plugins unicorn, typescript, oxc, react; warnings fail). Formatter: Vite+'s, in the same `vp check` (`vp check --fix` fixes); `docs/**` and `tests/fixtures/**` are excluded so the real responses stay byte for byte. Type check: `tsc --noEmit`. No frontend test runner; the tests are Pest | `package.json`, `vite.config.ts` | 2026-11-15 |
+| V14 | The `laravel new` flags used | `laravel new /tmp/dw-kit --react --pest --database=sqlite --npm --no-boost --no-interaction` (installer 5.33.0) | `laravel new --help` | 2026-11-15 |
+| V15 | The Playwright version (from Phase 0) | 1.65.1 | Phase 0 notes; `npm view @playwright/test version` again today | 2026-11-15 |
+| V16 | Does the kit require verified email for the dashboard routes? | Yes: the kit's `dashboard` route is in an `auth` + `verified` group, `User` implements `MustVerifyEmail` and Fortify's `emailVerification` is on. Seeded users must be verified | `routes/web.php`, `User`, `config/fortify.php` | 2026-11-15 |
+| V17 | How a 429 reaches an Inertia page (Inertia shows non-Inertia responses in a modal) | A throttled Inertia POST gets Laravel's HTML 429 (`text/html`, `Retry-After: 60`, no `X-Inertia` header). Inertia 3.11 treats any non-Inertia response as an `httpException` and, unless it's cancelled, shows its HTML in a modal. **Decision:** on a write, `bootstrap/app.php` turns `ThrottleRequestsException` into a redirect back to the page with a `rateLimitedFor` flash (seconds, from `Retry-After`), which `index` passes as the `rateLimitedFor` prop (added to the props type in 2.2); reads keep the plain 429 | `@inertiajs/core` (`handleNonInertiaResponse`), a throwaway feature test (not committed) | 2026-11-15 |
+
+**The one edit to the real responses.** The registry answers carry real email addresses (the registrar's abuse
+contact, and PIR's own contact address), and this repo is public, so every email address in the saved fixtures was
+replaced with `redacted@example.com`, by a regular expression over the raw bytes (never by printing the bodies),
+keeping the JSON and every other byte as received. In `verisign-com-registered.json`: the registrar's abuse contact
+(`entities[0].entities[0].vcardArray[1][3][3]`). In `pir-org-registered.json`: the same field, and the address
+inside the terms-of-service notice (`notices[0].description[0]`). `iana-dns.json` and the empty 404 body had none.
+It's the human's decision, and the only exception to "edited only in the fields a test needs";
+`tests/Unit/FixturesTest.php` fails if any other address appears in any fixture.
