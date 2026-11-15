@@ -4,7 +4,7 @@ Security headers, rate limits, the HTTP endpoints, the page and the seeders.
 
 Owner: the **web** session, in worktree `../dw-web`, branch `phase3/web`. Time box: **50 minutes**, the last 8 for the AI
 review.
-Started:
+Started: 2026-11-15 12:53
 Finished:
 
 **Exit gate:** `composer qa` green in this worktree; steps B1–B7 committed; the page reviewed by a human; the AI
@@ -29,7 +29,7 @@ Create or edit only these, plus this phase file (its checkboxes, `Done:` notes, 
 
 ## Steps
 
-- [ ] **B0 Prepare the worktree** (no commit): `cp ../domain-watchlist/.env .env`, `composer install`,
+- [x] **B0 Prepare the worktree** (no commit): `cp ../domain-watchlist/.env .env`, `composer install`,
   `npm ci`, `touch database/database.sqlite`, `php artisan migrate`. Check: `composer qa` green.
 
 - [ ] **B1 Security headers.** `SecurityHeaders` sets every header in `docs/security.md`, with a CSP nonce from
@@ -41,6 +41,7 @@ Create or edit only these, plus this phase file (its checkboxes, `Done:` notes, 
   tags; there's no `X-Powered-By`.
   Check: `composer qa`.
   Commit: `feat(security): add the security headers and CSP`
+  Done: `composer qa` green, 166 tests; `tests/Feature/Security/SecurityHeadersTest.php` (6) checks every header on `/login` and `/watchlist`, the nonce on every executable script tag, no `X-Powered-By`, no font link, the Vite origin only with a hot file (T4, T13, T17).
 
 - [ ] **B2 Rate limits.** The limiters exist since Phase 2; wire up the rest:
     - Registration: if `validation.md` V12 says Fortify doesn't throttle it, apply the `registration` limiter
