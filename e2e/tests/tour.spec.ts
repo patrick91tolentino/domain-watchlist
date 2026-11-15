@@ -247,7 +247,12 @@ async function confirmRemoval(page: Page, count: number) {
     await page.getByTestId('remove-selected').click();
     await expect(page.getByText(`Remove ${count} domains?`)).toBeVisible();
     await page.getByTestId('confirm-remove').click();
-    await expect(page.getByText(`Removed ${count} domains.`)).toBeVisible();
+    // The polite live region carries the same words; check the visible message.
+    await expect(
+        page
+            .getByText(`Removed ${count} domains.`)
+            .and(page.locator(':not([aria-live])')),
+    ).toBeVisible();
 }
 
 async function removeDomains(page: Page, recorder: Recorder) {
