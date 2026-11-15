@@ -79,7 +79,13 @@ const URGENCY_ORDER = [
     'missing-e2e-test.org',
 ];
 
-const SCRIPT_PASTE = 'ok-e2e-test.com <img src=x onerror=window.__xss=1>.com';
+// E8: no spaces, so it stays one entry. Parsed as HTML it is a working
+// <img onerror> (an empty src fails to load), so each check below can fail:
+// rendered as markup, the element exists; without the CSP, window.__xss is
+// set; with it, the console reports the blocked handler.
+const SCRIPT_ENTRY = '<img/src/onerror=window.__xss=1>.com';
+// DomainName rejects anything with "/" before looking further (D5).
+const SCRIPT_REASON = 'Enter just the domain, like example.com';
 
 // config('watchlist.limits.writes_per_minute'): the next write is refused.
 const WRITES_PER_MINUTE = 10;
@@ -203,12 +209,16 @@ async function showUrgencyOrder(page: Page, recorder: Recorder) {
 }
 
 async function pasteScript(page: Page, recorder: Recorder) {
-    await paste(page, SCRIPT_PASTE);
+    await paste(page, `ok-e2e-test.com ${SCRIPT_ENTRY}`);
     const summary = page.getByTestId('add-summary');
     await expect(summary).toContainText('Nothing added.');
     await expect(summary).toContainText('1 already on your list.');
-    await expect(page.getByTestId('add-summary-invalid')).toContainText('<img');
-    await expect(page.locator('img[src="x"]')).toHaveCount(0);
+    await expect(summary).toContainText('1 not valid:');
+    // One entry, shown as literal text.
+    await expect(page.getByTestId('add-summary-invalid')).toContainText(
+        `${SCRIPT_ENTRY}: ${SCRIPT_REASON}`,
+    );
+    await expect(page.locator('img[onerror]')).toHaveCount(0);
     expect(await page.evaluate(() => (window as Marked).__xss)).toBeUndefined();
     await recorder.pace(READ_MS);
 }
