@@ -3,10 +3,371 @@
     <head>
         <meta charset="utf-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <meta name="color-scheme" content="light" />
         <meta name="referrer" content="no-referrer" />
         <title>Walkthrough</title>
+        <style>
+            :root {
+                --ink: #1c1917;
+                --muted: #57534e;
+                --line: #e7e5e4;
+                --panel: #ffffff;
+                --page: #fafaf9;
+                --accent: #b45309;
+                --current: #fde68a;
+                --seen: #e0f2fe;
+                --seen-line: #0369a1;
+                --code: #f5f5f4;
+            }
+            * {
+                box-sizing: border-box;
+            }
+            body {
+                margin: 0;
+                background: var(--page);
+                color: var(--ink);
+                font:
+                    15px/1.5 system-ui,
+                    -apple-system,
+                    'Segoe UI',
+                    sans-serif;
+            }
+            header,
+            .bottom {
+                max-width: 1400px;
+                margin: 0 auto;
+                padding: 16px;
+            }
+            h1 {
+                font-size: 1.4rem;
+                margin: 0 0 4px;
+            }
+            h2 {
+                font-size: 1.05rem;
+                margin: 0 0 8px;
+            }
+            h3 {
+                font-size: 0.95rem;
+                margin: 16px 0 6px;
+            }
+            .muted {
+                color: var(--muted);
+            }
+            .layout {
+                max-width: 1400px;
+                margin: 0 auto;
+                padding: 0 16px;
+                display: grid;
+                gap: 16px;
+                grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+                grid-template-areas: 'player diagrams' 'info diagrams';
+                align-items: start;
+            }
+            .player {
+                grid-area: player;
+            }
+            .info {
+                grid-area: info;
+            }
+            .diagrams {
+                grid-area: diagrams;
+                position: sticky;
+                top: 8px;
+            }
+            @media (max-width: 899px) {
+                .layout {
+                    grid-template-columns: minmax(0, 1fr);
+                    grid-template-areas: 'player' 'diagrams' 'info';
+                }
+                .diagrams {
+                    position: static;
+                }
+            }
+            .card {
+                background: var(--panel);
+                border: 1px solid var(--line);
+                border-radius: 8px;
+                padding: 12px 14px;
+                margin-bottom: 16px;
+            }
+            video,
+            .placeholder {
+                width: 100%;
+                aspect-ratio: 16 / 10;
+                background: #292524;
+                border-radius: 8px;
+                display: block;
+            }
+            .placeholder {
+                color: #e7e5e4;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                padding: 24px;
+            }
+            .banner {
+                background: #fef3c7;
+                border: 1px solid var(--accent);
+                border-radius: 8px;
+                padding: 8px 12px;
+                margin-top: 8px;
+            }
+            .toggle {
+                display: flex;
+                gap: 8px;
+                align-items: center;
+                margin-top: 8px;
+            }
+            .screenshot img {
+                max-width: 100%;
+                border: 1px solid var(--line);
+                border-radius: 6px;
+            }
+            .screenshot .placeholder {
+                aspect-ratio: auto;
+                padding: 12px;
+                background: var(--code);
+                color: var(--muted);
+            }
+            ul.plain {
+                list-style: none;
+                padding: 0;
+                margin: 0;
+            }
+            ul.plain li {
+                margin: 4px 0;
+            }
+            .tour li {
+                border-left: 3px solid var(--accent);
+                padding-left: 8px;
+            }
+            code,
+            pre {
+                font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+                font-size: 12.5px;
+            }
+            pre {
+                background: var(--code);
+                border: 1px solid var(--line);
+                border-radius: 6px;
+                padding: 8px 10px;
+                overflow: auto;
+                max-height: 420px;
+                margin: 4px 0 12px;
+            }
+            .excerpt-head {
+                font-size: 13px;
+            }
+            a {
+                color: #1d4ed8;
+            }
+            .chapters button {
+                width: 100%;
+                text-align: left;
+                background: none;
+                border: 1px solid transparent;
+                border-radius: 6px;
+                padding: 6px 8px;
+                font: inherit;
+                cursor: pointer;
+                color: inherit;
+            }
+            .chapters button:hover {
+                background: var(--code);
+            }
+            .chapters button[aria-current='step'] {
+                background: var(--current);
+                border-color: var(--accent);
+            }
+            .chapters .time {
+                font-variant-numeric: tabular-nums;
+                color: var(--muted);
+                margin-right: 8px;
+            }
+            .tabs {
+                display: flex;
+                gap: 4px;
+                margin-bottom: 8px;
+            }
+            .tabs button {
+                font: inherit;
+                padding: 6px 12px;
+                border: 1px solid var(--line);
+                background: var(--panel);
+                border-radius: 6px;
+                cursor: pointer;
+            }
+            .tabs button[aria-selected='true'] {
+                border-color: var(--accent);
+                background: #fef3c7;
+            }
+            .diagram {
+                overflow: auto;
+                text-align: center;
+            }
+            .diagram svg {
+                max-width: 100%;
+                height: auto;
+            }
+            .legend {
+                font-size: 13px;
+                margin-top: 8px;
+            }
+            .swatch {
+                display: inline-block;
+                width: 12px;
+                height: 12px;
+                border-radius: 3px;
+                vertical-align: -1px;
+                margin: 0 4px 0 10px;
+                border: 1px solid var(--muted);
+            }
+            .wt-clickable {
+                cursor: pointer;
+            }
+            .wt-clickable:focus {
+                outline: 2px solid var(--accent);
+            }
+            .wt-seen :is(rect, polygon, circle, path) {
+                fill: var(--seen) !important;
+                stroke: var(--seen-line) !important;
+            }
+            .wt-current :is(rect, polygon, circle, path) {
+                fill: var(--current) !important;
+                stroke: var(--accent) !important;
+                stroke-width: 3px !important;
+            }
+            .wt-tests-only :is(rect, polygon, circle, path) {
+                stroke-dasharray: 5 5 !important;
+                stroke-width: 2px !important;
+            }
+        </style>
     </head>
     <body>
+        <header>
+            <h1 id="title"></h1>
+            <p id="purpose" class="muted"></p>
+            <p class="muted">Built from <a id="build-link"></a></p>
+        </header>
+
+        <main class="layout">
+            <section class="player" aria-label="Recording">
+                <div id="player"></div>
+                <div
+                    id="pause-banner"
+                    class="banner"
+                    role="status"
+                    hidden
+                ></div>
+                <label class="toggle">
+                    <input type="checkbox" id="pause-toggle" />
+                    Pause before each step
+                    <span id="pause-hint" class="muted"></span>
+                </label>
+            </section>
+
+            <section class="info">
+                <div class="card" aria-labelledby="now-heading">
+                    <h2 id="now-heading">Now playing</h2>
+                    <p><strong id="now-title"></strong></p>
+                    <p id="now-explain"></p>
+                    <div id="now-screenshot" class="screenshot"></div>
+                    <ul id="now-tour" class="plain tour"></ul>
+                    <h3>Code</h3>
+                    <div id="now-code"></div>
+                    <h3>Tests</h3>
+                    <ul id="now-tests" class="plain"></ul>
+                </div>
+                <div class="card">
+                    <h2>Up next</h2>
+                    <p id="up-next"></p>
+                </div>
+                <div class="card">
+                    <h2>Chapters</h2>
+                    <ol id="chapters" class="plain chapters"></ol>
+                </div>
+            </section>
+
+            <section class="diagrams card" aria-label="Diagrams">
+                <div class="tabs" role="tablist">
+                    <button
+                        type="button"
+                        role="tab"
+                        id="tab-flow"
+                        aria-controls="panel-flow"
+                        aria-selected="true"
+                    >
+                        Flow
+                    </button>
+                    <button
+                        type="button"
+                        role="tab"
+                        id="tab-states"
+                        aria-controls="panel-states"
+                        aria-selected="false"
+                    >
+                        State machine
+                    </button>
+                </div>
+                <div id="panel-flow" role="tabpanel" aria-labelledby="tab-flow">
+                    <div id="flow-diagram" class="diagram"></div>
+                    <p class="legend muted">
+                        <span
+                            class="swatch"
+                            style="background: var(--current)"
+                        ></span
+                        >playing now
+                        <span
+                            class="swatch"
+                            style="background: var(--seen)"
+                        ></span
+                        >finished · dashed: a path this run didn't take (click
+                        it for its code)
+                    </p>
+                </div>
+                <div
+                    id="panel-states"
+                    role="tabpanel"
+                    aria-labelledby="tab-states"
+                    hidden
+                >
+                    <div id="state-diagram" class="diagram"></div>
+                    <p class="legend muted">
+                        <span
+                            class="swatch"
+                            style="background: var(--current)"
+                        ></span
+                        >shown now
+                        <span
+                            class="swatch"
+                            style="background: var(--seen)"
+                        ></span
+                        >seen so far · dashed: reached only by tests (click it
+                        for its tests)
+                    </p>
+                </div>
+                <div id="detail" hidden>
+                    <h3 id="detail-title"></h3>
+                    <div id="detail-body"></div>
+                </div>
+            </section>
+        </main>
+
+        <section class="bottom">
+            <div class="card">
+                <h2>What to check</h2>
+                <ul id="checks"></ul>
+            </div>
+            <div class="card">
+                <h2>Review directly</h2>
+                <p class="muted">
+                    Files changed since the starter kit that no step shows.
+                </p>
+                <ul id="review-directly" class="plain"></ul>
+            </div>
+        </section>
+
         <script type="application/json" id="walkthrough-data">
             __WALKTHROUGH_DATA__
         </script>
@@ -16,5 +377,441 @@
             crossorigin="anonymous"
             referrerpolicy="no-referrer"
         ></script>
+        <script>
+            const data = JSON.parse(
+                document.getElementById('walkthrough-data').textContent,
+            );
+            const steps = data.steps;
+            const view = { index: 0, pausedBefore: null, lastTime: 0 };
+            const flowNodes = new Map();
+            const stateNodes = new Map();
+            const testsOnly = new Set(
+                Object.keys(data.review.stateProofs).filter(
+                    (id) => !steps.some((step) => step.states.includes(id)),
+                ),
+            );
+            let video = null;
+
+            function byId(id) {
+                return document.getElementById(id);
+            }
+
+            function element(tag, text, className) {
+                const node = document.createElement(tag);
+                if (text !== undefined) {
+                    node.textContent = text;
+                }
+                if (className) {
+                    node.className = className;
+                }
+                return node;
+            }
+
+            function link(text, url) {
+                const anchor = element('a', text);
+                anchor.href = url;
+                anchor.target = '_blank';
+                anchor.rel = 'noopener noreferrer';
+                return anchor;
+            }
+
+            function clock(ms) {
+                const seconds = Math.floor(ms / 1000);
+                const minutes = Math.floor(seconds / 60);
+                return `${minutes}:${String(seconds % 60).padStart(2, '0')}`;
+            }
+
+            function stepTitle(step) {
+                return `${step.id} · ${step.step}`;
+            }
+
+            function codeBlock(ref) {
+                const block = element('div');
+                const head = element('div', '', 'excerpt-head');
+                head.append(
+                    element('code', ref.path),
+                    ` · line ${ref.line} · `,
+                    link('View on GitHub', ref.url),
+                );
+                block.append(head, element('pre', ref.excerpt));
+                return block;
+            }
+
+            function testItem(ref) {
+                const item = element('li');
+                item.append(link(ref.path, ref.url));
+                return item;
+            }
+
+            function renderScreenshot(step) {
+                const holder = byId('now-screenshot');
+                holder.replaceChildren();
+                if (data.video) {
+                    return;
+                }
+                if (!step.screenshot) {
+                    holder.append(
+                        element(
+                            'div',
+                            'No screenshot in this build.',
+                            'placeholder',
+                        ),
+                    );
+                    return;
+                }
+                const image = element('img');
+                image.src = step.screenshot;
+                image.alt = `Screenshot at the end of ${stepTitle(step)}`;
+                holder.append(image);
+            }
+
+            function renderNowPlaying() {
+                const step = steps[view.index];
+                byId('now-title').textContent = stepTitle(step);
+                byId('now-explain').textContent = step.explain;
+                renderScreenshot(step);
+                byId('now-tour').replaceChildren(
+                    ...(step.tour ?? []).map((card) => {
+                        const item = element('li');
+                        item.append(
+                            element('strong', card.control),
+                            ` (${card.testId}): `,
+                            card.explain,
+                        );
+                        return item;
+                    }),
+                );
+                byId('now-code').replaceChildren(
+                    ...step.review.code.map(codeBlock),
+                );
+                byId('now-tests').replaceChildren(
+                    ...step.review.tests.map(testItem),
+                );
+                const next = steps[view.index + 1];
+                byId('up-next').textContent = next
+                    ? stepTitle(next)
+                    : 'The end of the run. Go through "What to check" below.';
+            }
+
+            function renderChapters() {
+                for (const button of byId('chapters').querySelectorAll(
+                    'button',
+                )) {
+                    const current = Number(button.dataset.index) === view.index;
+                    button.toggleAttribute('aria-current', current);
+                    if (current) {
+                        button.setAttribute('aria-current', 'step');
+                    }
+                }
+            }
+
+            function seenStates() {
+                return new Set(
+                    steps
+                        .slice(0, view.index + 1)
+                        .flatMap((step) => step.states),
+                );
+            }
+
+            function renderDiagrams() {
+                for (const [id, node] of flowNodes) {
+                    const position = steps.findIndex((step) => step.id === id);
+                    node.classList.toggle(
+                        'wt-current',
+                        position === view.index,
+                    );
+                    node.classList.toggle(
+                        'wt-seen',
+                        position >= 0 && position < view.index,
+                    );
+                }
+                const seen = seenStates();
+                const current = new Set(steps[view.index].states);
+                for (const [id, node] of stateNodes) {
+                    node.classList.toggle('wt-current', current.has(id));
+                    node.classList.toggle(
+                        'wt-seen',
+                        seen.has(id) && !current.has(id),
+                    );
+                }
+            }
+
+            function render() {
+                renderNowPlaying();
+                renderChapters();
+                renderDiagrams();
+            }
+
+            function setIndex(index) {
+                view.index = index;
+                byId('pause-banner').hidden = true;
+                render();
+            }
+
+            function goToStep(index) {
+                view.pausedBefore = null;
+                byId('detail').hidden = true;
+                if (video) {
+                    video.currentTime = steps[index].startMs / 1000;
+                    view.lastTime = video.currentTime;
+                }
+                setIndex(index);
+            }
+
+            function indexAt(seconds) {
+                const ms = seconds * 1000;
+                let found = 0;
+                steps.forEach((step, index) => {
+                    if (step.startMs <= ms) {
+                        found = index;
+                    }
+                });
+                return found;
+            }
+
+            function pauseBefore(index) {
+                video.pause();
+                video.currentTime = (steps[index].startMs - 1) / 1000;
+                view.pausedBefore = index;
+                const banner = byId('pause-banner');
+                banner.textContent = `Paused before ${stepTitle(steps[index])}. What will it show? Press play to see.`;
+                banner.hidden = false;
+            }
+
+            function onTimeUpdate() {
+                const time = video.currentTime;
+                const playedOn =
+                    !video.paused &&
+                    time >= view.lastTime &&
+                    time - view.lastTime < 1.5;
+                view.lastTime = time;
+                const index = indexAt(time);
+                if (index === view.index) {
+                    return;
+                }
+                const shouldPause =
+                    playedOn &&
+                    byId('pause-toggle').checked &&
+                    index === view.index + 1 &&
+                    view.pausedBefore !== index;
+                if (shouldPause) {
+                    pauseBefore(index);
+                    return;
+                }
+                setIndex(index);
+            }
+
+            function renderPlayer() {
+                const holder = byId('player');
+                if (!data.video) {
+                    holder.append(
+                        element(
+                            'div',
+                            'No recording in this build. Click a chapter, a box or a state to move through the steps.',
+                            'placeholder',
+                        ),
+                    );
+                    byId('pause-toggle').disabled = true;
+                    byId('pause-hint').textContent = '(needs the recording)';
+                    return;
+                }
+                video = element('video');
+                video.controls = true;
+                video.preload = 'metadata';
+                video.src = data.video;
+                const track = element('track');
+                track.kind = 'chapters';
+                track.src = 'chapters.vtt';
+                track.srclang = 'en';
+                track.label = 'Steps';
+                track.default = true;
+                video.append(track);
+                video.addEventListener('timeupdate', onTimeUpdate);
+                holder.append(video);
+            }
+
+            function renderChapterList() {
+                byId('chapters').replaceChildren(
+                    ...steps.map((step, index) => {
+                        const button = element('button');
+                        button.type = 'button';
+                        button.dataset.index = String(index);
+                        button.append(
+                            element('span', clock(step.startMs), 'time'),
+                            stepTitle(step),
+                        );
+                        button.addEventListener('click', () => goToStep(index));
+                        const item = element('li');
+                        item.append(button);
+                        return item;
+                    }),
+                );
+            }
+
+            function renderStatic() {
+                document.title = data.title;
+                byId('title').textContent = data.title;
+                byId('purpose').textContent = data.purpose;
+                const build = byId('build-link');
+                build.textContent = data.build.slice(0, 12);
+                build.href = `${data.repo}/commit/${data.build}`;
+                byId('checks').replaceChildren(
+                    ...data.checks.map((check) => element('li', check)),
+                );
+                const files = data.review.reviewDirectly;
+                byId('review-directly').replaceChildren(
+                    ...(files.length > 0
+                        ? files.map(testItem)
+                        : [
+                              element(
+                                  'li',
+                                  'None: every changed file is shown by a step.',
+                              ),
+                          ]),
+                );
+            }
+
+            function showDetail(title, children) {
+                byId('detail-title').textContent = title;
+                byId('detail-body').replaceChildren(...children);
+                byId('detail').hidden = false;
+            }
+
+            function makeClickable(node, label, action) {
+                node.classList.add('wt-clickable');
+                node.setAttribute('tabindex', '0');
+                node.setAttribute('role', 'button');
+                node.setAttribute('aria-label', label);
+                node.addEventListener('click', action);
+                node.addEventListener('keydown', (event) => {
+                    if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault();
+                        action();
+                    }
+                });
+            }
+
+            function nodeLabel(node) {
+                return node.textContent.trim().replace(/\s+/g, ' ');
+            }
+
+            function bindFlowNode(id, node) {
+                const position = steps.findIndex((step) => step.id === id);
+                if (position >= 0) {
+                    flowNodes.set(id, node);
+                    makeClickable(
+                        node,
+                        `Go to ${stepTitle(steps[position])}`,
+                        () => goToStep(position),
+                    );
+                    return;
+                }
+                const source = data.review.sources[id];
+                if (source) {
+                    const label = nodeLabel(node);
+                    makeClickable(node, `Show the code for ${label}`, () =>
+                        showDetail(`Not taken in this run: ${label}`, [
+                            codeBlock(source),
+                        ]),
+                    );
+                }
+            }
+
+            function stateAction(id, label) {
+                const proofs = data.review.stateProofs[id] ?? [];
+                const first = steps.findIndex((step) =>
+                    step.states.includes(id),
+                );
+                if (first >= 0 && first <= view.index) {
+                    goToStep(first);
+                    return;
+                }
+                if (testsOnly.has(id)) {
+                    const list = element('ul', undefined, 'plain');
+                    list.append(...proofs.map(testItem));
+                    showDetail(`${label}: reached only by tests`, [list]);
+                    return;
+                }
+                showDetail(label, [
+                    element(
+                        'p',
+                        `Not shown yet: it first appears in ${stepTitle(steps[first])}.`,
+                    ),
+                ]);
+            }
+
+            function bindStateNode(id, node) {
+                stateNodes.set(id, node);
+                const label = nodeLabel(node);
+                node.classList.toggle('wt-tests-only', testsOnly.has(id));
+                makeClickable(node, `State ${label}`, () =>
+                    stateAction(id, label),
+                );
+            }
+
+            function nodesOf(container, prefix, known, bind) {
+                for (const node of container.querySelectorAll('g.node')) {
+                    const match = node.id.match(
+                        new RegExp(`^${prefix}-(.+)-\\d+$`),
+                    );
+                    if (match && known(match[1])) {
+                        bind(match[1], node);
+                    }
+                }
+            }
+
+            async function drawDiagrams() {
+                const flow = byId('flow-diagram');
+                const states = byId('state-diagram');
+                if (!window.mermaid) {
+                    flow.textContent =
+                        'The diagrams need Mermaid from jsDelivr, which did not load.';
+                    return;
+                }
+                window.mermaid.initialize({
+                    startOnLoad: false,
+                    securityLevel: 'strict',
+                    theme: 'default',
+                });
+                flow.textContent = data.diagrams.flow;
+                states.textContent = data.diagrams.states;
+                // Mermaid measures text, so both panels must be visible while it draws.
+                byId('panel-states').hidden = false;
+                await window.mermaid.run({ nodes: [flow, states] });
+                selectTab('flow');
+                const stateIds = new Set(
+                    data.review.states.map((state) => state.id),
+                );
+                nodesOf(flow, 'flowchart', () => true, bindFlowNode);
+                nodesOf(
+                    states,
+                    'state',
+                    (id) => stateIds.has(id),
+                    bindStateNode,
+                );
+                renderDiagrams();
+            }
+
+            function selectTab(name) {
+                for (const tab of ['flow', 'states']) {
+                    byId(`tab-${tab}`).setAttribute(
+                        'aria-selected',
+                        String(tab === name),
+                    );
+                    byId(`panel-${tab}`).hidden = tab !== name;
+                }
+                byId('detail').hidden = true;
+            }
+
+            byId('tab-flow').addEventListener('click', () => selectTab('flow'));
+            byId('tab-states').addEventListener('click', () =>
+                selectTab('states'),
+            );
+            renderStatic();
+            renderPlayer();
+            renderChapterList();
+            render();
+            drawDiagrams();
+        </script>
     </body>
 </html>

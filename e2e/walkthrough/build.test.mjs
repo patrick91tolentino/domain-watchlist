@@ -491,6 +491,14 @@ describe('the page', () => {
         assert.ok(!/@import|url\(\s*['"]?https?:/.test(TEMPLATE));
     });
 
+    it('puts text into the page only as text', () => {
+        assert.ok(
+            !/innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(
+                TEMPLATE,
+            ),
+        );
+    });
+
     it('inlines the diagrams and marks the missing video', () => {
         const data = inlineData(buildWalkthrough(validInput()).html);
         assert.equal(data.video, null);

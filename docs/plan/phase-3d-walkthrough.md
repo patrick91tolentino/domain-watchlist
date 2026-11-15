@@ -68,7 +68,7 @@ the host, because it reads the source files and `git`.
   lookup, Review directly, the merge, a `</script><img onerror>` payload inert, Mermaid's SRI); `vp check`
   clean; a sabotage of the `<` escaping fails the payload test. `page.html` is a bare template until D2.
 
-- [ ] **D2 The page.** `e2e/walkthrough/page.html`, the template for `index.html`, light mode:
+- [x] **D2 The page.** `e2e/walkthrough/page.html`, the template for `index.html`, light mode:
     - **Left:** the video, with `<track kind="chapters" src="chapters.vtt">`. Under it, **Now playing**: the
       step's title, its explanation and its tour cards; then **Code** (each excerpt as text, with its file, line
       number and a link to GitHub) and **Tests** (each file, linked); then **Up next**. Under that, the chapter
@@ -91,6 +91,10 @@ the host, because it reads the source files and `git`.
   the highlights; each sample step shows its code and tests; a dashed state shows its test; nothing loads from
   anywhere except jsDelivr (the dev tools network tab).
   Commit: `feat(walkthrough): add the walkthrough and review page`
+  Done: built from the sample; checked by the human in Chrome (chapters, boxes and states move the highlights,
+  each step shows its code and tests, the dashed states show their tests, only jsDelivr on the network);
+  `node --test e2e/walkthrough/` 41/41 (adds: no `innerHTML` in the template); `composer qa` green. The pause
+  toggle needs a recording, so Phase 4 checks it.
 
 - [ ] **D3 The script.** `scripts/walkthrough.sh`, on the host:
     1. `set -euo pipefail`. Refuse to run with uncommitted changes under `app/`, `bootstrap/`, `config/`,
