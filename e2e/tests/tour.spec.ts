@@ -2,6 +2,8 @@
 // walkthrough script. With RECORD=1 it is also the walkthrough's recording.
 import type { Page } from '@playwright/test';
 
+import type { WatchlistPageProps } from '../../resources/js/types/watchlist';
+
 import {
     expect,
     login,
@@ -109,7 +111,10 @@ async function showEmptyWatchlist(page: Page, recorder: Recorder) {
     }
 }
 
-async function pasteMixedList(page: Page, recorder: Recorder) {
+async function pasteMixedList(
+    page: Page,
+    recorder: Recorder,
+): Promise<WatchlistPageProps> {
     const names = EXPECTED.map((expected) => expected.name);
     const text = [
         names.slice(0, 4).join(' '),
@@ -119,8 +124,10 @@ async function pasteMixedList(page: Page, recorder: Recorder) {
     ].join('\n');
     await page.getByTestId('paste-input').fill(text);
     await recorder.pace(READ_MS);
-    await paste(page, text);
+    const added = await pasteAndReadProps(page, text);
     await expect(page.getByTestId('add-summary')).toBeVisible();
+
+    return added;
 }
 
 async function showSummary(page: Page, recorder: Recorder) {
@@ -138,9 +145,23 @@ async function showSummary(page: Page, recorder: Recorder) {
     await recorder.pace(READ_MS / 3);
 }
 
-async function showChecking(page: Page, recorder: Recorder) {
+async function showChecking(
+    page: Page,
+    tour: { recorder: Recorder; added: WatchlistPageProps | undefined },
+) {
     // The duplicate collapsed: eight rows for nine valid entries.
     await expect(rows(page)).toHaveCount(EXPECTED.length);
+    // Every new row: from the page the add returned to, which the first poll
+    // replaces about 2 s later.
+    const addedRows = tour.added?.domains ?? [];
+    expect(addedRows.map((row) => row.name).toSorted()).toEqual(
+        EXPECTED.map((expected) => expected.name).toSorted(),
+    );
+    expect(
+        addedRows.filter((row) => !row.checking).map((row) => row.name),
+        'rows not checking right after the add',
+    ).toEqual([]);
+    // On screen, for the video.
     await expect(
         page
             .getByTestId(/^status-/)
@@ -150,7 +171,7 @@ async function showChecking(page: Page, recorder: Recorder) {
     await page.evaluate(() => {
         (window as Marked).__noReload = true;
     });
-    await recorder.pace(READ_MS);
+    await tour.recorder.pace(READ_MS);
 }
 
 async function showStatuses(page: Page, recorder: Recorder) {
@@ -263,9 +284,14 @@ test('the main flow @tour', async ({ page, recorder }) => {
         await expect(page.getByTestId('paste-input')).toBeVisible();
     });
     await recorder.chapter('s2', () => showEmptyWatchlist(page, recorder));
-    await recorder.chapter('s3', () => pasteMixedList(page, recorder));
+    const added: { props?: WatchlistPageProps } = {};
+    await recorder.chapter('s3', async () => {
+        added.props = await pasteMixedList(page, recorder);
+    });
     await recorder.chapter('s4', () => showSummary(page, recorder));
-    await recorder.chapter('s5', () => showChecking(page, recorder));
+    await recorder.chapter('s5', () =>
+        showChecking(page, { recorder, added: added.props }),
+    );
     await recorder.chapter('s6', () => showStatuses(page, recorder));
     await recorder.chapter('s7', () => showUrgencyOrder(page, recorder));
     await recorder.chapter('s8', () => pasteScript(page, recorder));
