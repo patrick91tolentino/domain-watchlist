@@ -203,7 +203,7 @@ Everything the gates, the AI reviews, the review briefs, the sabotage checks and
 | 50 | Integrator (3B's note) | `composer qa` failed while `composer dev` ran: `public/hot` sent page rendering to the Vite dev server, a stray request | `f49c7b3` | `TestSetupTest` (failed before); with `public/hot` present all 323 tests pass (9 failed before) |
 | 51 | Integrator (3B's note) | **Known limitation, not fixed** (limits unchanged, the human's decision): two open tabs polling make 60 reads a minute, the read limit per user; the next read gets 429, and the page has no handler for a failed poll, so Inertia shows the 429 response in its error modal. A1 sizes polling at 30 a minute "well under" 60, which holds for one tab; it doesn't require more. For the README | — | — |
 | 52 | Integrator | The page title still fell back to "Laravel" when the build has no `VITE_APP_NAME` (left over from row 6) | `22f829c` | None (no frontend runner); checked by building with the variable empty |
-| 53 | Integrator | `scripts/e2e.sh` runs `npx playwright test`; without `e2e/node_modules`, npx runs whatever Playwright it finds or installs (without asking when not on a terminal), outside the lockfile and the audit | Open question below | — |
+| 53 | Integrator | `scripts/e2e.sh` ran `npx playwright test`; without `e2e/node_modules`, npx runs whatever Playwright it finds or installs (without asking when not on a terminal), outside the lockfile and the audit. Approved by the human as a T15 addition | `fix(e2e): run only the locked Playwright` (its own commit) | None automated (shell). Checked on a scratch copy of the script: without the bin it refuses (exit 1) before writing anything; with it, it goes on to the next guard. `npx --no-install` in a folder without Playwright refuses to install it |
 
 ### Review
 
@@ -219,10 +219,11 @@ Everything the gates, the AI reviews, the review briefs, the sabotage checks and
 - **`scripts/e2e.sh` without `e2e/node_modules` (Finding 53).** The main checkout had no `e2e/node_modules`, so
   the first E12 run went through `npx`, which ran a cached `playwright@1.65.1` from Phase 0 instead of the
   locked `@playwright/test` (it failed on a missing browser). On a fresh clone, off a terminal, npx would
-  install whatever `playwright` is current, outside the lockfile and `npm audit` (T15 covers audits, not this).
-  I ran `npm ci` in `e2e/` and wrote no code for it. Proposed: the script refuses when
-  `e2e/node_modules/.bin/playwright` is missing ("run `npm ci` in `e2e/` first"), like the missing manifest,
-  and calls `npx --no-install`. Should I, and is it a T15 extension for `docs/security.md`?
+  install whatever `playwright` is current, outside the lockfile and `npm audit` (T15 covered audits, not this).
+  Proposed: the script refuses when `e2e/node_modules/.bin/playwright` is missing ("run `npm ci` in `e2e/`
+  first"), like the missing manifest, and calls `npx --no-install`. **Answered by the human: yes, and it's a
+  T15 addition.** Done in `fix(e2e): run only the locked Playwright`, with T15's control and proof in
+  `docs/security.md`.
 
 ## Handover
 

@@ -25,6 +25,10 @@ fi
 if [[ ! -f public/build/manifest.json ]]; then
     refuse "public/build/manifest.json is missing. Run npm run build first."
 fi
+# Without it, npx would run whatever Playwright it finds or installs, outside the lockfile and the audit (T15).
+if [[ ! -x e2e/node_modules/.bin/playwright ]]; then
+    refuse "e2e/node_modules/.bin/playwright is missing. Run npm ci in e2e/ first."
+fi
 # A cached config would skip .env.e2e and point the run at the demo database.
 if [[ -f bootstrap/cache/config.php ]]; then
     refuse "the config is cached, so .env.e2e would be ignored. Run php artisan config:clear first."
@@ -108,6 +112,6 @@ for check in "web server|$app_url/up" "fake registry|$registry_url/dns.json"; do
 done
 
 status=0
-(cd e2e && E2E_BASE_URL="$app_url" RECORD="${RECORD:-}" npx playwright test "$@") || status=$?
+(cd e2e && E2E_BASE_URL="$app_url" RECORD="${RECORD:-}" npx --no-install playwright test "$@") || status=$?
 echo "Report: $report (logs in $logs/)"
 exit "$status"
