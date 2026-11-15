@@ -105,8 +105,8 @@ session, each in its own git worktree, plus a fresh reviewer subagent per part.
 
 ### Time
 
-Stage A: TODO hours. Practice runs: TODO hours. Then the build, on 15 November 2026, from each phase's `Started`
-and `Finished`:
+Stage A and the practice runs weren't timed, so only the build is counted below: 15 November 2026, from each
+phase's `Started` and `Finished`.
 
 | Phase                               | Plan           | Started | Finished | Took                                        | Against the plan   |
 | ----------------------------------- | -------------- | ------- | -------- | ------------------------------------------- | ------------------ |
