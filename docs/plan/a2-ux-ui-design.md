@@ -8,7 +8,8 @@ pass and the end-to-end tests and the walkthrough can target it. What it must do
 (white cards on a light grey ground, thin borders, one blue accent), adding domains moved into a sheet that
 slides in from the right, the kit's Appearance setting and dark mode were removed, and the landing page and the
 logo were designed. The copy deck is unchanged apart from the empty state's body (the paste box is no longer
-"above") and the landing page's lines. A static mockup was approved from this section; this file stays the
+"above") and the landing page's lines. A static mockup was approved from this section and is kept as a reference in
+`docs/design/mockup.html` (the logo alone: `docs/design/logo.svg`); this file stays the
 source of truth.
 
 ## Design principles
