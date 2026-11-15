@@ -61,7 +61,7 @@ questions and Handover). For anything else, stop and ask.
   `OTHERNAME-E2E-TEST.ORG`, missing 404 (empty body, `application/rdap+json`), 429, 500, 302 to 169.254.169.254;
   `../` raw and encoded 404; stopped, nothing on 8099.
 
-- [ ] **C3 The harness.**
+- [x] **C3 The harness.**
     - `e2e/package.json` with `@playwright/test` pinned to V15, plus `typescript`; `e2e/package-lock.json`;
       `e2e/.gitignore` (`node_modules/`, `report/`).
     - `e2e/playwright.config.ts`: `baseURL` from `E2E_BASE_URL`; Chromium only; no retries; `list` and `html`
@@ -89,6 +89,9 @@ questions and Handover). For anything else, stop and ask.
   Check: `./scripts/e2e.sh` passes the smoke test. Afterwards, `lsof -iTCP:8081 -iTCP:8099 -sTCP:LISTEN`
   prints nothing, and none of the PIDs it printed is still running.
   Commit: `test(e2e): add the end-to-end harness`
+  Done: `./scripts/e2e.sh` seeded 12 users and passed the smoke test (2 passed, exit 0); afterwards `lsof` on 8081
+  and 8099 printed nothing and its three PIDs were gone (no `php -S` left). Also refuses when `php artisan env`
+  isn't `e2e`, the config is cached, or something already answers on 8081 or 8099. Report in `e2e/report/html/`.
 
 - [ ] **C4 Helpers and the recording contract.** `e2e/tests/helpers.ts`:
     - `login(page, n)` as `e2e-n@example.com`; `paste(page, text)`; `xsrfRequest(page, method, url, body)`
@@ -137,21 +140,13 @@ had to guess):
 
 ## Open questions
 
-- **Running the harness was refused.** `./scripts/e2e.sh` (C3's check, and C4's and C5's "the smoke test still
-  passes") was refused by this session's permission settings, probably because it runs
-  `php artisan migrate:fresh --force --seed --seeder=E2eSeeder`. That command only touches `database/e2e.sqlite`:
-  the script writes `DB_DATABASE` as that file's absolute path into `.env.e2e`, exports `APP_ENV=e2e`, and refuses
-  to run while the config is cached (a cached config would skip `.env.e2e`). **Needed:** the human allows
-  `./scripts/e2e.sh` for this track, or runs it and passes the output back. Nothing was rephrased to get round it.
-- **`E2eSeeder` doesn't exist on this branch.** It's track 3B's file (B7), but step 3 of the harness seeds with
-  it, so even with permission the smoke test fails at the seed until it exists here. **Proposed:** make
-  `database/seeders/E2eSeeder.php` a contract on `main` (`e2e-1@example.com` … `e2e-12@example.com`, verified, no
-  domains, the password below), take it off 3B's list, and merge `main` into `phase3/e2e` and `phase3/web`.
-  The alternative, committing C3–C5 with their smoke checks unrun until Phase 4, breaks "never commit with a
-  failing check".
-- **The end-to-end users' password isn't in the plan.** A1 gives the demo users `watchlist-demo` and the e2e users
-  none; C4's `login(page, n)` and B7's `E2eSeeder` have to agree. **Proposed:** state it in A1's "Demo data"
-  (for example `watchlist-e2e`), and the seeder from the point above uses it.
+- **Running the harness was refused.** **Answered by the human:** `./scripts/e2e.sh` and `RECORD=1 ./scripts/e2e.sh`
+  are allowed by a rule in the local settings, with a guard before `migrate:fresh` that refuses unless
+  `php artisan env` reports `e2e` (added in C3).
+- **`E2eSeeder` didn't exist on this branch.** **Answered by the human:** it's a contract on `main`
+  (`feat(contracts): seed the end-to-end users on main`), merged into `phase3/e2e` with `git merge main`.
+- **The end-to-end users' password.** **Answered by the human:** `watchlist-demo` (`E2eSeeder::PASSWORD`), now in
+  A1's "Demo data".
 
 ## Handover
 
