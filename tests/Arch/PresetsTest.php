@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Rdap\LookupFailure;
 use App\Rdap\LookupOutcome;
 use App\Watchlist\DomainHealth;
+use App\Watchlist\NameRejection;
 
 arch('php')->preset()->php();
 
@@ -16,4 +17,5 @@ arch('laravel')->preset()->laravel()->ignoring([
     DomainHealth::class,
     LookupFailure::class,
     LookupOutcome::class,
+    NameRejection::class,
 ]);

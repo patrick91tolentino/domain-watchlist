@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Rdap\LookupFailure;
 use App\Watchlist\DomainHealth;
 use App\Watchlist\HealthReport;
+use App\Watchlist\NameRejection;
 
 // The copy deck in A2 is the single source of every message, so the labels are compared
 // with the document itself, not with a second copy typed into this test.
@@ -61,4 +62,21 @@ it('covers every health case', function (): void {
 
 it('words the missing expiry date as the copy deck does', function (): void {
     expect(copyDeck())->toContain('"' . HealthReport::NO_EXPIRY_DATE . '"');
+});
+
+it('labels every name rejection word for word from the copy deck', function (): void {
+    $deck = copyDeckTable('**Name rejections (`NameRejection`):**');
+    $shown = array_values(array_filter(NameRejection::cases(), fn(NameRejection $rejection): bool => $rejection !== NameRejection::Empty));
+    $labels = array_combine(
+        array_map(fn(NameRejection $rejection): string => $rejection->name, $shown),
+        array_map(fn(NameRejection $rejection): string => $rejection->label(), $shown),
+    );
+
+    expect($deck)->toHaveCount(8)
+        ->and($labels)->toBe($deck);
+});
+
+it('gives empty entries no message, because the copy deck ignores them silently', function (): void {
+    expect(NameRejection::Empty->label())->toBe('')
+        ->and(copyDeck())->toContain('`Empty` entries are ignored silently');
 });

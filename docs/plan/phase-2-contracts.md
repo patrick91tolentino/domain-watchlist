@@ -100,7 +100,7 @@ The job writes its results with `forceFill()`: it's internal, and `$fillable` st
   `HealthReport::NO_EXPIRY_DATE`; model, route and limiter tests; `CopyDeckTest` reads A2 itself, and 2.3 adds
   `NameRejection` to it.
 
-- [ ] **2.3 Input validation**, implemented and tested here because every track depends on it. Both files are
+- [x] **2.3 Input validation**, implemented and tested here because every track depends on it. Both files are
   **frozen** afterwards.
     - `app/Watchlist/NameRejection.php`: enum `Empty`, `NotAscii`, `LooksLikeUrl`, `Subdomain`, `EmptyLabel`,
       `BadLabel`, `TooLong`, `NoExtension`, `UnsupportedExtension`, each with `label()` from the A2 copy deck.
@@ -116,6 +116,13 @@ The job writes its results with `forceFill()`: it's internal, and `$fillable` st
 
   Check: `composer qa` green.
   Commit: `feat(watchlist): validate domain names and pasted lists`
+
+  Done: `composer qa` green (158 tests, 422 assertions). `DomainNameTest` and `DomainListParserTest`: 68 tests,
+  covering every rule, T7 (12 payloads), T8 (10 tricks, plus 3 look-alike spaces that mustn't split a paste), every
+  separator and mixes, empty input and duplicates; `CopyDeckTest` now checks `NameRejection` too. Lowercasing with
+  `mb_strtolower` before the ASCII check turns 3 tests red. The subdomain check counts only non-empty parts, so
+  `shop..com` reports its empty part as A1 and A2 show; `Empty` has no copy in A2, so its label is `''`. No
+  regex can backtrack: the labels are checked with `strspn`, and the split is A1's single character class (T9).
 
 - [ ] **2.4 Gate and hand-off to Phase 3.** Run `composer qa`. Fill in `Finished:`. Create the worktrees
   (commands in `README.md`). **[you]** Open the four Phase 3 sessions.
