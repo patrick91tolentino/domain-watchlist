@@ -126,10 +126,13 @@ export async function xsrfRequest(
         throw new Error('No XSRF-TOKEN cookie: open a page first.');
     }
 
+    // Playwright follows a 302 with the same method and body, so a DELETE that
+    // redirects to its own URL would repeat until the write limit answers 429.
     return page.request.fetch(request.url, {
         method: request.method,
         headers: { 'X-XSRF-TOKEN': decodeURIComponent(token.value) },
         data: request.body,
+        maxRedirects: 0,
     });
 }
 

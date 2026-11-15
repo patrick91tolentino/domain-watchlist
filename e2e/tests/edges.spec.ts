@@ -75,7 +75,10 @@ test("E10: a forged remove request with another user's ids changes nothing", asy
         url: '/watchlist',
         body: { ids },
     });
-    expect(response.ok()).toBe(true);
+    // Accepted (not 419 or 422) and sent back to the page: nothing was removed
+    // because the ids aren't this user's.
+    expect(response.status()).toBe(302);
+    expect(response.headers()['location']).toMatch(/\/watchlist$/);
     await page.reload();
     await expect(page.locator(rows)).toHaveCount(0);
 
