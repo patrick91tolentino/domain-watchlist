@@ -38,9 +38,13 @@ directly has been checked, and every finding is fixed and recorded below.
   green (Findings 47–52): `ce363ee`, `dfd0147`, `7ad40c0`, `f49c7b3`, `22f829c`; now 323 tests. Ticked in the
   handover commit, since the merge commits carry the plan's exact messages.
 
-- [ ] **4.2 The demo.** `php artisan migrate:fresh --seed`, then `composer dev`. **[you]** Log in as
+- [x] **4.2 The demo.** `php artisan migrate:fresh --seed`, then `composer dev`. **[you]** Log in as
   `demo@example.com`: the seeded domains go from "Checking…" to real results. Paste 10 entries, some invalid.
   Remove two. Log in as `other@example.com`: a separate list. Stop `composer dev`.
+  Done: the human ran `php artisan migrate:fresh --seed --force` at 15:00 (2 users, 10 queued rows, 10 jobs);
+  the demo ran from 15:01; "4.2 ok" at about 15:39. All 10 seeded domains got real results within a minute
+  (e.g. sourceforge.net expires 2027-08-08, wikipedia.org 2027-01-13, mozilla.org 2027-01-23; the random name
+  Not registered). `composer dev` stopped afterwards, `public/hot` removed.
 
 - [ ] **4.3 The end-to-end suite.** `./scripts/e2e.sh` (`composer qa` in 4.1 built the assets). Fix each failure
   in its own commit (`fix(<area>): …`) and re-run. Once it's green, run it **once more**, to catch flaky tests.
@@ -203,7 +207,7 @@ Everything the gates, the AI reviews, the review briefs, the sabotage checks and
 | 50 | Integrator (3B's note) | `composer qa` failed while `composer dev` ran: `public/hot` sent page rendering to the Vite dev server, a stray request | `f49c7b3` | `TestSetupTest` (failed before); with `public/hot` present all 323 tests pass (9 failed before) |
 | 51 | Integrator (3B's note) | **Known limitation, not fixed** (limits unchanged, the human's decision): two open tabs polling make 60 reads a minute, the read limit per user; the next read gets 429, and the page has no handler for a failed poll, so Inertia shows the 429 response in its error modal. A1 sizes polling at 30 a minute "well under" 60, which holds for one tab; it doesn't require more. For the README | — | — |
 | 52 | Integrator | The page title still fell back to "Laravel" when the build has no `VITE_APP_NAME` (left over from row 6) | `22f829c` | None (no frontend runner); checked by building with the variable empty |
-| 53 | Integrator | `scripts/e2e.sh` ran `npx playwright test`; without `e2e/node_modules`, npx runs whatever Playwright it finds or installs (without asking when not on a terminal), outside the lockfile and the audit. Approved by the human as a T15 addition | `fix(e2e): run only the locked Playwright` (its own commit) | None automated (shell). Checked on a scratch copy of the script: without the bin it refuses (exit 1) before writing anything; with it, it goes on to the next guard. `npx --no-install` in a folder without Playwright refuses to install it |
+| 53 | Integrator | `scripts/e2e.sh` ran `npx playwright test`; without `e2e/node_modules`, npx runs whatever Playwright it finds or installs (without asking when not on a terminal), outside the lockfile and the audit. Approved by the human as a T15 addition | `90fb073` | None automated (shell). Checked on a scratch copy of the script: without the bin it refuses (exit 1) before writing anything; with it, it goes on to the next guard. `npx --no-install` in a folder without Playwright refuses to install it |
 
 ### Review
 
