@@ -31,6 +31,8 @@ const REPO = 'https://github.com/owner/domain-watchlist';
 const MERMAID_PREFIX = 'https://cdn.jsdelivr.net/npm/mermaid@11.4.1/';
 // Split so the repo's own hygiene search for local paths doesn't flag this test.
 const LOCAL_PATH = '/Users' + '/someone/project/notes.txt';
+const REPO_SHAPE =
+    /the repo URL must be exactly https:\/\/github\.com\/<owner>\/<repo>/;
 const PAYLOAD = '</script><img src=x onerror=alert(1)>';
 
 const SOURCES = {
@@ -340,7 +342,31 @@ describe('refusals', () => {
         [
             'a repo URL that is not https',
             validInput({ repo: 'javascript:alert(1)' }),
-            /https URL/,
+            REPO_SHAPE,
+        ],
+        [
+            'a repo URL with user info or a token (T14)',
+            validInput({
+                repo: 'https://x:tok@github.com/owner/domain-watchlist',
+            }),
+            REPO_SHAPE,
+        ],
+        [
+            'a repo URL with an odd-case host',
+            validInput({ repo: 'https://GitHub.com/owner/domain-watchlist' }),
+            REPO_SHAPE,
+        ],
+        [
+            'a repo URL with a port',
+            validInput({
+                repo: 'https://github.com:443/owner/domain-watchlist',
+            }),
+            REPO_SHAPE,
+        ],
+        [
+            'a repo URL on another host',
+            validInput({ repo: 'https://gitlab.com/owner/domain-watchlist' }),
+            REPO_SHAPE,
         ],
     ];
 

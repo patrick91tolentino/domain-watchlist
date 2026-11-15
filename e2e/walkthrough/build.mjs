@@ -21,6 +21,7 @@ const REVIEWED_DIRECTORIES = [
     'routes/',
     'resources/',
 ];
+const GITHUB_REPO = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+$/;
 const DATA_PLACEHOLDER = '__WALKTHROUGH_DATA__';
 const LOCAL_PATH = /\/Users\//;
 const EMAIL = /[\w.+-]+@([\w-]+(?:\.[\w-]+)+)/g;
@@ -356,9 +357,10 @@ function namedFiles(narration, flow) {
 
 function inputProblems(input) {
     const problems = [];
-    if (!/^https:\/\/[^\s"'<>]+$/.test(input.repo)) {
+    // The value isn't echoed: it may hold a token (T14).
+    if (!GITHUB_REPO.test(input.repo)) {
         problems.push(
-            `the repo URL must be an https URL (got "${input.repo}")`,
+            'the repo URL must be exactly https://github.com/<owner>/<repo>, with no user, token, port or other host',
         );
     }
     if (!/^[0-9a-f]{7,40}$/.test(input.commit)) {
