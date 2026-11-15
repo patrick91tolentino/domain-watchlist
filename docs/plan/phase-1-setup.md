@@ -17,7 +17,7 @@ Finished:
 
   Done: `CLAUDE.md` and `docs/` (with Phase 0's edits) are the first and only commit on `main`.
 
-- [ ] **1.2 Install the starter kit, untouched.** The repo already has files, so install into a temporary
+- [x] **1.2 Install the starter kit, untouched.** The repo already has files, so install into a temporary
   folder and move the kit in:
     1. `laravel new --help`, and confirm the flags for the React kit, Pest, SQLite and npm.
     2. `laravel new /tmp/dw-kit --react --pest --database=sqlite --npm --no-interaction` (adjusted to step 1).
@@ -31,6 +31,12 @@ Finished:
   Commit: `build: scaffold Laravel 13 with the React starter kit` (the kit exactly as installed, so reviewers can
   compare against it). Then tag it, `git tag kit`: the walkthrough lists every file changed since this tag
   that no step shows.
+
+  Done: ran `laravel new /tmp/dw-kit --react --pest --database=sqlite --npm --no-boost --no-interaction`
+  (installer 5.33.0; `--no-boost` added so Boost is skipped explicitly) → Laravel 13.42.0,
+  `laravel/react-starter-kit` dev-main (Inertia 3.7, React 19.3.1, Vite+ 1.4.0, Pest 5.3.6); `php artisan test`
+  42 passed (147 assertions); `npm run build` succeeds. Only kit change: `.gitignore` adds `.env.*` and
+  `!.env.example`; the kit's `database/.gitignore` already ignores `*.sqlite*`.
 
 - [ ] **1.3 Coding style and static analysis.**
     - `pint.json`: preset `per`, rules `declare_strict_types` and `strict_comparison`. Run Pint over the kit.
