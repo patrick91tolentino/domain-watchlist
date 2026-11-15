@@ -55,6 +55,10 @@ export default defineConfig({
             denyWarnings: true,
             typeAware: true,
         },
+        plugins: ['unicorn', 'typescript', 'oxc', 'react'],
+        rules: {
+            'react/no-danger': 'error',
+        },
     },
     fmt: {
         printWidth: 80,
@@ -66,6 +70,7 @@ export default defineConfig({
         ignorePatterns: [
             '.github/**',
             'composer.json',
+            'docs/**',
             'resources/js/components/ui/*',
             'resources/views/mail/*',
         ],

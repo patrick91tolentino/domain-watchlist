@@ -19,7 +19,7 @@
     },
     "require-dev": {
         "fakerphp/faker": "^1.24",
-        "larastan/larastan": "^3.9",
+        "larastan/larastan": "^3.15",
         "laravel/pail": "^1.2.5",
         "laravel/pao": "^1.0.6",
         "laravel/pint": "^1.27",
@@ -28,7 +28,8 @@
         "nunomaduro/collision": "^8.9.3",
         "pestphp/pest": "^5.3",
         "pestphp/pest-plugin-drift": "^5.0",
-        "pestphp/pest-plugin-laravel": "^5.0"
+        "pestphp/pest-plugin-laravel": "^5.0",
+        "spaze/phpstan-disallowed-calls": "^4.15"
     },
     "autoload": {
         "psr-4": {
@@ -47,8 +48,8 @@
             "composer install",
             "@php -r \"file_exists('.env') || copy('.env.example', '.env');\"",
             "@php artisan key:generate",
-            "@php artisan migrate --force",
-            "npm install",
+            "@php artisan migrate --seed --force",
+            "npm ci",
             "npm run build"
         ],
         "dev": [
@@ -56,10 +57,21 @@
             "@php artisan dev"
         ],
         "lint": [
-            "pint --parallel"
+            "pint --parallel",
+            "npm run check:fix"
         ],
         "lint:check": [
             "pint --parallel --test"
+        ],
+        "qa": [
+            "Composer\\Config::disableProcessTimeout",
+            "@php artisan config:clear --ansi",
+            "pint --parallel --test",
+            "phpstan analyse",
+            "npm run build",
+            "pest --parallel",
+            "npm run check",
+            "npm run types:check"
         ],
         "ci:check": [
             "Composer\\Config::disableProcessTimeout",

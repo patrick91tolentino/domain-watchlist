@@ -1,6 +1,7 @@
 includes:
     - vendor/larastan/larastan/extension.neon
     - vendor/nesbot/carbon/extension.neon
+    - vendor/spaze/phpstan-disallowed-calls/extension.neon
 
 parameters:
     paths:
@@ -10,4 +11,39 @@ parameters:
         - database/
         - routes/
 
-    level: 7
+    level: max
+
+    # Facade and Model::__callStatic calls resolve to the class behind them, so one
+    # list naming those classes bans both the instance and the static forms.
+    disallowedMethodCalls:
+        -
+            method: 'Illuminate\Http\Request::all()'
+            message: 'read validated input from a Form Request instead'
+        -
+            method:
+                - 'Illuminate\Database\Connection::raw()'
+                - 'Illuminate\Database\Connection::statement()'
+                - 'Illuminate\Database\Connection::unprepared()'
+                - 'Illuminate\Database\Query\Builder::whereRaw()'
+                - 'Illuminate\Database\Query\Builder::orWhereRaw()'
+                - 'Illuminate\Database\Query\Builder::orderByRaw()'
+                - 'Illuminate\Database\Query\Builder::selectRaw()'
+                - 'Illuminate\Database\Query\Builder::havingRaw()'
+                - 'Illuminate\Database\Query\Builder::groupByRaw()'
+                - 'Illuminate\Database\Eloquent\Builder::whereRaw()'
+                - 'Illuminate\Database\Eloquent\Builder::orWhereRaw()'
+                - 'Illuminate\Database\Eloquent\Builder::orderByRaw()'
+                - 'Illuminate\Database\Eloquent\Builder::selectRaw()'
+                - 'Illuminate\Database\Eloquent\Builder::havingRaw()'
+                - 'Illuminate\Database\Eloquent\Builder::groupByRaw()'
+            message: 'raw SQL is banned (T3); use the query builder with bindings'
+
+    disallowedStaticCalls: %disallowedMethodCalls%
+
+    disallowedFunctionCalls:
+        -
+            function:
+                - 'dd()'
+                - 'dump()'
+                - 'ray()'
+            message: 'remove debug output before committing'

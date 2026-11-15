@@ -1,3 +1,7 @@
 {
-    "preset": "laravel"
+    "preset": "per",
+    "rules": {
+        "declare_strict_types": true,
+        "strict_comparison": true
+    }
 }
