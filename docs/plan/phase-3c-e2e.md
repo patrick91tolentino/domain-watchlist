@@ -44,7 +44,7 @@ questions and Handover). For anything else, stop and ask.
   plus a YAML parse (jobs and steps as listed); `composer audit` and `npm audit --audit-level=high` clean locally.
   The php job also runs `npm ci` and `npm run build` before Pest (the feature tests need the Vite manifest).
 
-- [ ] **C2 The fake registry.** `e2e/rdap-mock/`:
+- [x] **C2 The fake registry.** `e2e/rdap-mock/`:
     - `server.mjs`, Node's built-in modules only, listening on `127.0.0.1:8099`: `/dns.json`; `/domain/<name>`
       from `domain/<name>.json` with `Content-Type: application/rdap+json`; 429 for `ratelimited-e2e-test.com`,
       500 for `error-e2e-test.net`, a 302 to `http://169.254.169.254/` for `redirect-e2e-test.com`; 404 for
@@ -57,6 +57,9 @@ questions and Handover). For anything else, stop and ask.
   each, and for the 200s an `ldhName` matching the name, except for `wrongname-e2e-test.org`. A name containing
   `../` gets 404. Stop it.
   Commit: `test(e2e): add the fake registry`
+  Done: `curl` on all eight names: 200 ×3 with matching `ldhName` (upper case, as Verisign), wrongname 200 with
+  `OTHERNAME-E2E-TEST.ORG`, missing 404 (empty body, `application/rdap+json`), 429, 500, 302 to 169.254.169.254;
+  `../` raw and encoded 404; stopped, nothing on 8099.
 
 - [ ] **C3 The harness.**
     - `e2e/package.json` with `@playwright/test` pinned to V15, plus `typescript`; `e2e/package-lock.json`;
