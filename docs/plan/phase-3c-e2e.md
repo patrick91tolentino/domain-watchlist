@@ -6,7 +6,7 @@ this track proves the harness works and that the specs type-check.
 
 Owner: the **end-to-end** session, in worktree `../dw-e2e`, branch `phase3/e2e`. Time box: **50 minutes**, the
 last 8 for the AI review.
-Started:
+Started: 2026-11-15 12:53
 Finished:
 
 **Exit gate:** `./scripts/e2e.sh` runs the smoke test green and leaves nothing running; the specs type-check;
@@ -22,10 +22,11 @@ questions and Handover). For anything else, stop and ask.
 
 ## Steps
 
-- [ ] **C0 Read** "End-to-end suite" and "Walkthrough" in `a1-requirements.md`; D3 and the walkthrough script
+- [x] **C0 Read** "End-to-end suite" and "Walkthrough" in `a1-requirements.md`; D3 and the walkthrough script
   in A3; V9 and V15 in `validation.md`. Prepare the worktree as in A0 of the core track. No commit.
+  Done: read; worktree prepared; `composer qa` green (160 tests).
 
-- [ ] **C1 CI.** `.github/workflows/ci.yml` with three jobs:
+- [x] **C1 CI.** `.github/workflows/ci.yml` with three jobs:
     - **php:** PHP 8.5 with `pdo_sqlite` and `intl`; `composer install`; `.env` and key; Pint `--test`;
       PHPStan; `pest --parallel`; `composer audit`.
     - **frontend:** PHP (the build generates route helpers); Node 26; `npm ci`; build; lint; type check;
@@ -39,6 +40,9 @@ questions and Handover). For anything else, stop and ask.
   `persist-credentials: false`; cancel superseded runs.
   Check: `actionlint` if installed, otherwise a careful read. The real run happens after the push in Phase 5.
   Commit: `ci: run the checks, the audits and the end-to-end suite`
+  Done: three jobs, four actions pinned to SHAs resolved with `gh api` today; no `actionlint`, so a careful read
+  plus a YAML parse (jobs and steps as listed); `composer audit` and `npm audit --audit-level=high` clean locally.
+  The php job also runs `npm ci` and `npm run build` before Pest (the feature tests need the Vite manifest).
 
 - [ ] **C2 The fake registry.** `e2e/rdap-mock/`:
     - `server.mjs`, Node's built-in modules only, listening on `127.0.0.1:8099`: `/dns.json`; `/domain/<name>`
