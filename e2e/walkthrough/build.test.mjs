@@ -215,6 +215,21 @@ describe('refusals', () => {
             /s2 has no tests/,
         ],
         [
+            'a step with no states list',
+            withNarration((n) => delete n.steps[0].states),
+            /s1 has no states list/,
+        ],
+        [
+            'a step with no title',
+            withNarration((n) => (n.steps[1].step = ' ')),
+            /s2 has no title/,
+        ],
+        [
+            'a narration with no checks list',
+            withNarration((n) => delete n.checks),
+            /the narration has no checks list/,
+        ],
+        [
             'ids out of order',
             withNarration((n) => (n.steps[1].id = 's3')),
             /ids must be s1…sN in order/,

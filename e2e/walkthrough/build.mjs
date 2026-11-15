@@ -184,6 +184,16 @@ function isFilledList(value) {
     return listOf(value).length > 0;
 }
 
+function isFilledText(value) {
+    return typeof value === 'string' && value.trim() !== '';
+}
+
+function checksProblems(narration) {
+    return Array.isArray(narration.checks)
+        ? []
+        : ['the narration has no checks list'];
+}
+
 export function stepProblems(steps) {
     const problems = [];
     steps.forEach((step, index) => {
@@ -193,8 +203,14 @@ export function stepProblems(steps) {
                 `step ${index + 1} has id "${step.id}"; the ids must be s1…sN in order (expected ${expected})`,
             );
         }
-        if (typeof step.explain !== 'string' || step.explain.trim() === '') {
+        if (!isFilledText(step.step)) {
+            problems.push(`${step.id} has no title`);
+        }
+        if (!isFilledText(step.explain)) {
             problems.push(`${step.id} has no explain`);
+        }
+        if (!Array.isArray(step.states)) {
+            problems.push(`${step.id} has no states list`);
         }
         if (!isFilledList(step.code)) {
             problems.push(`${step.id} has no code`);
@@ -376,6 +392,7 @@ export function buildReviewMap(input) {
     const problems = [
         ...inputProblems(input),
         ...stepProblems(narration.steps),
+        ...checksProblems(narration),
         ...chapterProblems(narration.steps, input.chapters),
         ...flowProblems(flow, narration.steps),
         ...stateProblems(narration, states),
