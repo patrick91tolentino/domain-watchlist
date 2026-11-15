@@ -190,6 +190,21 @@ describe('findSymbolLine', () => {
         assert.equal(findSymbolLine(source, 'tryFrom'), null);
     });
 
+    it('ignores a mention in a comment or a string', () => {
+        const mentions = [
+            '<?php',
+            '// the function handle runs first',
+            '/* function handle */',
+            ' * function handle, in a docblock',
+            '# function handle',
+            "$label = 'function handle';",
+            '$other = "class handle"; // const handle',
+        ].join('\n');
+        assert.equal(findSymbolLine(mentions, 'handle'), null);
+        const defined = `${mentions}\n#[Override] public function handle(): void {}`;
+        assert.equal(findSymbolLine(defined, 'handle'), 8);
+    });
+
     it('returns null for a name that is only called, never defined', () => {
         const caller = SOURCES['app/Http/Controllers/WatchlistController.php'];
         assert.equal(findSymbolLine(caller, 'tryFromInput'), null);
@@ -293,6 +308,18 @@ describe('refusals', () => {
                     ]),
             ),
             /#tryFromInput names a symbol that isn't defined/,
+        ],
+        [
+            'a symbol mentioned only in a comment',
+            {
+                ...withNarration(
+                    (n) => (n.steps[0].code = ['routes/web.php#handle']),
+                ),
+                readSource: withSources({
+                    'routes/web.php': '<?php\n// the function handle runs\n',
+                }),
+            },
+            /#handle names a symbol that isn't defined/,
         ],
         [
             'a source line whose symbol is not defined',

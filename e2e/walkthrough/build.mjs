@@ -51,8 +51,21 @@ export function findSymbolLine(source, symbol) {
     const definition = new RegExp(
         `\\b(?:function|class|enum|const)\\s+${escaped}(?![\\w$])`,
     );
-    const index = source.split('\n').findIndex((line) => definition.test(line));
+    const index = source
+        .split('\n')
+        .findIndex((line) => definition.test(codeOnly(line)));
     return index === -1 ? null : index + 1;
+}
+
+// A mention in a comment or a string isn't a definition; PHP attributes (#[...]) are code.
+function codeOnly(line) {
+    if (/^(?:\/\/|#(?!\[)|\*|\/\*)/.test(line.trim())) {
+        return '';
+    }
+    return line
+        .replace(/'(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`/g, "''")
+        .replace(/\/\*.*?\*\//g, '')
+        .replace(/\/\/.*$/, '');
 }
 
 export function parseFlow(text) {
