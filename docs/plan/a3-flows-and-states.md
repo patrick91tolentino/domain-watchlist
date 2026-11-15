@@ -278,7 +278,7 @@ the watched-domain state machine, as `state-machine.mmd`.
 flowchart TD
   %% source x_paste_err: app/Http/Requests/AddDomainsRequest.php#after
   %% source x_gave_up: app/Jobs/CheckWatchedDomain.php#failed
-  %% source x_cancel: resources/js/components/watchlist/RemoveDialog.tsx#RemoveDialog
+  %% source x_cancel: resources/js/components/watchlist/remove-dialog.tsx#RemoveDialog
   %% source x_other: app/Http/Controllers/WatchlistController.php#destroy
   s1["Log in"] --> s2["Tour: the empty watchlist"]
   s2 --> s3["Paste a mixed list"]
@@ -315,7 +315,7 @@ against the video in Phase 4** and corrected wherever the run showed something d
 | s6 | Statuses filled in | Each row lands in its state from D3: OK; Expired; Expired (in redemption) despite its 2099 date; Not registered; and Unknown four ways (rate limited, registry error, a redirect that wasn't followed, an answer for the wrong name). | `Ok`, `Expired`, `InRedemption`, `NotRegistered`, `Unknown` | `app/Jobs/CheckWatchedDomain.php#handle`, `app/Rdap/RdapClient.php`, `app/Watchlist/HealthClassifier.php#classify` |
 | s7 | Most urgent first | The order from A1: in redemption, then expired, then by date, then the rows with no date, then not registered. | — | `app/Watchlist/ExpiryOrder.php#sort` |
 | s8 | Script pasted as text | `ok-e2e-test.com <img/src/onerror=window.__xss=1>.com` reports "1 already on your list" and lists the script as one invalid entry, shown as text. Nothing runs. | — | `app/Watchlist/DomainName.php#tryFromInput`, `app/Http/Middleware/SecurityHeaders.php#handle` |
-| s9 | Remove two, confirmed | Tick two rows, Remove selected, the confirmation, "Removed 2 domains." | — | `resources/js/components/watchlist/RemoveDialog.tsx#RemoveDialog`, `app/Http/Controllers/WatchlistController.php#destroy` |
+| s9 | Remove two, confirmed | Tick two rows, Remove selected, the confirmation, "Removed 2 domains." | — | `resources/js/components/watchlist/remove-dialog.tsx#RemoveDialog`, `app/Http/Controllers/WatchlistController.php#destroy` |
 | s10 | Too many requests | Rapid submissions: the 11th write in a minute shows "Too many requests. Try again in N seconds." | — | `app/Providers/AppServiceProvider.php#boot`, `bootstrap/app.php` |
 | s11 | Another user: empty list | Log in as a second user: an empty watchlist. Lists are private. | — | `app/Http/Controllers/WatchlistController.php#index`, `app/Http/Presenters/WatchlistPresenter.php` |
 

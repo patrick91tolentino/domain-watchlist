@@ -118,7 +118,7 @@
             "explain": "Tick two rows, Remove selected, the confirmation, \"Removed 2 domains.\"",
             "states": [],
             "code": [
-                "resources/js/components/watchlist/RemoveDialog.tsx#RemoveDialog",
+                "resources/js/components/watchlist/remove-dialog.tsx#RemoveDialog",
                 "app/Http/Controllers/WatchlistController.php#destroy"
             ],
             "tests": []
