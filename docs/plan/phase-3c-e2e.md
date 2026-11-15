@@ -133,16 +133,67 @@ questions and Handover). For anything else, stop and ask.
 
 ## Review brief
 
-Written at the gate, for the human who reviews this track before it's merged.
+Written at the gate, for the human who reviews this track before it's merged. The scenarios can't pass before
+Phase 4 merges the other tracks, so **no spec except the smoke test has run green yet**; "runs in Phase 4" below
+means that.
 
 | File | What it does, in one line | Implements (an A1 rule, or an A3 state or transition) | Proved by |
 |---|---|---|---|
+| `.github/workflows/ci.yml` | php, frontend and e2e jobs; actions pinned to SHAs; read-only token; superseded runs cancelled | A1 "Testing" (CI, audits), "End-to-end suite"; T15 | YAML parsed and read (no `actionlint`); both audits, and `e2e/`'s type check and audit, clean locally; first real run after the push in Phase 5 |
+| `.github/workflows/tests.yml` (removed) | The kit's duplicate of the checks, on Node 22 | — | — |
+| `e2e/rdap-mock/server.mjs` | The fake registry on `127.0.0.1:8099`: files by name lookup, 429, 500, 302, else an empty 404 | A1 "End-to-end suite", the fake-name table; V6 | C2's `curl` of all eight names and of `../`, raw and encoded |
+| `e2e/rdap-mock/dns.json`, `domain/*.json` | The bootstrap pointing com, net, org at it; the Verisign fixture with only name, dates and statuses changed | A1 fake-name table; V3 (upper-case `ldhName`) | C2's `curl` (`ldhName` per name) |
+| `scripts/e2e.sh` | Throwaway `.env.e2e`, fresh `e2e.sqlite`, the three processes, readiness wait, Playwright, stop all | A1 "End-to-end suite"; T13 (`APP_DEBUG=false`), T19 (own database and port, `127.0.0.1`) | Smoke run green, `lsof` empty after; run with `DB_DATABASE=/nonexistent/other.sqlite APP_DEBUG=true` exported still seeded `e2e.sqlite` (12 users); the guard refuses unless environment, connection, database file and debug are the run's |
+| `e2e/package.json`, `package-lock.json`, `tsconfig.json`, `.gitignore` | Playwright 1.65.1 and TypeScript, pinned; type check | V15 | `npx tsc --noEmit` in `e2e/` |
+| `e2e/playwright.config.ts` | Chromium only, no retries, list + HTML; recording mode: video, 1280×800, `slowMo` 250, `@tour` only | A1 "End-to-end suite", "Walkthrough" (recording mode) | Smoke run; recording mode runs in Phase 4 |
+| `e2e/tests/helpers.ts` | `login`, `paste`, `pasteAndReadProps`, `xsrfRequest`; the CSP watcher (auto fixture); `pace`, `spotlight`, `chapter`, `chapters.json` and `video.webm` | A1 "Walkthrough" (the recording contract); E12 | Smoke run (the CSP fixture is on); recording runs in Phase 4 |
+| `e2e/tests/smoke.spec.ts` | `/up` answers 200; the login page renders | C3 | `./scripts/e2e.sh tests/smoke.spec.ts`: 2 passed |
+| `e2e/tests/tour.spec.ts` | s1–s11 with the narration's ids; E2–E6, E8, E9, E10 (switching user), E11 | A3 walkthrough script; D3 `Queued`, `Ok`, `Expired`, `InRedemption`, `NotRegistered`, `Unknown`; A1 sorting; T4, T6, T9–T11 | Runs in Phase 4 (today it logs in and stops at s1 on the stub page) |
+| `e2e/tests/edges.spec.ts` | E1, E7, E10's forged DELETE, E12, each as its own user | A1 E1, E7, E10, E12; T1, T9, T13, T17 | Runs in Phase 4 (today E1 reaches `/watchlist`, then stops on the stub page) |
 
 **AI review findings** (`/code-review` and `/security-review`), each with its fix commit, or why it was
-rejected:
+rejected. `/security-review` couldn't run (it needs `origin/HEAD`, and nothing is pushed), so the reviewer
+applied its method by hand.
+
+- Medium (T19, T13): variables exported in the shell beat `.env.e2e`, so `migrate:fresh` could drop another
+  database. Fixed in `ebd4ffb`: the script unsets every key it writes, plus `DB_URL`, and checks the effective
+  environment, connection, database file and debug flag before touching anything. Shown by the run above;
+  without the fix, `tinker` reported `/nonexistent/other.sqlite` and debug `true`.
+- Medium-low: s10 read the rate-limit alert on the 302, before the followed GET rendered. Fixed in `3b39e23`:
+  it waits for the followed GET and reads `rateLimitedFor` from its props. Runs in Phase 4.
+- Low-medium: E11 accepted any limit up to 24. Fixed in `68d1bba`: outside recording, the tour counts its writes
+  and asserts the refusal at exactly writes-per-minute + 1; recording keeps the tolerant loop. Runs in Phase 4.
+- Low: the recording was saved before the CSP check. Fixed in `ba0ce61`: violations are a shared auto fixture and
+  the recorder saves only a CSP-clean passing run. Checked by the smoke run; the ordering itself is reasoned from
+  Playwright's teardown order, not tested.
+- Low: s5 checked only one row. Fixed in `6f9ec19`: all eight rows must be checking in the props the add returned
+  to; the on-screen check of one badge stays for the video. Runs in Phase 4.
+- Low (T15, the gate): CI didn't type-check or audit `e2e/`. Fixed in `1823097`; both run clean locally.
+- E8's payload split on its spaces, so "never runs" couldn't fail. The human chose
+  `<img/src/onerror=window.__xss=1>.com`; fixed in `d6a9e9a`. Checked in Chromium that it is a working
+  `<img onerror>` when set as HTML (without a CSP, `img[onerror]` exists and `window.__xss` is 1; with the app's
+  `script-src`, `img[onerror]` exists and one CSP violation is logged), so each of s8's checks can fail.
+- Also asked: s2 asserts each toured control visible before ringing it (`527328b`); the kit's duplicate
+  `tests.yml` removed (`9b5a044`).
+- Rejected: lower-casing the expected reasons (the copy deck is capitalised, and the page must match it word for
+  word); the s2 spotlight list repeating the narration (the narration is frozen, and the list follows its order).
+- Found by this session, not the review: the first guard piped `artisan env` into `grep -q`, which can fail under
+  `pipefail` (`4a36769`, since replaced by the guard in `ebd4ffb`).
 
 **Least sure about** (up to three places, each with its file and line, where the plan was unclear or the code
 had to guess):
+
+- `e2e/tests/tour.spec.ts:153` and `:156`: "Checking…" lasts only until the first poll, about 2 s after the add,
+  and the fake registry answers at once. s4 pauses only briefly so the video still shows it. The every-row check
+  reads the props of the page the add returned to; it would fail if the worker finished a job in the few
+  milliseconds between the add's commit and that page's query, which is unlikely but possible. If Phase 4 sees
+  that flake, the fix is a fixed answer delay in the fake registry, which the plan doesn't have: the human's call.
+- `e2e/tests/tour.spec.ts:45` and `:226`: the redirect row expects "(HTTP 302)", which assumes 3A keeps a 3xx
+  status for the message; the dialog text follows A2's "Remove {n} domains?", while A1 words it "Remove 3 domains
+  from your watchlist?".
+- `e2e/tests/helpers.ts:117`–`:170`: recording mode has never run (it records only the tour, which needs the
+  merged app). The video, `chapters.json` (an array of `{ id, startMs, endMs }`) and the screenshots are
+  type-checked, not proved.
 
 ## Open questions
 
@@ -172,3 +223,7 @@ had to guess):
   Surprises: the guard before `migrate:fresh` first piped `artisan env` into `grep -q`, which can fail under
   `pipefail`, fixed in its own commit; in recording mode "Checking…" is visible only until the first poll, about
   2 s after the add, so s4 pauses briefly and s5 asserts at least one row checking (see Least sure about).
+- **2026-11-15 13:58.** AI review findings fixed, each in its own commit, and the E8 payload updated after
+  merging `main`; Review brief written. C6 stays unticked and `Finished:` empty: the add-form sheet redesign
+  (A1 and A2 on `main`, new test ids) still needs the tour updated in one more commit. Checks: smoke 2 passed,
+  nothing on 8081 or 8099 after; `tsc --noEmit` in `e2e/` clean; `composer qa` green (162 tests).
