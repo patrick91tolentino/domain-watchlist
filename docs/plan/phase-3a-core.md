@@ -26,16 +26,20 @@ Read-only for this track: everything Phase 2 froze, including the real fixtures 
 
 ## Steps
 
-- [ ] **A0 Prepare the worktree** (no commit): `cp ../domain-watchlist/.env .env`, `composer install`,
+- [x] **A0 Prepare the worktree** (no commit): `cp ../domain-watchlist/.env .env`, `composer install`,
   `npm ci`, `touch database/database.sqlite`, `php artisan migrate`. Check: `composer qa` green.
+  Done: `composer qa` green, 160 tests.
 
-- [ ] **A1 Parse and sanitise RDAP responses.** `RdapDomainParser::parse(array $json, DomainName $requested):
+- [x] **A1 Parse and sanitise RDAP responses.** `RdapDomainParser::parse(array $json, DomainName $requested):
   DomainRecord`, throwing `UnexpectedRdapResponse`, following "Parsing" in `a1-requirements.md`. Create edited
   copies of the real fixtures in `tests/fixtures/rdap/edited/`, changing only the field under test: wrong name,
   not a domain object, unparsable date, no expiration event, junk statuses (not strings, too long, more than 20),
   a registrar name with `<script>` and control characters.
   Check: tests for each fixture, real and edited; `composer qa`.
   Commit: `feat(rdap): parse and sanitise RDAP domain responses`
+  Done: 18 parser tests (2 real fixtures, 7 edited, plus in-test date and status cases); statuses are lowercased with
+  ASCII-only `strtolower` before the filter (`CLIENT HOLD` kept, the Kelvin-sign `Keep` dropped); Cc and Cf stripped
+  (U+202E test); `composer qa` green, 180 tests.
 
 - [ ] **A2 Classify health.** `HealthClassifier::classify()`, following "Health" in `a1-requirements.md`. Tests use
   a fixed "today": 31, 30, 0 and −1 days left; `redemption period` with a 2099 date; `pending delete`; no expiry
@@ -114,9 +118,8 @@ had to guess):
   container, never with `new`.
 - **Registrar names with Unicode format characters (e.g. U+202E).** **Answered by the human:** an extension of
   T4/T11, on `main` in `fe449cf`; the parser strips Cf as well as Cc.
-- **Blocker: this session can't pull `main`.** `git merge main --no-edit` (to pull `88b177e` and `fe449cf`) was
-  refused by the permission settings, so it wasn't retried any other way. Without `88b177e`, `composer qa` fails
-  on the preset and A1 can't be committed. Needed: someone runs that merge in this worktree, or allows it.
+- **Blocker: this session can't pull `main`.** `git merge main --no-edit` was refused by the permission settings.
+  **Answered by the human:** the merge was allowed, and `main` was merged into this branch.
 
 ## Handover
 
