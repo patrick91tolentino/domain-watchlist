@@ -58,8 +58,10 @@ EOF
 # passes APP_ENV through to the server it starts (validation.md V9).
 export APP_ENV=e2e
 
-# Never wipe a database unless Laravel really loaded .env.e2e.
-if ! php artisan env | grep -qF '[e2e]'; then
+# Never wipe a database unless Laravel really loaded .env.e2e. Read into a
+# variable first: under pipefail, grep -q closing the pipe early can fail it.
+environment="$(php artisan env)"
+if [[ "$environment" != *'[e2e]'* ]]; then
     refuse "Laravel didn't load .env.e2e (php artisan env doesn't report e2e), so the database is left alone."
 fi
 
