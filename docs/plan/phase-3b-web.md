@@ -82,7 +82,7 @@ Create or edit only these, plus this phase file (its checkboxes, `Done:` notes, 
   Commit: `feat(watchlist): remove selected domains`
   Done: `composer qa` green, 191 tests; `tests/Feature/Watchlist/RemoveDomainsTest.php` (10): own rows removed with `removed` 2 and the log line (id, action, count); user B with A's ids removes 0 and A's rows remain (T1); missing, empty, non-list, non-integer, duplicate and 201 ids get 422 (T9).
 
-- [ ] **B5 Page data.** `WatchlistPresenter`: models → `DomainSnapshot` → `HealthClassifier` →
+- [x] **B5 Page data.** `WatchlistPresenter`: models → `DomainSnapshot` → `HealthClassifier` →
   `WatchlistEntry` → `ExpiryOrder` → rows exactly as the UI contract's `WatchlistRow`.
   `WatchlistController::index` passes `domains`, `summary`, `removed` (from the session) and `limits`.
   Tests: a user sees only their own rows (T1); every key in the contract is present with the right type;
@@ -90,6 +90,7 @@ Create or edit only these, plus this phase file (its checkboxes, `Done:` notes, 
   (no N+1).
   Check: `composer qa`.
   Commit: `feat(watchlist): serve the watchlist page data`
+  Done: `composer qa` green, 198 tests; `tests/Feature/Watchlist/WatchlistPageTest.php` (7): only your own rows (T1); every contract key typed, dates ISO 8601 `Z`; flashes and config limits passed; `checking` follows `check_queued_at`; a reload of `domains` alone; the same query count for 1 and 200 rows.
 
 - [ ] **B6 The page**, built to **A2**: the layouts, every screen state S0–S9, the badges, the copy deck word
   for word, the interaction details and the accessibility checklist, using the components A2 lists. It follows

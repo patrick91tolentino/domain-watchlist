@@ -5,9 +5,11 @@ declare(strict_types=1);
 namespace App\Http\Controllers;
 
 use App\Actions\AddDomainsToWatchlist;
+use App\Http\Presenters\WatchlistPresenter;
 use App\Http\Requests\AddDomainsRequest;
 use App\Http\Requests\SelectedDomainsRequest;
 use App\Models\User;
+use Carbon\CarbonImmutable;
 use Illuminate\Auth\AuthenticationException;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -17,9 +19,21 @@ use Psr\Log\LoggerInterface;
 
 class WatchlistController extends Controller
 {
-    public function index(): Response
+    public function index(Request $request, WatchlistPresenter $presenter): Response
     {
-        return Inertia::render('watchlist/index');
+        $user = $this->owner($request);
+
+        return Inertia::render('watchlist/index', [
+            'domains' => fn(): array => $presenter->rows($user->watchedDomains()->get(), CarbonImmutable::now('UTC')),
+            'summary' => $request->session()->get('summary'),
+            'removed' => $request->session()->get('removed'),
+            'rateLimitedFor' => $request->session()->get('rateLimitedFor'),
+            'limits' => [
+                'perPaste' => config()->integer('watchlist.limits.domains_per_paste'),
+                'perUser' => config()->integer('watchlist.limits.domains_per_user'),
+                'pasteCharacters' => config()->integer('watchlist.limits.paste_characters'),
+            ],
+        ]);
     }
 
     public function store(AddDomainsRequest $request, AddDomainsToWatchlist $addDomains): RedirectResponse
