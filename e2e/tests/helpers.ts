@@ -165,23 +165,33 @@ async function saveRecording(page: Page, chapters: Chapter[]): Promise<void> {
     );
 }
 
-export const test = base.extend<{ recorder: Recorder }>({
+export const test = base.extend<{
+    cspViolations: string[];
+    recorder: Recorder;
+}>({
     // E12: a CSP violation in any scenario fails that scenario.
-    page: async ({ page }, use) => {
-        const violations = watchForCspViolations(page);
-        await use(page);
-        expect(violations, 'CSP violations in the console').toEqual([]);
-    },
-    recorder: async ({ page }, use, testInfo) => {
+    cspViolations: [
+        async ({ page }, use) => {
+            const violations = watchForCspViolations(page);
+            await use(violations);
+            expect(violations, 'CSP violations in the console').toEqual([]);
+        },
+        { auto: true },
+    ],
+    // Torn down before cspViolations, so it checks them itself before saving.
+    recorder: async ({ page, cspViolations }, use, testInfo) => {
         const chapters: Chapter[] = [];
         if (recording) {
             await rm(walkthroughDirectory, { recursive: true, force: true });
             await mkdir(`${walkthroughDirectory}screens`, { recursive: true });
         }
         await use(createRecorder(page, chapters));
-        // Only a passing run becomes the walkthrough: the builder then has
-        // nothing stale or partial to build from.
-        if (recording && testInfo.status === testInfo.expectedStatus) {
+        // Only a passing, CSP-clean run becomes the walkthrough: the builder
+        // then has nothing stale or partial to build from.
+        const passed =
+            testInfo.status === testInfo.expectedStatus &&
+            cspViolations.length === 0;
+        if (recording && passed) {
             await saveRecording(page, chapters);
         }
     },
