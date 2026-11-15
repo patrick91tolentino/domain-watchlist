@@ -69,7 +69,7 @@ final class AddDomainsRequest extends FormRequest
         );
     }
 
-    public function owner(): User
+    private function owner(): User
     {
         $user = $this->user();
 

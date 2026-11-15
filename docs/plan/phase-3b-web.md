@@ -73,13 +73,14 @@ Create or edit only these, plus this phase file (its checkboxes, `Done:` notes, 
   Commit: `feat(watchlist): add pasted domains and queue their checks`
   Done: `composer qa` green, 181 tests; `tests/Feature/Watchlist/AddDomainsTest.php` (10): mixed paste rows, 2 jobs with `afterCommit`, exact summary; 5,001 characters (also 422 as JSON), 51 entries and 201 domains add nothing (T9); smuggled `user_id` and result fields change nothing (T2); guests go to login.
 
-- [ ] **B4 Remove selected domains.** `SelectedDomainsRequest`: `ids` required, 1–200 distinct integers.
+- [x] **B4 Remove selected domains.** `SelectedDomainsRequest`: `ids` required, 1–200 distinct integers.
   `WatchlistController::destroy`: delete through `$user->watchedDomains()->whereKey($ids)`; log the user id,
   the action and the count; flash `removed`.
   Tests: removes your own rows; **user B's request with user A's ids removes nothing and A's rows still exist
   (T1)**; invalid `ids` give 422.
   Check: `composer qa`.
   Commit: `feat(watchlist): remove selected domains`
+  Done: `composer qa` green, 191 tests; `tests/Feature/Watchlist/RemoveDomainsTest.php` (10): own rows removed with `removed` 2 and the log line (id, action, count); user B with A's ids removes 0 and A's rows remain (T1); missing, empty, non-list, non-integer, duplicate and 201 ids get 422 (T9).
 
 - [ ] **B5 Page data.** `WatchlistPresenter`: models → `DomainSnapshot` → `HealthClassifier` →
   `WatchlistEntry` → `ExpiryOrder` → rows exactly as the UI contract's `WatchlistRow`.
