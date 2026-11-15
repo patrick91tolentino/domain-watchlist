@@ -40,7 +40,7 @@ final class RdapClient
                 ->timeout($this->config->integer('watchlist.timeout_seconds'))
                 ->withoutRedirecting()
                 ->get($base . 'domain/' . rawurlencode($domain->name));
-        } catch (ConnectionException | RequestException) {
+        } catch (ConnectionException|RequestException) {
             // A RequestException here is an error answer cut off mid-body: a transport failure, like a
             // dropped connection. Its message quotes the body, so it's never used (T13, T18).
             return LookupResult::failed(LookupFailure::NoAnswer);
