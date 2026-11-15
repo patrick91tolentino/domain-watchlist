@@ -1,7 +1,7 @@
 {
     "title": "Domain Watchlist: a guided run",
     "kind": "walkthrough",
-    "build": "9ed7b808ed21e2ce8960a01cc54c742e79c069b0",
+    "build": "e362f725fc9a265d3770eeb78e05c78e3c7cd553",
     "purpose": "Keep a private list of domains and see, most urgent first, which ones need attention.",
     "steps": [
         {
@@ -29,7 +29,7 @@
                         "symbol": null,
                         "line": 1,
                         "excerpt": "<?php\n\ndeclare(strict_types=1);\n\nuse App\\Http\\Controllers\\WatchlistController;\nuse Illuminate\\Support\\Facades\\Route;\nuse Inertia\\Inertia;\nuse Inertia\\Response;\n\nRoute::get('/', fn(): Response => Inertia::render('welcome'))->name('home');\n\nRoute::middleware(['auth', 'verified'])->group(function () {\n    Route::redirect('dashboard', '/watchlist')->name('dashboard');\n\n    Route::get('watchlist', [WatchlistController::class, 'index'])\n        ->middleware('throttle:watchlist-reads')\n        ->name('watchlist.index');\n    Route::post('watchlist', [WatchlistController::class, 'store'])\n        ->middleware('throttle:watchlist-writes')\n        ->name('watchlist.store');\n    Route::delete('watchlist', [WatchlistController::class, 'destroy'])\n        ->middleware('throttle:watchlist-writes')\n        ->name('watchlist.destroy');\n});\n\nrequire __DIR__ . '/settings.php';\n",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/routes/web.php#L1"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/routes/web.php#L1"
                     },
                     {
                         "ref": "config/fortify.php",
@@ -37,7 +37,7 @@
                         "symbol": null,
                         "line": 1,
                         "excerpt": "<?php\n\ndeclare(strict_types=1);\n\nuse Laravel\\Fortify\\Features;\n\nreturn [\n\n    /*\n    |--------------------------------------------------------------------------\n    | Fortify Guard\n    |--------------------------------------------------------------------------\n    |\n    | Here you may specify which authentication guard Fortify will use while\n    | authenticating users. This value should correspond with one of your\n    | guards that is already present in your \"auth\" configuration file.\n    |\n    */\n\n    'guard' => 'web',\n\n    /*\n    |--------------------------------------------------------------------------\n    | Fortify Password Broker\n    |--------------------------------------------------------------------------\n    |\n    | Here you may specify which password broker Fortify can use when a user\n    | is resetting their password. This configured value should match one\n    | of your password brokers setup in your \"auth\" configuration file.\n    |\n    */\n\n    'passwords' => 'users',\n\n    /*\n    |--------------------------------------------------------------------------\n    | Username / Email\n    |--------------------------------------------------------------------------\n    |\n    | This value defines which model attribute should be considered as your",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/config/fortify.php#L1"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/config/fortify.php#L1"
                     }
                 ],
                 "tests": [
@@ -45,19 +45,19 @@
                         "ref": "tests/Feature/Watchlist/HomePathTest.php",
                         "path": "tests/Feature/Watchlist/HomePathTest.php",
                         "symbol": null,
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/tests/Feature/Watchlist/HomePathTest.php"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/tests/Feature/Watchlist/HomePathTest.php"
                     },
                     {
                         "ref": "tests/Feature/Auth/AuthenticationTest.php",
                         "path": "tests/Feature/Auth/AuthenticationTest.php",
                         "symbol": null,
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/tests/Feature/Auth/AuthenticationTest.php"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/tests/Feature/Auth/AuthenticationTest.php"
                     },
                     {
                         "ref": "e2e/tests/edges.spec.ts",
                         "path": "e2e/tests/edges.spec.ts",
                         "symbol": null,
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/e2e/tests/edges.spec.ts"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/e2e/tests/edges.spec.ts"
                     }
                 ]
             }
@@ -104,7 +104,7 @@
                         "symbol": null,
                         "line": 1,
                         "excerpt": "import { Head } from '@inertiajs/react';\nimport { AddDomainsSheet } from '@/components/watchlist/add-domains-sheet';\nimport { PageMessages } from '@/components/watchlist/messages';\nimport { useIsPhone } from '@/components/watchlist/use-watchlist-media';\nimport {\n    useAddSheet,\n    useCheckPolling,\n    useNow,\n} from '@/components/watchlist/use-watchlist-state';\nimport { WatchlistBody } from '@/components/watchlist/watchlist-body';\nimport { WatchlistHeader } from '@/components/watchlist/watchlist-header';\nimport { index } from '@/routes/watchlist';\nimport type { WatchlistPageProps } from '@/types/watchlist';\n\nexport default function Watchlist(props: WatchlistPageProps) {\n    const checkProgress = useCheckPolling(props.domains);\n    const now = useNow();\n    const isPhone = useIsPhone();\n    const sheet = useAddSheet();\n    const { headerButton, openFrom, closeAfterAdd, restoreFocus } = sheet;\n\n    return (\n        <>\n            <Head title=\"Watchlist\" />\n            <div className=\"mx-auto flex w-full max-w-[1216px] flex-col gap-6 p-4 sm:p-8\">\n                <WatchlistHeader\n                    count={props.domains.length}\n                    perUser={props.limits.perUser}\n                    buttonRef={headerButton}\n                    onAdd={openFrom}\n                />\n                <PageMessages\n                    removed={props.removed}\n                    summary={props.summary}\n                    rateLimitedFor={props.rateLimitedFor}\n                    sheetOpen={sheet.open}\n                />\n                <p aria-live=\"polite\" className=\"sr-only\">\n                    {checkProgress}\n                </p>",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/resources/js/pages/watchlist/index.tsx#L1"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/resources/js/pages/watchlist/index.tsx#L1"
                     },
                     {
                         "ref": "resources/js/components/watchlist/messages.tsx#EmptyState",
@@ -112,7 +112,7 @@
                         "symbol": "EmptyState",
                         "line": 108,
                         "excerpt": "export function EmptyState({ onAdd, underToolbar }: EmptyStateProps) {\n    return (\n        <div\n            data-testid=\"empty-state\"\n            className={cn(\n                'flex flex-col items-center gap-2 px-4 py-12 text-center',\n                underToolbar && 'border-t border-line',\n            )}\n        >\n            <div className=\"flex size-12 items-center justify-center rounded-xl bg-brand-soft text-brand\">\n                <AppLogoIcon aria-hidden=\"true\" className=\"size-6\" />\n            </div>\n            <p className=\"mt-2 text-base font-semibold text-ink\">\n                No domains yet.\n            </p>\n            <p className=\"max-w-sm text-sm text-ink-muted\">\n                Paste the domains you want to watch. Expiry dates and statuses\n                appear as each one is checked.\n            </p>\n            <Button\n                data-testid=\"empty-state-add\"\n                className=\"mt-4 h-11 sm:h-10\"\n                onClick={onAdd}\n            >\n                <Plus aria-hidden=\"true\" />\n                Add domains\n            </Button>\n        </div>\n    );\n}\n\ntype PageMessagesProps = {\n    removed: number | null;\n    summary: Summary | null;\n    rateLimitedFor: number | null;\n    sheetOpen: boolean;\n};\n\n// A2 \"Layout\": the messages between the header and the card. While the sheet is open, an add's messages show\n// in it instead, so each renders once, where the user is.",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/resources/js/components/watchlist/messages.tsx#L108"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/resources/js/components/watchlist/messages.tsx#L108"
                     },
                     {
                         "ref": "resources/js/components/watchlist/watchlist-toolbar.tsx#WatchlistToolbar",
@@ -120,7 +120,7 @@
                         "symbol": "WatchlistToolbar",
                         "line": 16,
                         "excerpt": "export function WatchlistToolbar({\n    total,\n    selected,\n    onToggleAll,\n    onRemove,\n    ref,\n    className,\n}: Props) {\n    const allSelected = total > 0 && selected === total;\n    const checked = allSelected ? true : selected > 0 ? 'indeterminate' : false;\n\n    return (\n        <div\n            ref={ref}\n            tabIndex={-1}\n            className={cn(\n                'flex flex-wrap items-center gap-3 px-4 py-3 outline-none',\n                className,\n            )}\n        >\n            <label className=\"inline-flex min-h-6 cursor-pointer items-center gap-2 text-sm font-medium text-body has-disabled:cursor-not-allowed has-disabled:text-disabled\">\n                <span className=\"inline-flex size-6 items-center justify-center\">\n                    <Checkbox\n                        data-testid=\"select-all\"\n                        checked={checked}\n                        disabled={total === 0}\n                        onCheckedChange={onToggleAll}\n                    />\n                </span>\n                Select all\n            </label>\n            <span className=\"text-sm text-ink-muted tabular-nums\">\n                {selected} selected\n            </span>\n            <Button\n                data-testid=\"remove-selected\"\n                variant=\"outline\"\n                className=\"ml-auto h-9 border-line-strong text-danger hover:bg-ground hover:text-danger disabled:border-line disabled:text-disabled disabled:opacity-100\"\n                disabled={selected === 0}\n                onClick={onRemove}",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/resources/js/components/watchlist/watchlist-toolbar.tsx#L16"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/resources/js/components/watchlist/watchlist-toolbar.tsx#L16"
                     }
                 ],
                 "tests": [
@@ -128,13 +128,13 @@
                         "ref": "tests/Feature/Watchlist/WatchlistPageTest.php",
                         "path": "tests/Feature/Watchlist/WatchlistPageTest.php",
                         "symbol": null,
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/tests/Feature/Watchlist/WatchlistPageTest.php"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/tests/Feature/Watchlist/WatchlistPageTest.php"
                     },
                     {
                         "ref": "e2e/tests/tour.spec.ts#showEmptyWatchlist",
                         "path": "e2e/tests/tour.spec.ts",
                         "symbol": "showEmptyWatchlist",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/e2e/tests/tour.spec.ts#L108"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/e2e/tests/tour.spec.ts#L108"
                     }
                 ]
             }
@@ -177,7 +177,7 @@
                         "symbol": "AddDomainsSheet",
                         "line": 135,
                         "excerpt": "export function AddDomainsSheet(props: Props) {\n    const input = useRef<HTMLTextAreaElement>(null);\n    const { form, summary, rateLimitedFor, announcement, submit, onOpen } =\n        useAddForm(props.onNothingLeftToFix, input);\n    const message =\n        rateLimitedFor !== null ? (\n            <RateLimitAlert seconds={rateLimitedFor} />\n        ) : summary ? (\n            <AddSummary summary={summary} />\n        ) : null;\n\n    return (\n        <Sheet open={props.open} onOpenChange={props.onOpenChange}>\n            <SheetContent\n                side=\"right\"\n                data-testid=\"add-sheet\"\n                className=\"w-full gap-0 border-line bg-surface shadow-sheet sm:max-w-[480px]\"\n                onOpenAutoFocus={(event) => {\n                    event.preventDefault();\n                    onOpen();\n                    input.current?.focus();\n                }}\n                onCloseAutoFocus={(event) => {\n                    event.preventDefault();\n                    props.onClosed();\n                }}\n            >\n                <SheetHeading />\n                <LiveRegion text={announcement} />\n                <AddDomainsForm\n                    form={form}\n                    input={input}\n                    message={message}\n                    perPaste={props.perPaste}\n                    onSubmit={submit}\n                />\n                <SubmitFooter processing={form.processing} />\n            </SheetContent>\n        </Sheet>\n    );",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/resources/js/components/watchlist/add-domains-sheet.tsx#L135"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/resources/js/components/watchlist/add-domains-sheet.tsx#L135"
                     },
                     {
                         "ref": "app/Http/Requests/AddDomainsRequest.php#rules",
@@ -185,7 +185,7 @@
                         "symbol": "rules",
                         "line": 26,
                         "excerpt": "    public function rules(): array\n    {\n        return [\n            'paste' => ['required', 'string', 'max:' . config()->integer('watchlist.limits.paste_characters')],\n        ];\n    }\n\n    /**\n     * @return array<string, string>\n     */\n    public function messages(): array\n    {\n        $characters = number_format(config()->integer('watchlist.limits.paste_characters'));\n\n        return [\n            'paste.max' => \"That's more than {$characters} characters. Paste fewer domains at a time.\",\n        ];\n    }\n\n    /**\n     * @return list<callable(Validator): void>\n     */\n    public function after(): array\n    {\n        return [\n            function (Validator $validator): void {\n                if ($validator->errors()->isNotEmpty()) {\n                    return;\n                }\n\n                $error = $this->wholePasteError($this->parsedList());\n\n                if ($error !== null) {\n                    $validator->errors()->add('paste', $error);\n                }\n            },\n        ];\n    }\n\n    public function parsedList(): ParsedDomainList",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Http/Requests/AddDomainsRequest.php#L26"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Http/Requests/AddDomainsRequest.php#L26"
                     },
                     {
                         "ref": "app/Watchlist/DomainListParser.php#parse",
@@ -193,7 +193,7 @@
                         "symbol": "parse",
                         "line": 12,
                         "excerpt": "    public function parse(string $paste, array $extensions): ParsedDomainList\n    {\n        $entries = preg_split('/[\\s,;]+/', $paste, -1, PREG_SPLIT_NO_EMPTY) ?: [];\n        $names = [];\n        $rejected = [];\n\n        foreach ($entries as $entry) {\n            $result = DomainName::tryFromInput($entry, $extensions);\n\n            if ($result instanceof DomainName) {\n                $names[$result->name] ??= $result;\n            } elseif ($result !== NameRejection::Empty) {\n                $rejected[$entry] ??= ['entry' => $entry, 'reason' => $result];\n            }\n        }\n\n        return new ParsedDomainList(array_values($names), array_values($rejected), count($entries));\n    }\n}\n",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Watchlist/DomainListParser.php#L12"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Watchlist/DomainListParser.php#L12"
                     }
                 ],
                 "tests": [
@@ -201,19 +201,19 @@
                         "ref": "tests/Feature/Watchlist/AddDomainsTest.php",
                         "path": "tests/Feature/Watchlist/AddDomainsTest.php",
                         "symbol": null,
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/tests/Feature/Watchlist/AddDomainsTest.php"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/tests/Feature/Watchlist/AddDomainsTest.php"
                     },
                     {
                         "ref": "tests/Unit/Watchlist/DomainListParserTest.php",
                         "path": "tests/Unit/Watchlist/DomainListParserTest.php",
                         "symbol": null,
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/tests/Unit/Watchlist/DomainListParserTest.php"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/tests/Unit/Watchlist/DomainListParserTest.php"
                     },
                     {
                         "ref": "e2e/tests/tour.spec.ts#pasteMixedList",
                         "path": "e2e/tests/tour.spec.ts",
                         "symbol": "pasteMixedList",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/e2e/tests/tour.spec.ts#L131"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/e2e/tests/tour.spec.ts#L131"
                     }
                 ]
             }
@@ -245,7 +245,7 @@
                         "symbol": "tryFromInput",
                         "line": 27,
                         "excerpt": "    public static function tryFromInput(string $input, array $extensions): self|NameRejection\n    {\n        $trimmed = trim($input);\n        if ($trimmed === '') {\n            return NameRejection::Empty;\n        }\n\n        // Any byte outside ASCII, before lowercasing: mb_strtolower would turn the Kelvin sign into \"k\".\n        if (preg_match('/[\\x80-\\xFF]/', $trimmed) === 1) {\n            return NameRejection::NotAscii;\n        }\n\n        $name = strtolower($trimmed);\n        $labels = explode('.', $name);\n\n        $rejection = self::shapeRejection($name, $labels) ?? self::labelRejection($labels);\n        if ($rejection !== null) {\n            return $rejection;\n        }\n\n        if (count($labels) === 1) {\n            return NameRejection::NoExtension;\n        }\n\n        if (! in_array($labels[1], $extensions, true)) {\n            return NameRejection::UnsupportedExtension;\n        }\n\n        return new self($name, $labels[1]);\n    }\n\n    /**\n     * @param  list<string>  $labels\n     */\n    private static function shapeRejection(string $name, array $labels): ?NameRejection\n    {\n        if (strpbrk($name, '/:?#@') !== false) {\n            return NameRejection::LooksLikeUrl;\n        }\n",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Watchlist/DomainName.php#L27"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Watchlist/DomainName.php#L27"
                     },
                     {
                         "ref": "app/Actions/AddDomainsToWatchlist.php#handle",
@@ -253,7 +253,7 @@
                         "symbol": "handle",
                         "line": 41,
                         "excerpt": "    public function handle(User $user, ParsedDomainList $list): array\n    {\n        $names = array_map(fn(DomainName $name): string => $name->name, $list->names);\n        $added = $this->database->transaction(fn(): int => $this->addNew($user, $names), self::TRANSACTION_ATTEMPTS);\n\n        return [\n            'added' => $added,\n            'alreadyListed' => count($names) - $added,\n            'invalid' => $this->invalidEntries($list),\n            'rejectedInput' => implode(\"\\n\", array_column($list->rejected, 'entry')),\n        ];\n    }\n\n    /**\n     * The request checked the cap before any work; it's checked again here, after the inserts and under the\n     * user's row lock, because another paste may have landed in between (T9).\n     *\n     * @param  list<string>  $names\n     */\n    private function addNew(User $user, array $names): int\n    {\n        // A row lock where the database has one (MySQL, PostgreSQL); SQLite allows one writer anyway.\n        $user->newQuery()->whereKey($user->id)->lockForUpdate()->first();\n\n        $queuedAt = CarbonImmutable::now();\n        $added = array_values(array_filter(\n            array_map(fn(string $name): ?WatchedDomain => $this->insertUnlessListed($user, $name, $queuedAt), $names),\n        ));\n\n        $perUser = config()->integer('watchlist.limits.domains_per_user');\n        $total = $user->watchedDomains()->count();\n\n        if ($total > $perUser) {\n            throw ValidationException::withMessages([\n                'paste' => self::listFullMessage($perUser, $total - count($added), count($added)),\n            ]);\n        }\n\n        foreach ($added as $domain) {\n            // Dispatched after the commit, so a worker never picks up a row that doesn't exist yet.",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Actions/AddDomainsToWatchlist.php#L41"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Actions/AddDomainsToWatchlist.php#L41"
                     },
                     {
                         "ref": "resources/js/components/watchlist/messages.tsx#AddSummary",
@@ -261,7 +261,7 @@
                         "symbol": "AddSummary",
                         "line": 46,
                         "excerpt": "export function AddSummary({ summary }: { summary: Summary }) {\n    const added = summary.added > 0;\n\n    return (\n        <Alert\n            role=\"none\"\n            data-testid=\"add-summary\"\n            className={cn(ALERT, added ? 'border-success-line' : 'border-line')}\n        >\n            {added ? (\n                <CircleCheck aria-hidden=\"true\" className=\"text-success\" />\n            ) : (\n                <Info aria-hidden=\"true\" className=\"text-ink-muted\" />\n            )}\n            <AlertDescription className=\"text-body\">\n                <p>{summaryLine(summary)}</p>\n                {summary.invalid.length > 0 && (\n                    <ul data-testid=\"add-summary-invalid\" className=\"list-none\">\n                        {summary.invalid.map((item) => (\n                            <li key={item.entry} className=\"break-all\">\n                                <span className=\"font-mono\">{item.entry}</span>:{' '}\n                                {item.reason}\n                            </li>\n                        ))}\n                    </ul>\n                )}\n            </AlertDescription>\n        </Alert>\n    );\n}\n\nexport function RemovedAlert({ removed }: { removed: number }) {\n    return (\n        <Alert role=\"none\" className={cn(ALERT, 'border-success-line')}>\n            <CircleCheck aria-hidden=\"true\" className=\"text-success\" />\n            <AlertDescription className=\"text-body\">\n                Removed {domainCount(removed)}.\n            </AlertDescription>\n        </Alert>\n    );",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/resources/js/components/watchlist/messages.tsx#L46"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/resources/js/components/watchlist/messages.tsx#L46"
                     }
                 ],
                 "tests": [
@@ -269,25 +269,25 @@
                         "ref": "tests/Unit/Watchlist/DomainNameTest.php",
                         "path": "tests/Unit/Watchlist/DomainNameTest.php",
                         "symbol": null,
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/tests/Unit/Watchlist/DomainNameTest.php"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/tests/Unit/Watchlist/DomainNameTest.php"
                     },
                     {
                         "ref": "tests/Feature/Watchlist/AddDomainsTest.php",
                         "path": "tests/Feature/Watchlist/AddDomainsTest.php",
                         "symbol": null,
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/tests/Feature/Watchlist/AddDomainsTest.php"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/tests/Feature/Watchlist/AddDomainsTest.php"
                     },
                     {
                         "ref": "tests/Unit/CopyDeckTest.php",
                         "path": "tests/Unit/CopyDeckTest.php",
                         "symbol": null,
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/tests/Unit/CopyDeckTest.php"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/tests/Unit/CopyDeckTest.php"
                     },
                     {
                         "ref": "e2e/tests/tour.spec.ts#showSummary",
                         "path": "e2e/tests/tour.spec.ts",
                         "symbol": "showSummary",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/e2e/tests/tour.spec.ts#L155"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/e2e/tests/tour.spec.ts#L155"
                     }
                 ]
             }
@@ -320,7 +320,7 @@
                         "symbol": "middleware",
                         "line": 50,
                         "excerpt": "    public function middleware(): array\n    {\n        return [new RateLimited('rdap')];\n    }\n\n    // Instead of $tries: each rate-limited release counts as an attempt.\n    public function retryUntil(): DateTimeInterface\n    {\n        return CarbonImmutable::now()->addMinutes(config()->integer('watchlist.retry_until_minutes'));\n    }\n\n    public function handle(RdapClient $client): void\n    {\n        $domain = WatchedDomain::find($this->watchedDomainId);\n        if ($domain === null) {\n            return;\n        }\n\n        $extensions = array_values(array_filter(config()->array('watchlist.extensions'), is_string(...)));\n        $name = DomainName::tryFromInput($domain->name, $extensions);\n\n        // A stored name always passed this check; it can only fail if its extension left the config.\n        $result = $name instanceof DomainName ? $client->lookup($name) : LookupResult::failed(LookupFailure::NoRdapServer);\n\n        $domain->forceFill($this->changesFor($result) + ['check_queued_at' => null])->save();\n    }\n\n    public function failed(?Throwable $exception): void\n    {\n        WatchedDomain::find($this->watchedDomainId)?->forceFill(\n            $this->failureChanges(LookupFailure::CheckDidNotFinish, null) + ['check_queued_at' => null],\n        )->save();\n    }\n\n    /**\n     * The columns each outcome changes, as the data model in A1 describes.\n     *\n     * @return array<string, mixed>\n     */\n    private function changesFor(LookupResult $result): array",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Jobs/CheckWatchedDomain.php#L50"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Jobs/CheckWatchedDomain.php#L50"
                     },
                     {
                         "ref": "resources/js/components/watchlist/use-watchlist-state.ts#useCheckPolling",
@@ -328,7 +328,7 @@
                         "symbol": "useCheckPolling",
                         "line": 13,
                         "excerpt": "export function useCheckPolling(domains: WatchlistRow[]): string {\n    const checking = domains.filter((row) => row.checking).length;\n    const [sawChecking, setSawChecking] = useState(checking > 0);\n\n    if (checking > 0 && !sawChecking) {\n        setSawChecking(true);\n    }\n\n    const { start, stop } = usePoll(\n        POLL_INTERVAL_MS,\n        { only: ['domains'] },\n        { autoStart: false },\n    );\n\n    useEffect(() => {\n        if (checking > 0) {\n            start();\n        } else {\n            stop();\n        }\n    }, [checking, start, stop]);\n\n    if (checking > 0) {\n        return `Checking ${domainCount(checking)}…`;\n    }\n\n    return sawChecking ? 'All checks finished.' : '';\n}\n\nexport function useNow(): number {\n    const [now, setNow] = useState(() => Date.now());\n\n    useEffect(() => {\n        const timer = window.setInterval(\n            () => setNow(Date.now()),\n            CLOCK_TICK_MS,\n        );\n\n        return () => window.clearInterval(timer);\n    }, []);",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/resources/js/components/watchlist/use-watchlist-state.ts#L13"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/resources/js/components/watchlist/use-watchlist-state.ts#L13"
                     }
                 ],
                 "tests": [
@@ -336,25 +336,25 @@
                         "ref": "tests/Feature/Watchlist/WatchlistPageTest.php",
                         "path": "tests/Feature/Watchlist/WatchlistPageTest.php",
                         "symbol": null,
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/tests/Feature/Watchlist/WatchlistPageTest.php"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/tests/Feature/Watchlist/WatchlistPageTest.php"
                     },
                     {
                         "ref": "tests/Feature/Watchlist/AddDomainsTest.php",
                         "path": "tests/Feature/Watchlist/AddDomainsTest.php",
                         "symbol": null,
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/tests/Feature/Watchlist/AddDomainsTest.php"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/tests/Feature/Watchlist/AddDomainsTest.php"
                     },
                     {
                         "ref": "tests/Feature/Jobs/CheckWatchedDomainTest.php",
                         "path": "tests/Feature/Jobs/CheckWatchedDomainTest.php",
                         "symbol": null,
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/tests/Feature/Jobs/CheckWatchedDomainTest.php"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/tests/Feature/Jobs/CheckWatchedDomainTest.php"
                     },
                     {
                         "ref": "e2e/tests/tour.spec.ts#showChecking",
                         "path": "e2e/tests/tour.spec.ts",
                         "symbol": "showChecking",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/e2e/tests/tour.spec.ts#L174"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/e2e/tests/tour.spec.ts#L174"
                     }
                 ]
             }
@@ -394,7 +394,7 @@
                         "symbol": "handle",
                         "line": 61,
                         "excerpt": "    public function handle(RdapClient $client): void\n    {\n        $domain = WatchedDomain::find($this->watchedDomainId);\n        if ($domain === null) {\n            return;\n        }\n\n        $extensions = array_values(array_filter(config()->array('watchlist.extensions'), is_string(...)));\n        $name = DomainName::tryFromInput($domain->name, $extensions);\n\n        // A stored name always passed this check; it can only fail if its extension left the config.\n        $result = $name instanceof DomainName ? $client->lookup($name) : LookupResult::failed(LookupFailure::NoRdapServer);\n\n        $domain->forceFill($this->changesFor($result) + ['check_queued_at' => null])->save();\n    }\n\n    public function failed(?Throwable $exception): void\n    {\n        WatchedDomain::find($this->watchedDomainId)?->forceFill(\n            $this->failureChanges(LookupFailure::CheckDidNotFinish, null) + ['check_queued_at' => null],\n        )->save();\n    }\n\n    /**\n     * The columns each outcome changes, as the data model in A1 describes.\n     *\n     * @return array<string, mixed>\n     */\n    private function changesFor(LookupResult $result): array\n    {\n        if ($result->outcome === LookupOutcome::Failed) {\n            return $this->failureChanges($result->failure ?? LookupFailure::UnexpectedResponse, $result->httpStatus);\n        }\n\n        $record = $result->record;\n        $now = CarbonImmutable::now();\n\n        return [\n            'registrar' => $record?->registrar,\n            'registered_at' => $record?->registeredAt,",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Jobs/CheckWatchedDomain.php#L61"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Jobs/CheckWatchedDomain.php#L61"
                     },
                     {
                         "ref": "app/Rdap/RdapClient.php#lookup",
@@ -402,7 +402,7 @@
                         "symbol": "lookup",
                         "line": 31,
                         "excerpt": "    public function lookup(DomainName $domain): LookupResult\n    {\n        $base = $this->bootstrap->baseUrlFor($domain->extension);\n        if ($base === null) {\n            return LookupResult::failed(LookupFailure::NoRdapServer);\n        }\n\n        try {\n            $response = $this->http\n                ->withOptions(['stream' => true])\n                ->withHeaders(['Accept' => 'application/rdap+json', 'User-Agent' => self::USER_AGENT])\n                ->connectTimeout($this->config->integer('watchlist.connect_timeout_seconds'))\n                ->timeout($this->config->integer('watchlist.timeout_seconds'))\n                ->withoutRedirecting()\n                ->get($base . 'domain/' . rawurlencode($domain->name));\n        } catch (ConnectionException|RequestException) {\n            // A RequestException here is an error answer cut off mid-body: a transport failure, like a\n            // dropped connection. Its message quotes the body, so it's never used (T13, T18).\n            return LookupResult::failed(LookupFailure::NoAnswer);\n        }\n\n        return $this->resultFrom($response, $domain);\n    }\n\n    private function resultFrom(Response $response, DomainName $domain): LookupResult\n    {\n        $status = $response->status();\n\n        return match (true) {\n            $status === 404 => LookupResult::notRegistered(),\n            $status === 429 => LookupResult::failed(LookupFailure::RateLimitedByRegistry),\n            $status !== 200 => LookupResult::failed(LookupFailure::RegistryError, $status),\n            default => $this->resultFromBody($response, $domain),\n        };\n    }\n\n    private function resultFromBody(Response $response, DomainName $domain): LookupResult\n    {\n        $limit = $this->config->integer('watchlist.max_response_bytes');\n        $declared = $response->header('Content-Length');",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Rdap/RdapClient.php#L31"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Rdap/RdapClient.php#L31"
                     },
                     {
                         "ref": "app/Rdap/RdapDomainParser.php#parse",
@@ -410,7 +410,7 @@
                         "symbol": "parse",
                         "line": 33,
                         "excerpt": "    public function parse(array $json, DomainName $requested): DomainRecord\n    {\n        if (($json['objectClassName'] ?? null) !== 'domain') {\n            throw new UnexpectedRdapResponse('The answer is not a domain object.');\n        }\n\n        $ldhName = $json['ldhName'] ?? null;\n        if (! is_string($ldhName) || strtolower($ldhName) !== $requested->name) {\n            throw new UnexpectedRdapResponse('The answer is for another domain.');\n        }\n\n        $dates = $this->eventDates($json['events'] ?? []);\n\n        return new DomainRecord(\n            name: $requested->name,\n            registeredAt: $dates['registration'] ?? null,\n            expiresAt: $dates['expiration'] ?? null,\n            statuses: $this->statuses($json['status'] ?? []),\n            registrar: $this->registrar($json['entities'] ?? []),\n        );\n    }\n\n    /**\n     * @return array<string, CarbonImmutable>  the first date of each event action in DATED_EVENTS\n     */\n    private function eventDates(mixed $events): array\n    {\n        if (! is_array($events)) {\n            throw new UnexpectedRdapResponse('The events are not a list.');\n        }\n\n        $dates = [];\n        foreach ($events as $event) {\n            $action = is_array($event) ? ($event['eventAction'] ?? null) : null;\n            $date = is_array($event) ? ($event['eventDate'] ?? null) : null;\n            if (! is_string($action) || ! in_array($action, self::DATED_EVENTS, true) || $date === null) {\n                continue;\n            }\n\n            $dates[$action] ??= $this->date($date);",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Rdap/RdapDomainParser.php#L33"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Rdap/RdapDomainParser.php#L33"
                     },
                     {
                         "ref": "app/Watchlist/HealthClassifier.php#classify",
@@ -418,7 +418,7 @@
                         "symbol": "classify",
                         "line": 25,
                         "excerpt": "    public function classify(DomainSnapshot $snapshot, CarbonImmutable $today): HealthReport\n    {\n        return match ($snapshot->outcome) {\n            null => new HealthReport(DomainHealth::Pending, null, null, false),\n            LookupOutcome::Failed => new HealthReport(DomainHealth::Unknown, null, $this->failureReason($snapshot), false),\n            LookupOutcome::NotRegistered => new HealthReport(DomainHealth::NotRegistered, null, null, false),\n            LookupOutcome::Registered => $this->registeredHealth($snapshot, $today),\n        };\n    }\n\n    private function registeredHealth(DomainSnapshot $snapshot, CarbonImmutable $today): HealthReport\n    {\n        // The status wins over the date: .com and .net names are renewed by the registry at expiry,\n        // so the date can be a year ahead while the name is being deleted. Days left would mislead.\n        if (array_intersect(self::REDEMPTION_STATUSES, $snapshot->statuses) !== []) {\n            return new HealthReport(DomainHealth::Expired, null, null, true);\n        }\n\n        if ($snapshot->expiresAt === null) {\n            return new HealthReport(DomainHealth::Unknown, null, HealthReport::NO_EXPIRY_DATE, false);\n        }\n\n        // Carbon 3's diffInDays is a signed float: compare both dates at UTC midnight, then cast.\n        $daysLeft = (int) $today->utc()->startOfDay()->diffInDays($snapshot->expiresAt->utc()->startOfDay());\n\n        $health = match (true) {\n            $daysLeft < 0 => DomainHealth::Expired,\n            $daysLeft <= $this->expiringSoonDays => DomainHealth::ExpiringSoon,\n            default => DomainHealth::Ok,\n        };\n\n        return new HealthReport($health, $daysLeft, null, false);\n    }\n\n    private function failureReason(DomainSnapshot $snapshot): ?string\n    {\n        if ($snapshot->failure === LookupFailure::RegistryError) {\n            return str_replace('{code}', (string) $snapshot->httpStatus, $snapshot->failure->label());\n        }\n",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Watchlist/HealthClassifier.php#L25"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Watchlist/HealthClassifier.php#L25"
                     }
                 ],
                 "tests": [
@@ -426,31 +426,31 @@
                         "ref": "tests/Feature/Jobs/CheckWatchedDomainTest.php",
                         "path": "tests/Feature/Jobs/CheckWatchedDomainTest.php",
                         "symbol": null,
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/tests/Feature/Jobs/CheckWatchedDomainTest.php"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/tests/Feature/Jobs/CheckWatchedDomainTest.php"
                     },
                     {
                         "ref": "tests/Feature/Rdap/RdapClientTest.php",
                         "path": "tests/Feature/Rdap/RdapClientTest.php",
                         "symbol": null,
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/tests/Feature/Rdap/RdapClientTest.php"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/tests/Feature/Rdap/RdapClientTest.php"
                     },
                     {
                         "ref": "tests/Unit/Rdap/RdapDomainParserTest.php",
                         "path": "tests/Unit/Rdap/RdapDomainParserTest.php",
                         "symbol": null,
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/tests/Unit/Rdap/RdapDomainParserTest.php"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/tests/Unit/Rdap/RdapDomainParserTest.php"
                     },
                     {
                         "ref": "tests/Unit/Watchlist/HealthClassifierTest.php",
                         "path": "tests/Unit/Watchlist/HealthClassifierTest.php",
                         "symbol": null,
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/tests/Unit/Watchlist/HealthClassifierTest.php"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/tests/Unit/Watchlist/HealthClassifierTest.php"
                     },
                     {
                         "ref": "e2e/tests/tour.spec.ts#showStatuses",
                         "path": "e2e/tests/tour.spec.ts",
                         "symbol": "showStatuses",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/e2e/tests/tour.spec.ts#L203"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/e2e/tests/tour.spec.ts#L203"
                     }
                 ]
             }
@@ -478,7 +478,7 @@
                         "symbol": "sort",
                         "line": 25,
                         "excerpt": "    public function sort(array $entries): array\n    {\n        usort($entries, fn(WatchlistEntry $left, WatchlistEntry $right): int => $this->key($left) <=> $this->key($right));\n\n        return $entries;\n    }\n\n    /**\n     * @return array{int, int, string}\n     */\n    private function key(WatchlistEntry $entry): array\n    {\n        $report = $entry->report;\n        $expiresAt = $entry->snapshot->expiresAt;\n\n        if ($report->inRedemption) {\n            return [self::IN_REDEMPTION, 0, $entry->name];\n        }\n\n        if ($report->health === DomainHealth::NotRegistered) {\n            return [self::NOT_REGISTERED, 0, $entry->name];\n        }\n\n        // An Unknown row may keep an earlier expiry date, but it has no days left, so it sorts as undated.\n        // Keyed on the UTC date, the basis of days left, so rows showing the same date tie on name.\n        if ($report->daysLeft !== null && $expiresAt !== null) {\n            return [self::DATED, $expiresAt->utc()->startOfDay()->getTimestamp(), $entry->name];\n        }\n\n        return [self::UNDATED, 0, $entry->name];\n    }\n}\n",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Watchlist/ExpiryOrder.php#L25"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Watchlist/ExpiryOrder.php#L25"
                     }
                 ],
                 "tests": [
@@ -486,13 +486,13 @@
                         "ref": "tests/Unit/Watchlist/ExpiryOrderTest.php",
                         "path": "tests/Unit/Watchlist/ExpiryOrderTest.php",
                         "symbol": null,
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/tests/Unit/Watchlist/ExpiryOrderTest.php"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/tests/Unit/Watchlist/ExpiryOrderTest.php"
                     },
                     {
                         "ref": "e2e/tests/tour.spec.ts#showUrgencyOrder",
                         "path": "e2e/tests/tour.spec.ts",
                         "symbol": "showUrgencyOrder",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/e2e/tests/tour.spec.ts#L217"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/e2e/tests/tour.spec.ts#L217"
                     }
                 ]
             }
@@ -523,7 +523,7 @@
                         "symbol": "tryFromInput",
                         "line": 27,
                         "excerpt": "    public static function tryFromInput(string $input, array $extensions): self|NameRejection\n    {\n        $trimmed = trim($input);\n        if ($trimmed === '') {\n            return NameRejection::Empty;\n        }\n\n        // Any byte outside ASCII, before lowercasing: mb_strtolower would turn the Kelvin sign into \"k\".\n        if (preg_match('/[\\x80-\\xFF]/', $trimmed) === 1) {\n            return NameRejection::NotAscii;\n        }\n\n        $name = strtolower($trimmed);\n        $labels = explode('.', $name);\n\n        $rejection = self::shapeRejection($name, $labels) ?? self::labelRejection($labels);\n        if ($rejection !== null) {\n            return $rejection;\n        }\n\n        if (count($labels) === 1) {\n            return NameRejection::NoExtension;\n        }\n\n        if (! in_array($labels[1], $extensions, true)) {\n            return NameRejection::UnsupportedExtension;\n        }\n\n        return new self($name, $labels[1]);\n    }\n\n    /**\n     * @param  list<string>  $labels\n     */\n    private static function shapeRejection(string $name, array $labels): ?NameRejection\n    {\n        if (strpbrk($name, '/:?#@') !== false) {\n            return NameRejection::LooksLikeUrl;\n        }\n",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Watchlist/DomainName.php#L27"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Watchlist/DomainName.php#L27"
                     },
                     {
                         "ref": "resources/js/components/watchlist/messages.tsx#AddSummary",
@@ -531,7 +531,7 @@
                         "symbol": "AddSummary",
                         "line": 46,
                         "excerpt": "export function AddSummary({ summary }: { summary: Summary }) {\n    const added = summary.added > 0;\n\n    return (\n        <Alert\n            role=\"none\"\n            data-testid=\"add-summary\"\n            className={cn(ALERT, added ? 'border-success-line' : 'border-line')}\n        >\n            {added ? (\n                <CircleCheck aria-hidden=\"true\" className=\"text-success\" />\n            ) : (\n                <Info aria-hidden=\"true\" className=\"text-ink-muted\" />\n            )}\n            <AlertDescription className=\"text-body\">\n                <p>{summaryLine(summary)}</p>\n                {summary.invalid.length > 0 && (\n                    <ul data-testid=\"add-summary-invalid\" className=\"list-none\">\n                        {summary.invalid.map((item) => (\n                            <li key={item.entry} className=\"break-all\">\n                                <span className=\"font-mono\">{item.entry}</span>:{' '}\n                                {item.reason}\n                            </li>\n                        ))}\n                    </ul>\n                )}\n            </AlertDescription>\n        </Alert>\n    );\n}\n\nexport function RemovedAlert({ removed }: { removed: number }) {\n    return (\n        <Alert role=\"none\" className={cn(ALERT, 'border-success-line')}>\n            <CircleCheck aria-hidden=\"true\" className=\"text-success\" />\n            <AlertDescription className=\"text-body\">\n                Removed {domainCount(removed)}.\n            </AlertDescription>\n        </Alert>\n    );",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/resources/js/components/watchlist/messages.tsx#L46"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/resources/js/components/watchlist/messages.tsx#L46"
                     },
                     {
                         "ref": "app/Http/Middleware/SecurityHeaders.php#handle",
@@ -539,7 +539,7 @@
                         "symbol": "handle",
                         "line": 22,
                         "excerpt": "    public function handle(Request $request, Closure $next): Response\n    {\n        $nonce = $this->vite->useCspNonce();\n\n        // PHP's built-in server sends it at the SAPI level, outside the response object (T13).\n        header_remove('X-Powered-By');\n\n        $response = $next($request);\n        $response->headers->remove('X-Powered-By');\n        $response->headers->add($this->headers($nonce));\n\n        return $response;\n    }\n\n    /**\n     * @return array<string, string>\n     */\n    private function headers(string $nonce): array\n    {\n        return [\n            'Content-Security-Policy' => $this->contentSecurityPolicy($nonce),\n            'X-Content-Type-Options' => 'nosniff',\n            'X-Frame-Options' => 'DENY',\n            'Referrer-Policy' => 'strict-origin-when-cross-origin',\n            'Permissions-Policy' => 'camera=(), microphone=(), geolocation=()',\n            'Cross-Origin-Opener-Policy' => 'same-origin',\n        ];\n    }\n\n    private function contentSecurityPolicy(string $nonce): string\n    {\n        $dev = $this->viteDevOrigins();\n\n        return implode('; ', [\n            \"default-src 'self'\",\n            \"script-src 'self' 'nonce-{$nonce}'{$dev['http']}\",\n            \"style-src 'self' 'unsafe-inline'{$dev['http']}\",\n            \"img-src 'self' data:{$dev['http']}\",\n            \"font-src 'self'{$dev['http']}\",\n            \"connect-src 'self'{$dev['http']}{$dev['ws']}\",",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Http/Middleware/SecurityHeaders.php#L22"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Http/Middleware/SecurityHeaders.php#L22"
                     }
                 ],
                 "tests": [
@@ -547,19 +547,19 @@
                         "ref": "tests/Unit/Watchlist/DomainNameTest.php",
                         "path": "tests/Unit/Watchlist/DomainNameTest.php",
                         "symbol": null,
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/tests/Unit/Watchlist/DomainNameTest.php"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/tests/Unit/Watchlist/DomainNameTest.php"
                     },
                     {
                         "ref": "tests/Feature/Security/SecurityHeadersTest.php",
                         "path": "tests/Feature/Security/SecurityHeadersTest.php",
                         "symbol": null,
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/tests/Feature/Security/SecurityHeadersTest.php"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/tests/Feature/Security/SecurityHeadersTest.php"
                     },
                     {
                         "ref": "e2e/tests/tour.spec.ts#pasteScript",
                         "path": "e2e/tests/tour.spec.ts",
                         "symbol": "pasteScript",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/e2e/tests/tour.spec.ts#L229"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/e2e/tests/tour.spec.ts#L229"
                     }
                 ]
             }
@@ -588,7 +588,7 @@
                         "symbol": "RemoveDialog",
                         "line": 21,
                         "excerpt": "export function RemoveDialog({\n    count,\n    open,\n    removing,\n    onOpenChange,\n    onConfirm,\n    onClosed,\n}: Props) {\n    return (\n        <Dialog open={open} onOpenChange={onOpenChange}>\n            <DialogContent\n                onCloseAutoFocus={(event) => {\n                    event.preventDefault();\n                    onClosed();\n                }}\n            >\n                <DialogTitle>Remove {domainCount(count)}?</DialogTitle>\n                <DialogDescription>\n                    They'll be removed from your watchlist. This can't be\n                    undone.\n                </DialogDescription>\n                <DialogFooter className=\"gap-2\">\n                    <DialogClose asChild>\n                        <Button variant=\"outline\" className=\"h-11 sm:h-10\">\n                            Cancel\n                        </Button>\n                    </DialogClose>\n                    <Button\n                        data-testid=\"confirm-remove\"\n                        variant=\"destructive\"\n                        className=\"h-11 sm:h-10\"\n                        disabled={removing}\n                        onClick={onConfirm}\n                    >\n                        Remove\n                    </Button>\n                </DialogFooter>\n            </DialogContent>\n        </Dialog>\n    );",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/resources/js/components/watchlist/remove-dialog.tsx#L21"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/resources/js/components/watchlist/remove-dialog.tsx#L21"
                     },
                     {
                         "ref": "app/Http/Controllers/WatchlistController.php#destroy",
@@ -596,7 +596,7 @@
                         "symbol": "destroy",
                         "line": 49,
                         "excerpt": "    public function destroy(SelectedDomainsRequest $request, LoggerInterface $log): RedirectResponse\n    {\n        $user = $this->owner($request);\n        // Ids that belong to someone else simply match nothing (T1).\n        $removed = $user->watchedDomains()->whereKey($request->ids())->delete();\n\n        $log->info('Removed watched domains', ['user_id' => $user->id, 'action' => 'remove', 'count' => $removed]);\n\n        return to_route('watchlist.index')->with('removed', $removed);\n    }\n\n    /**\n     * A poll can land between a write and the redirect's full visit; it doesn't show the flashes, so it mustn't\n     * use them up (A2 S2, S7, S8).\n     */\n    private function keepFlashesThroughPolls(Request $request): void\n    {\n        $partial = $request->header('X-Inertia-Partial-Data');\n\n        if (! is_string($partial)) {\n            return;\n        }\n\n        $requested = explode(',', $partial);\n        $request->session()->keep(array_values(array_diff(self::FLASHED, $requested)));\n    }\n\n    private function owner(Request $request): User\n    {\n        $user = $request->user();\n\n        if (! $user instanceof User) {\n            throw new AuthenticationException();\n        }\n\n        return $user;\n    }\n}\n",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Http/Controllers/WatchlistController.php#L49"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Http/Controllers/WatchlistController.php#L49"
                     }
                 ],
                 "tests": [
@@ -604,13 +604,13 @@
                         "ref": "tests/Feature/Watchlist/RemoveDomainsTest.php",
                         "path": "tests/Feature/Watchlist/RemoveDomainsTest.php",
                         "symbol": null,
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/tests/Feature/Watchlist/RemoveDomainsTest.php"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/tests/Feature/Watchlist/RemoveDomainsTest.php"
                     },
                     {
                         "ref": "e2e/tests/tour.spec.ts#removeDomains",
                         "path": "e2e/tests/tour.spec.ts",
                         "symbol": "removeDomains",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/e2e/tests/tour.spec.ts#L258"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/e2e/tests/tour.spec.ts#L258"
                     }
                 ]
             }
@@ -640,7 +640,7 @@
                         "symbol": "configureRateLimiters",
                         "line": 42,
                         "excerpt": "    protected function configureRateLimiters(): void\n    {\n        RateLimiter::for('watchlist-reads', fn(Request $request): Limit => Limit::perMinute(\n            config()->integer('watchlist.limits.reads_per_minute'),\n        )->by((string) $request->user()?->id));\n\n        RateLimiter::for('watchlist-writes', fn(Request $request): Limit => Limit::perMinute(\n            config()->integer('watchlist.limits.writes_per_minute'),\n        )->by((string) $request->user()?->id));\n\n        RateLimiter::for('registration', fn(Request $request): Limit => Limit::perHour(\n            config()->integer('watchlist.limits.registrations_per_hour'),\n        )->by((string) $request->ip()));\n\n        // One global key, so a job carries nothing but its row id (T18).\n        RateLimiter::for('rdap', fn(): Limit => Limit::perMinute(\n            config()->integer('watchlist.limits.lookups_per_minute'),\n        )->by('rdap'));\n    }\n\n    /**\n     * Configure default behaviors for production-ready applications.\n     */\n    protected function configureDefaults(): void\n    {\n        Date::use(CarbonImmutable::class);\n\n        Model::shouldBeStrict(! app()->isProduction());\n\n        DB::prohibitDestructiveCommands(\n            app()->isProduction(),\n        );\n\n        Password::defaults(\n            fn(): ?Password => app()->isProduction()\n            ? Password::min(12)\n                ->mixedCase()\n                ->letters()\n                ->numbers()\n                ->symbols()",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Providers/AppServiceProvider.php#L42"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Providers/AppServiceProvider.php#L42"
                     },
                     {
                         "ref": "bootstrap/app.php",
@@ -648,7 +648,7 @@
                         "symbol": null,
                         "line": 1,
                         "excerpt": "<?php\n\ndeclare(strict_types=1);\n\nuse App\\Http\\Middleware\\HandleInertiaRequests;\nuse App\\Http\\Middleware\\SecurityHeaders;\nuse Illuminate\\Foundation\\Application;\nuse Illuminate\\Foundation\\Configuration\\Exceptions;\nuse Illuminate\\Foundation\\Configuration\\Middleware;\nuse Illuminate\\Http\\Exceptions\\ThrottleRequestsException;\nuse Illuminate\\Http\\RedirectResponse;\nuse Illuminate\\Http\\Middleware\\AddLinkHeadersForPreloadedAssets;\nuse Illuminate\\Http\\Request;\n\nreturn Application::configure(basePath: dirname(__DIR__))\n    ->withRouting(\n        web: __DIR__ . '/../routes/web.php',\n        commands: __DIR__ . '/../routes/console.php',\n        health: '/up',\n    )\n    ->withMiddleware(function (Middleware $middleware): void {\n        $middleware->encryptCookies(except: ['sidebar_state']);\n\n        // Global, so a redirect from auth or throttle, a 429, a 404 and /up carry the headers too (T13, T17).\n        $middleware->append(SecurityHeaders::class);\n\n        $middleware->web(append: [\n            HandleInertiaRequests::class,\n            AddLinkHeadersForPreloadedAssets::class,\n        ]);\n    })\n    ->withExceptions(function (Exceptions $exceptions): void {\n        $exceptions->shouldRenderJsonWhen(\n            fn(Request $request) => $request->is('api/*') || $request->expectsJson(),\n        );\n\n        // Inertia would show a plain 429 in a modal, so a throttled watchlist write goes back to the\n        // page with the wait in seconds (validation.md V17). Reads keep the 429.\n        $exceptions->render(function (ThrottleRequestsException $exception, Request $request): ?RedirectResponse {\n            if ($request->isMethodSafe() || ! $request->headers->has('X-Inertia') || ! $request->routeIs('watchlist.*')) {",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/bootstrap/app.php#L1"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/bootstrap/app.php#L1"
                     },
                     {
                         "ref": "resources/js/components/watchlist/messages.tsx#RateLimitAlert",
@@ -656,7 +656,7 @@
                         "symbol": "RateLimitAlert",
                         "line": 88,
                         "excerpt": "export function RateLimitAlert({ seconds }: { seconds: number }) {\n    return (\n        <Alert\n            role=\"alert\"\n            data-testid=\"rate-limit-message\"\n            className={cn(ALERT, 'border-warning-line bg-warning-soft')}\n        >\n            <CircleAlert aria-hidden=\"true\" className=\"text-warning-icon\" />\n            <AlertDescription className=\"text-warning-ink\">\n                Too many requests. Try again in {secondsCount(seconds)}.\n            </AlertDescription>\n        </Alert>\n    );\n}\n\ntype EmptyStateProps = {\n    onAdd: (event: MouseEvent<HTMLButtonElement>) => void;\n    underToolbar: boolean;\n};\n\nexport function EmptyState({ onAdd, underToolbar }: EmptyStateProps) {\n    return (\n        <div\n            data-testid=\"empty-state\"\n            className={cn(\n                'flex flex-col items-center gap-2 px-4 py-12 text-center',\n                underToolbar && 'border-t border-line',\n            )}\n        >\n            <div className=\"flex size-12 items-center justify-center rounded-xl bg-brand-soft text-brand\">\n                <AppLogoIcon aria-hidden=\"true\" className=\"size-6\" />\n            </div>\n            <p className=\"mt-2 text-base font-semibold text-ink\">\n                No domains yet.\n            </p>\n            <p className=\"max-w-sm text-sm text-ink-muted\">\n                Paste the domains you want to watch. Expiry dates and statuses\n                appear as each one is checked.\n            </p>\n            <Button",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/resources/js/components/watchlist/messages.tsx#L88"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/resources/js/components/watchlist/messages.tsx#L88"
                     }
                 ],
                 "tests": [
@@ -664,13 +664,13 @@
                         "ref": "tests/Feature/Security/RateLimitTest.php",
                         "path": "tests/Feature/Security/RateLimitTest.php",
                         "symbol": null,
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/tests/Feature/Security/RateLimitTest.php"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/tests/Feature/Security/RateLimitTest.php"
                     },
                     {
                         "ref": "e2e/tests/tour.spec.ts#hitRateLimit",
                         "path": "e2e/tests/tour.spec.ts",
                         "symbol": "hitRateLimit",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/e2e/tests/tour.spec.ts#L285"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/e2e/tests/tour.spec.ts#L285"
                     }
                 ]
             }
@@ -701,7 +701,7 @@
                         "symbol": "index",
                         "line": 24,
                         "excerpt": "    public function index(Request $request, WatchlistPresenter $presenter): Response\n    {\n        $user = $this->owner($request);\n        $this->keepFlashesThroughPolls($request);\n\n        return Inertia::render('watchlist/index', [\n            'domains' => fn(): array => $presenter->rows($user->watchedDomains()->get(), CarbonImmutable::now('UTC')),\n            'summary' => $request->session()->get('summary'),\n            'removed' => $request->session()->get('removed'),\n            'rateLimitedFor' => $request->session()->get('rateLimitedFor'),\n            'limits' => [\n                'perPaste' => config()->integer('watchlist.limits.domains_per_paste'),\n                'perUser' => config()->integer('watchlist.limits.domains_per_user'),\n                'pasteCharacters' => config()->integer('watchlist.limits.paste_characters'),\n            ],\n        ]);\n    }\n\n    public function store(AddDomainsRequest $request, AddDomainsToWatchlist $addDomains): RedirectResponse\n    {\n        $summary = $addDomains->handle($this->owner($request), $request->parsedList());\n\n        return to_route('watchlist.index')->with('summary', $summary);\n    }\n\n    public function destroy(SelectedDomainsRequest $request, LoggerInterface $log): RedirectResponse\n    {\n        $user = $this->owner($request);\n        // Ids that belong to someone else simply match nothing (T1).\n        $removed = $user->watchedDomains()->whereKey($request->ids())->delete();\n\n        $log->info('Removed watched domains', ['user_id' => $user->id, 'action' => 'remove', 'count' => $removed]);\n\n        return to_route('watchlist.index')->with('removed', $removed);\n    }\n\n    /**\n     * A poll can land between a write and the redirect's full visit; it doesn't show the flashes, so it mustn't\n     * use them up (A2 S2, S7, S8).\n     */",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Http/Controllers/WatchlistController.php#L24"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Http/Controllers/WatchlistController.php#L24"
                     },
                     {
                         "ref": "app/Http/Presenters/WatchlistPresenter.php#rows",
@@ -709,7 +709,7 @@
                         "symbol": "rows",
                         "line": 40,
                         "excerpt": "    public function rows(iterable $domains, CarbonImmutable $today): array\n    {\n        $entries = [];\n\n        foreach ($domains as $domain) {\n            $entries[] = $this->entry($domain, $today);\n        }\n\n        return array_map($this->row(...), $this->order->sort($entries));\n    }\n\n    private function entry(WatchedDomain $domain, CarbonImmutable $today): WatchlistEntry\n    {\n        $snapshot = new DomainSnapshot(\n            outcome: $domain->last_outcome,\n            failure: $domain->last_failure,\n            httpStatus: $domain->last_http_status,\n            expiresAt: $domain->expires_at,\n            statuses: $domain->statuses,\n        );\n\n        return new WatchlistEntry(\n            id: $domain->id,\n            name: $domain->name,\n            snapshot: $snapshot,\n            report: $this->classifier->classify($snapshot, $today),\n            checking: $domain->check_queued_at !== null,\n            lastConfirmedAt: $domain->last_confirmed_at,\n        );\n    }\n\n    /**\n     * @return WatchlistRow\n     */\n    private function row(WatchlistEntry $entry): array\n    {\n        return [\n            'id' => $entry->id,\n            'name' => $entry->name,\n            'expiresAt' => $entry->snapshot->expiresAt?->utc()->toIso8601ZuluString(),",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Http/Presenters/WatchlistPresenter.php#L40"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Http/Presenters/WatchlistPresenter.php#L40"
                     }
                 ],
                 "tests": [
@@ -717,25 +717,25 @@
                         "ref": "tests/Feature/Watchlist/WatchlistPageTest.php",
                         "path": "tests/Feature/Watchlist/WatchlistPageTest.php",
                         "symbol": null,
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/tests/Feature/Watchlist/WatchlistPageTest.php"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/tests/Feature/Watchlist/WatchlistPageTest.php"
                     },
                     {
                         "ref": "tests/Feature/Watchlist/RemoveDomainsTest.php",
                         "path": "tests/Feature/Watchlist/RemoveDomainsTest.php",
                         "symbol": null,
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/tests/Feature/Watchlist/RemoveDomainsTest.php"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/tests/Feature/Watchlist/RemoveDomainsTest.php"
                     },
                     {
                         "ref": "e2e/tests/tour.spec.ts#switchUser",
                         "path": "e2e/tests/tour.spec.ts",
                         "symbol": "switchUser",
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/e2e/tests/tour.spec.ts#L310"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/e2e/tests/tour.spec.ts#L310"
                     },
                     {
                         "ref": "e2e/tests/edges.spec.ts",
                         "path": "e2e/tests/edges.spec.ts",
                         "symbol": null,
-                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/e2e/tests/edges.spec.ts"
+                        "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/e2e/tests/edges.spec.ts"
                     }
                 ]
             }
@@ -801,7 +801,7 @@
                 "symbol": "after",
                 "line": 48,
                 "excerpt": "    public function after(): array\n    {\n        return [\n            function (Validator $validator): void {\n                if ($validator->errors()->isNotEmpty()) {\n                    return;\n                }\n\n                $error = $this->wholePasteError($this->parsedList());\n\n                if ($error !== null) {\n                    $validator->errors()->add('paste', $error);\n                }\n            },\n        ];\n    }\n\n    public function parsedList(): ParsedDomainList\n    {\n        return $this->parsed ??= (new DomainListParser())->parse(\n            $this->string('paste')->value(),\n            array_values(array_filter(config()->array('watchlist.extensions'), 'is_string')),\n        );\n    }\n\n    private function owner(): User\n    {\n        $user = $this->user();\n\n        if (! $user instanceof User) {\n            throw new AuthenticationException();\n        }\n\n        return $user;\n    }\n\n    private function wholePasteError(ParsedDomainList $list): ?string\n    {\n        $perPaste = config()->integer('watchlist.limits.domains_per_paste');\n        $perUser = config()->integer('watchlist.limits.domains_per_user');",
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Http/Requests/AddDomainsRequest.php#L48"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Http/Requests/AddDomainsRequest.php#L48"
             },
             "x_gave_up": {
                 "ref": "app/Jobs/CheckWatchedDomain.php#failed",
@@ -809,7 +809,7 @@
                 "symbol": "failed",
                 "line": 77,
                 "excerpt": "    public function failed(?Throwable $exception): void\n    {\n        WatchedDomain::find($this->watchedDomainId)?->forceFill(\n            $this->failureChanges(LookupFailure::CheckDidNotFinish, null) + ['check_queued_at' => null],\n        )->save();\n    }\n\n    /**\n     * The columns each outcome changes, as the data model in A1 describes.\n     *\n     * @return array<string, mixed>\n     */\n    private function changesFor(LookupResult $result): array\n    {\n        if ($result->outcome === LookupOutcome::Failed) {\n            return $this->failureChanges($result->failure ?? LookupFailure::UnexpectedResponse, $result->httpStatus);\n        }\n\n        $record = $result->record;\n        $now = CarbonImmutable::now();\n\n        return [\n            'registrar' => $record?->registrar,\n            'registered_at' => $record?->registeredAt,\n            'expires_at' => $record?->expiresAt,\n            'statuses' => $record === null ? [] : $record->statuses,\n            'last_outcome' => $result->outcome,\n            'last_failure' => null,\n            'last_http_status' => null,\n            'last_checked_at' => $now,\n            'last_confirmed_at' => $now,\n        ];\n    }\n\n    /**\n     * Only these change on a failure, so the last good data stays.\n     *\n     * @return array<string, mixed>\n     */\n    private function failureChanges(LookupFailure $failure, ?int $httpStatus): array",
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Jobs/CheckWatchedDomain.php#L77"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Jobs/CheckWatchedDomain.php#L77"
             },
             "x_cancel": {
                 "ref": "resources/js/components/watchlist/remove-dialog.tsx#RemoveDialog",
@@ -817,7 +817,7 @@
                 "symbol": "RemoveDialog",
                 "line": 21,
                 "excerpt": "export function RemoveDialog({\n    count,\n    open,\n    removing,\n    onOpenChange,\n    onConfirm,\n    onClosed,\n}: Props) {\n    return (\n        <Dialog open={open} onOpenChange={onOpenChange}>\n            <DialogContent\n                onCloseAutoFocus={(event) => {\n                    event.preventDefault();\n                    onClosed();\n                }}\n            >\n                <DialogTitle>Remove {domainCount(count)}?</DialogTitle>\n                <DialogDescription>\n                    They'll be removed from your watchlist. This can't be\n                    undone.\n                </DialogDescription>\n                <DialogFooter className=\"gap-2\">\n                    <DialogClose asChild>\n                        <Button variant=\"outline\" className=\"h-11 sm:h-10\">\n                            Cancel\n                        </Button>\n                    </DialogClose>\n                    <Button\n                        data-testid=\"confirm-remove\"\n                        variant=\"destructive\"\n                        className=\"h-11 sm:h-10\"\n                        disabled={removing}\n                        onClick={onConfirm}\n                    >\n                        Remove\n                    </Button>\n                </DialogFooter>\n            </DialogContent>\n        </Dialog>\n    );",
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/resources/js/components/watchlist/remove-dialog.tsx#L21"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/resources/js/components/watchlist/remove-dialog.tsx#L21"
             },
             "x_other": {
                 "ref": "app/Http/Controllers/WatchlistController.php#destroy",
@@ -825,7 +825,7 @@
                 "symbol": "destroy",
                 "line": 49,
                 "excerpt": "    public function destroy(SelectedDomainsRequest $request, LoggerInterface $log): RedirectResponse\n    {\n        $user = $this->owner($request);\n        // Ids that belong to someone else simply match nothing (T1).\n        $removed = $user->watchedDomains()->whereKey($request->ids())->delete();\n\n        $log->info('Removed watched domains', ['user_id' => $user->id, 'action' => 'remove', 'count' => $removed]);\n\n        return to_route('watchlist.index')->with('removed', $removed);\n    }\n\n    /**\n     * A poll can land between a write and the redirect's full visit; it doesn't show the flashes, so it mustn't\n     * use them up (A2 S2, S7, S8).\n     */\n    private function keepFlashesThroughPolls(Request $request): void\n    {\n        $partial = $request->header('X-Inertia-Partial-Data');\n\n        if (! is_string($partial)) {\n            return;\n        }\n\n        $requested = explode(',', $partial);\n        $request->session()->keep(array_values(array_diff(self::FLASHED, $requested)));\n    }\n\n    private function owner(Request $request): User\n    {\n        $user = $request->user();\n\n        if (! $user instanceof User) {\n            throw new AuthenticationException();\n        }\n\n        return $user;\n    }\n}\n",
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Http/Controllers/WatchlistController.php#L49"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Http/Controllers/WatchlistController.php#L49"
             }
         },
         "stateProofs": {
@@ -834,13 +834,13 @@
                     "ref": "tests/Feature/Jobs/CheckWatchedDomainTest.php",
                     "path": "tests/Feature/Jobs/CheckWatchedDomainTest.php",
                     "symbol": null,
-                    "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/tests/Feature/Jobs/CheckWatchedDomainTest.php"
+                    "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/tests/Feature/Jobs/CheckWatchedDomainTest.php"
                 },
                 {
                     "ref": "tests/Feature/Rdap/RdapClientTest.php",
                     "path": "tests/Feature/Rdap/RdapClientTest.php",
                     "symbol": null,
-                    "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/tests/Feature/Rdap/RdapClientTest.php"
+                    "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/tests/Feature/Rdap/RdapClientTest.php"
                 }
             ],
             "ExpiringSoon": [
@@ -848,7 +848,7 @@
                     "ref": "tests/Unit/Watchlist/HealthClassifierTest.php",
                     "path": "tests/Unit/Watchlist/HealthClassifierTest.php",
                     "symbol": null,
-                    "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/tests/Unit/Watchlist/HealthClassifierTest.php"
+                    "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/tests/Unit/Watchlist/HealthClassifierTest.php"
                 }
             ]
         },
@@ -856,37 +856,37 @@
             {
                 "path": "app/Actions/Fortify/CreateNewUser.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Actions/Fortify/CreateNewUser.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Actions/Fortify/CreateNewUser.php"
             },
             {
                 "path": "app/Actions/Fortify/ResetUserPassword.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Actions/Fortify/ResetUserPassword.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Actions/Fortify/ResetUserPassword.php"
             },
             {
                 "path": "app/Concerns/PasswordValidationRules.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Concerns/PasswordValidationRules.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Concerns/PasswordValidationRules.php"
             },
             {
                 "path": "app/Concerns/ProfileValidationRules.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Concerns/ProfileValidationRules.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Concerns/ProfileValidationRules.php"
             },
             {
                 "path": "app/Http/Controllers/Controller.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Http/Controllers/Controller.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Http/Controllers/Controller.php"
             },
             {
                 "path": "app/Http/Controllers/Settings/ProfileController.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Http/Controllers/Settings/ProfileController.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Http/Controllers/Settings/ProfileController.php"
             },
             {
                 "path": "app/Http/Controllers/Settings/SecurityController.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Http/Controllers/Settings/SecurityController.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Http/Controllers/Settings/SecurityController.php"
             },
             {
                 "path": "app/Http/Middleware/HandleAppearance.php",
@@ -896,252 +896,252 @@
             {
                 "path": "app/Http/Middleware/HandleInertiaRequests.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Http/Middleware/HandleInertiaRequests.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Http/Middleware/HandleInertiaRequests.php"
             },
             {
                 "path": "app/Http/Requests/SelectedDomainsRequest.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Http/Requests/SelectedDomainsRequest.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Http/Requests/SelectedDomainsRequest.php"
             },
             {
                 "path": "app/Http/Requests/Settings/PasswordUpdateRequest.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Http/Requests/Settings/PasswordUpdateRequest.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Http/Requests/Settings/PasswordUpdateRequest.php"
             },
             {
                 "path": "app/Http/Requests/Settings/ProfileDeleteRequest.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Http/Requests/Settings/ProfileDeleteRequest.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Http/Requests/Settings/ProfileDeleteRequest.php"
             },
             {
                 "path": "app/Http/Requests/Settings/ProfileUpdateRequest.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Http/Requests/Settings/ProfileUpdateRequest.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Http/Requests/Settings/ProfileUpdateRequest.php"
             },
             {
                 "path": "app/Http/Requests/Settings/TwoFactorAuthenticationRequest.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Http/Requests/Settings/TwoFactorAuthenticationRequest.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Http/Requests/Settings/TwoFactorAuthenticationRequest.php"
             },
             {
                 "path": "app/Models/User.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Models/User.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Models/User.php"
             },
             {
                 "path": "app/Models/WatchedDomain.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Models/WatchedDomain.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Models/WatchedDomain.php"
             },
             {
                 "path": "app/Providers/FortifyServiceProvider.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Providers/FortifyServiceProvider.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Providers/FortifyServiceProvider.php"
             },
             {
                 "path": "app/Rdap/DomainRecord.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Rdap/DomainRecord.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Rdap/DomainRecord.php"
             },
             {
                 "path": "app/Rdap/LookupFailure.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Rdap/LookupFailure.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Rdap/LookupFailure.php"
             },
             {
                 "path": "app/Rdap/LookupOutcome.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Rdap/LookupOutcome.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Rdap/LookupOutcome.php"
             },
             {
                 "path": "app/Rdap/LookupResult.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Rdap/LookupResult.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Rdap/LookupResult.php"
             },
             {
                 "path": "app/Rdap/RdapBootstrap.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Rdap/RdapBootstrap.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Rdap/RdapBootstrap.php"
             },
             {
                 "path": "app/Rdap/UnexpectedRdapResponse.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Rdap/UnexpectedRdapResponse.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Rdap/UnexpectedRdapResponse.php"
             },
             {
                 "path": "app/Watchlist/DomainHealth.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Watchlist/DomainHealth.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Watchlist/DomainHealth.php"
             },
             {
                 "path": "app/Watchlist/DomainSnapshot.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Watchlist/DomainSnapshot.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Watchlist/DomainSnapshot.php"
             },
             {
                 "path": "app/Watchlist/HealthReport.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Watchlist/HealthReport.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Watchlist/HealthReport.php"
             },
             {
                 "path": "app/Watchlist/NameRejection.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Watchlist/NameRejection.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Watchlist/NameRejection.php"
             },
             {
                 "path": "app/Watchlist/ParsedDomainList.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Watchlist/ParsedDomainList.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Watchlist/ParsedDomainList.php"
             },
             {
                 "path": "app/Watchlist/WatchlistEntry.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/app/Watchlist/WatchlistEntry.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/app/Watchlist/WatchlistEntry.php"
             },
             {
                 "path": "bootstrap/providers.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/bootstrap/providers.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/bootstrap/providers.php"
             },
             {
                 "path": "config/app.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/config/app.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/config/app.php"
             },
             {
                 "path": "config/auth.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/config/auth.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/config/auth.php"
             },
             {
                 "path": "config/cache.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/config/cache.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/config/cache.php"
             },
             {
                 "path": "config/database.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/config/database.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/config/database.php"
             },
             {
                 "path": "config/filesystems.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/config/filesystems.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/config/filesystems.php"
             },
             {
                 "path": "config/inertia.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/config/inertia.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/config/inertia.php"
             },
             {
                 "path": "config/logging.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/config/logging.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/config/logging.php"
             },
             {
                 "path": "config/mail.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/config/mail.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/config/mail.php"
             },
             {
                 "path": "config/queue.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/config/queue.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/config/queue.php"
             },
             {
                 "path": "config/services.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/config/services.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/config/services.php"
             },
             {
                 "path": "config/session.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/config/session.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/config/session.php"
             },
             {
                 "path": "config/watchlist.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/config/watchlist.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/config/watchlist.php"
             },
             {
                 "path": "database/factories/UserFactory.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/database/factories/UserFactory.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/database/factories/UserFactory.php"
             },
             {
                 "path": "database/factories/WatchedDomainFactory.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/database/factories/WatchedDomainFactory.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/database/factories/WatchedDomainFactory.php"
             },
             {
                 "path": "database/migrations/0001_01_01_000000_create_users_table.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/database/migrations/0001_01_01_000000_create_users_table.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/database/migrations/0001_01_01_000000_create_users_table.php"
             },
             {
                 "path": "database/migrations/0001_01_01_000001_create_cache_table.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/database/migrations/0001_01_01_000001_create_cache_table.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/database/migrations/0001_01_01_000001_create_cache_table.php"
             },
             {
                 "path": "database/migrations/0001_01_01_000002_create_jobs_table.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/database/migrations/0001_01_01_000002_create_jobs_table.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/database/migrations/0001_01_01_000002_create_jobs_table.php"
             },
             {
                 "path": "database/migrations/2024_01_01_000000_create_passkeys_table.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/database/migrations/2024_01_01_000000_create_passkeys_table.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/database/migrations/2024_01_01_000000_create_passkeys_table.php"
             },
             {
                 "path": "database/migrations/2025_08_14_170933_add_two_factor_columns_to_users_table.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/database/migrations/2025_08_14_170933_add_two_factor_columns_to_users_table.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/database/migrations/2025_08_14_170933_add_two_factor_columns_to_users_table.php"
             },
             {
                 "path": "database/migrations/2026_11_15_000000_create_watched_domains_table.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/database/migrations/2026_11_15_000000_create_watched_domains_table.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/database/migrations/2026_11_15_000000_create_watched_domains_table.php"
             },
             {
                 "path": "database/seeders/DatabaseSeeder.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/database/seeders/DatabaseSeeder.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/database/seeders/DatabaseSeeder.php"
             },
             {
                 "path": "database/seeders/DemoSeeder.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/database/seeders/DemoSeeder.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/database/seeders/DemoSeeder.php"
             },
             {
                 "path": "database/seeders/E2eSeeder.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/database/seeders/E2eSeeder.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/database/seeders/E2eSeeder.php"
             },
             {
                 "path": "resources/css/app.css",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/resources/css/app.css"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/resources/css/app.css"
             },
             {
                 "path": "resources/js/app.tsx",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/resources/js/app.tsx"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/resources/js/app.tsx"
             },
             {
                 "path": "resources/js/components/app-logo-icon.tsx",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/resources/js/components/app-logo-icon.tsx"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/resources/js/components/app-logo-icon.tsx"
             },
             {
                 "path": "resources/js/components/app-logo.tsx",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/resources/js/components/app-logo.tsx"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/resources/js/components/app-logo.tsx"
             },
             {
                 "path": "resources/js/components/app-sidebar.tsx",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/resources/js/components/app-sidebar.tsx"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/resources/js/components/app-sidebar.tsx"
             },
             {
                 "path": "resources/js/components/appearance-tabs.tsx",
@@ -1151,62 +1151,62 @@
             {
                 "path": "resources/js/components/two-factor-setup-modal.tsx",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/resources/js/components/two-factor-setup-modal.tsx"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/resources/js/components/two-factor-setup-modal.tsx"
             },
             {
                 "path": "resources/js/components/ui/sonner.tsx",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/resources/js/components/ui/sonner.tsx"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/resources/js/components/ui/sonner.tsx"
             },
             {
                 "path": "resources/js/components/watchlist/add-domains-form.tsx",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/resources/js/components/watchlist/add-domains-form.tsx"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/resources/js/components/watchlist/add-domains-form.tsx"
             },
             {
                 "path": "resources/js/components/watchlist/copy.ts",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/resources/js/components/watchlist/copy.ts"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/resources/js/components/watchlist/copy.ts"
             },
             {
                 "path": "resources/js/components/watchlist/row-parts.tsx",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/resources/js/components/watchlist/row-parts.tsx"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/resources/js/components/watchlist/row-parts.tsx"
             },
             {
                 "path": "resources/js/components/watchlist/status-badge.tsx",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/resources/js/components/watchlist/status-badge.tsx"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/resources/js/components/watchlist/status-badge.tsx"
             },
             {
                 "path": "resources/js/components/watchlist/use-watchlist-media.ts",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/resources/js/components/watchlist/use-watchlist-media.ts"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/resources/js/components/watchlist/use-watchlist-media.ts"
             },
             {
                 "path": "resources/js/components/watchlist/watchlist-body.tsx",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/resources/js/components/watchlist/watchlist-body.tsx"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/resources/js/components/watchlist/watchlist-body.tsx"
             },
             {
                 "path": "resources/js/components/watchlist/watchlist-cards.tsx",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/resources/js/components/watchlist/watchlist-cards.tsx"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/resources/js/components/watchlist/watchlist-cards.tsx"
             },
             {
                 "path": "resources/js/components/watchlist/watchlist-header.tsx",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/resources/js/components/watchlist/watchlist-header.tsx"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/resources/js/components/watchlist/watchlist-header.tsx"
             },
             {
                 "path": "resources/js/components/watchlist/watchlist-table.tsx",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/resources/js/components/watchlist/watchlist-table.tsx"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/resources/js/components/watchlist/watchlist-table.tsx"
             },
             {
                 "path": "resources/js/components/welcome-backdrop.tsx",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/resources/js/components/welcome-backdrop.tsx"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/resources/js/components/welcome-backdrop.tsx"
             },
             {
                 "path": "resources/js/hooks/use-appearance.tsx",
@@ -1216,7 +1216,7 @@
             {
                 "path": "resources/js/layouts/settings/layout.tsx",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/resources/js/layouts/settings/layout.tsx"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/resources/js/layouts/settings/layout.tsx"
             },
             {
                 "path": "resources/js/pages/settings/appearance.tsx",
@@ -1226,27 +1226,27 @@
             {
                 "path": "resources/js/pages/welcome.tsx",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/resources/js/pages/welcome.tsx"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/resources/js/pages/welcome.tsx"
             },
             {
                 "path": "resources/js/types/watchlist.ts",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/resources/js/types/watchlist.ts"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/resources/js/types/watchlist.ts"
             },
             {
                 "path": "resources/views/app.blade.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/resources/views/app.blade.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/resources/views/app.blade.php"
             },
             {
                 "path": "routes/console.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/routes/console.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/routes/console.php"
             },
             {
                 "path": "routes/settings.php",
                 "deleted": false,
-                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/9ed7b808ed21e2ce8960a01cc54c742e79c069b0/routes/settings.php"
+                "url": "https://github.com/patrick91tolentino/domain-watchlist/blob/e362f725fc9a265d3770eeb78e05c78e3c7cd553/routes/settings.php"
             }
         ]
     }
