@@ -7,6 +7,9 @@ use App\Rdap\LookupOutcome;
 use App\Rdap\LookupResult;
 use App\Rdap\RdapClient;
 use App\Watchlist\DomainName;
+use GuzzleHttp\Exception\ResponseTransferException;
+use GuzzleHttp\Promise\Create;
+use GuzzleHttp\Psr7\Response as Psr7Response;
 use Illuminate\Http\Client\Request;
 use Illuminate\Support\Facades\Http;
 
@@ -76,6 +79,16 @@ it('maps each failure to a fixed LookupFailure (T13)', function (mixed $answer, 
     'JSON that is not an object' => [fn() => Http::response('"google.com"'), LookupFailure::UnexpectedResponse, null],
     'an answer for another name' => [fn() => Http::response(clientFixture('edited/verisign-com-wrong-name.json')), LookupFailure::UnexpectedResponse, null],
 ]);
+
+it('records an error answer cut off mid-body as no answer, without throwing (T13)', function (int $status): void {
+    fakeRegistry(fn(Request $request) => Create::rejectionFor(new ResponseTransferException(
+        'Connection reset while reading the body',
+        $request->toPsrRequest(),
+        new Psr7Response($status, ['Content-Type' => 'application/rdap+json'], '{"errorCode": ' . $status),
+    )));
+
+    expect(lookUpGoogle())->toEqual(LookupResult::failed(LookupFailure::NoAnswer));
+})->with([500, 404]);
 
 it('does not follow a redirect, and records it as a registry error (T6)', function (): void {
     fakeRegistry(Http::response('', 302, ['Location' => 'http://169.254.169.254/latest/meta-data/']));
