@@ -1,0 +1,131 @@
+# Phase 3B: Web track
+
+Security headers, rate limits, the HTTP endpoints, the page and the seeders.
+
+Owner: the **web** session, in worktree `../dw-web`, branch `phase3/web`. Time box: **50 minutes**, the last 8 for the AI
+review.
+Started:
+Finished:
+
+**Exit gate:** `composer qa` green in this worktree; steps B1–B7 committed; the page reviewed by a human; the AI
+review done; the Review brief written.
+
+Until Phase 4, the job is a stub and the health rules return Pending, so every row shows "Checking…". That's
+expected. Test what this track owns (access, limits, shape, headers), not the health rules.
+
+## Files this track owns
+
+Create or edit only these, plus this phase file (its checkboxes, `Done:` notes, times, Review brief, Open questions and Handover). For anything else, stop and ask.
+
+- `app/Http/Middleware/SecurityHeaders.php`, `bootstrap/app.php`, `app/Providers/AppServiceProvider.php`
+- `app/Http/Requests/AddDomainsRequest.php`, `app/Http/Requests/SelectedDomainsRequest.php`
+- `app/Actions/AddDomainsToWatchlist.php`, `app/Actions/Fortify/CreateNewUser.php`
+- `app/Http/Controllers/WatchlistController.php` (stub from Phase 2), `app/Http/Presenters/WatchlistPresenter.php`
+- `config/fortify.php` (the home path only)
+- `resources/views/app.blade.php`, `resources/css/app.css`, `resources/js/pages/watchlist/**`,
+  `resources/js/components/watchlist/**`, the kit's sidebar or navigation component (one nav item)
+- `database/seeders/**`
+- `tests/Feature/Watchlist/**`, `tests/Feature/Security/**`
+
+## Steps
+
+- [ ] **B0 Prepare the worktree** (no commit): `cp ../domain-watchlist/.env .env`, `composer install`,
+  `npm ci`, `touch database/database.sqlite`, `php artisan migrate`. Check: `composer qa` green.
+
+- [ ] **B1 Security headers.** `SecurityHeaders` sets every header in `docs/security.md`, with a CSP nonce from
+  `Vite::useCspNonce()`. Allow the Vite dev origin only while Vite's hot file exists. Give the kit's inline
+  script in `app.blade.php` the nonce. Remove the external font link and use the system font stack. Register
+  the middleware for the `web` group in `bootstrap/app.php`. Remove PHP's own `X-Powered-By` header
+  (`header_remove()`): the demo runs on PHP's built-in server, which would otherwise send it (T13).
+  Tests: `/login` and `/watchlist` carry every header; the CSP nonce matches the nonce on the page's script
+  tags; there's no `X-Powered-By`.
+  Check: `composer qa`.
+  Commit: `feat(security): add the security headers and CSP`
+
+- [ ] **B2 Rate limits.** The limiters exist since Phase 2; wire up the rest:
+    - Registration: if `validation.md` V12 says Fortify doesn't throttle it, apply the `registration` limiter
+      in `CreateNewUser` (a validation error when it's hit).
+    - In `bootstrap/app.php`: a `ThrottleRequestsException` on an Inertia **write** comes back as a redirect to
+      the page with a `rateLimitedFor` flash (seconds), as `validation.md` V17 decides. Reads keep the default
+      429; polling stays well under their limit.
+
+  Tests: the 6th failed login in a minute gets 429; the 4th registration in an hour fails; the 11th write in a
+  minute redirects with the flash; the 61st read gets 429.
+  Check: `composer qa`.
+  Commit: `feat(security): rate-limit registration and the watchlist`
+
+- [ ] **B3 Add pasted domains.**
+    - `AddDomainsRequest`: `paste` required, a string, at most `pasteCharacters`. Its `after()` hook parses once
+      with `DomainListParser` and adds an error to `paste` if `entryCount` exceeds `perPaste` or the list would
+      exceed `perUser`. `parsedList()` returns the result.
+    - `AddDomainsToWatchlist`, in one transaction: create the new names through `$user->watchedDomains()`,
+      count the ones already listed, set `check_queued_at`, and dispatch `CheckWatchedDomain` per row with
+      `afterCommit()`. It returns the summary from the UI contract, with `rejectedInput` being the rejected
+      entries, one per line.
+    - `WatchlistController::store`: flash the summary, redirect to `watchlist.index`.
+
+  Tests (`Queue::fake`): a mixed paste creates the right rows, queues one job each, and flashes the right
+  summary; 5,001 characters, 51 entries or a list going over 200 add nothing; `user_id` and result fields in
+  the payload change nothing (T2); guests are redirected to login.
+  Check: `composer qa`.
+  Commit: `feat(watchlist): add pasted domains and queue their checks`
+
+- [ ] **B4 Remove selected domains.** `SelectedDomainsRequest`: `ids` required, 1–200 distinct integers.
+  `WatchlistController::destroy`: delete through `$user->watchedDomains()->whereKey($ids)`; log the user id,
+  the action and the count; flash `removed`.
+  Tests: removes your own rows; **user B's request with user A's ids removes nothing and A's rows still exist
+  (T1)**; invalid `ids` give 422.
+  Check: `composer qa`.
+  Commit: `feat(watchlist): remove selected domains`
+
+- [ ] **B5 Page data.** `WatchlistPresenter`: models → `DomainSnapshot` → `HealthClassifier` →
+  `WatchlistEntry` → `ExpiryOrder` → rows exactly as the UI contract's `WatchlistRow`.
+  `WatchlistController::index` passes `domains`, `summary`, `removed` (from the session) and `limits`.
+  Tests: a user sees only their own rows (T1); every key in the contract is present with the right type;
+  `checking` follows `check_queued_at`; the page runs the same number of queries with 1 row as with 200
+  (no N+1).
+  Check: `composer qa`.
+  Commit: `feat(watchlist): serve the watchlist page data`
+
+- [ ] **B6 The page**, built to **A2**: the layouts, every screen state S0–S9, the badges, the copy deck word
+  for word, the interaction details and the accessibility checklist, using the components A2 lists. It follows
+  the page state machine (D8 in A3) and the UI contract in `a1-requirements.md`, with every `data-testid`:
+  the paste form (with `paste-error`, and `rejectedInput` put back in the box); the summary, with invalid
+  entries as plain text; the rate-limit message from the flash; the table with badges, days left, last
+  confirmed and a "Checking…" indicator; `usePoll` every 2 s, started while any row is checking and stopped
+  otherwise; checkboxes, select all, and Remove selected with a confirmation dialog; the empty state; a nav item;
+  `config/fortify.php` home set to `/watchlist`.
+  Check: `composer qa`; **[you]** with `composer dev` running: paste a mixed list and check the summary; paste
+  `<img src=x onerror=alert(1)>.com` and see it as text, with no alert; remove two rows; no CSP errors in the
+  console; look at 375 px and 1280 px wide; tick through A2's accessibility checklist.
+  Commit: `feat(watchlist): add the watchlist page`
+
+- [ ] **B7 Seeders.** `DemoSeeder`: the two demo users and their domains from `a1-requirements.md`, verified,
+  idempotent, each new row queued. `E2eSeeder`: `e2e-1@example.com` … `e2e-12@example.com`, verified, no
+  domains. `DatabaseSeeder` calls `DemoSeeder`.
+  Check: `php artisan migrate:fresh --seed` runs twice without errors or duplicates.
+  Commit: `feat(watchlist): seed the demo and end-to-end users`
+
+- [ ] **B8 Gate.** `composer qa` green. Run the **AI review** (see "How the build is checked" in
+  `README.md`) and fix what it confirms. Fill in `Finished:`, write the **Review brief** below, and add a
+  Handover entry: "ready to merge", plus the test count. Commit: `docs(plan): hand over phase 3B at step B8`
+
+**Optional, only if ahead:** Should 4 (the registrar column; the parser already provides it), then Should 5
+(sortable column headers). One commit each.
+
+## Review brief
+
+Written at the gate, for the human who reviews this track before it's merged.
+
+| File | What it does, in one line | Implements (an A1 rule, or an A3 state or transition) | Proved by |
+|---|---|---|---|
+
+**AI review findings** (`/code-review` and `/security-review`), each with its fix commit, or why it was
+rejected:
+
+**Least sure about** (up to three places, each with its file and line, where the plan was unclear or the code
+had to guess):
+
+## Open questions
+
+## Handover
