@@ -1,0 +1,6 @@
+flowchart TD
+  %% source x_rejected: app/Watchlist/NameRejection.php#NameRejection
+  s1["Log in"] --> s2["Paste a mixed list"]
+  s2 -. "every entry invalid" .-> x_rejected["Nothing added"]:::alt
+  s2 --> s3["Statuses filled in"]
+  classDef alt stroke-dasharray: 5 5
