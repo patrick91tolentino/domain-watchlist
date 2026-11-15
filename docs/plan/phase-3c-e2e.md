@@ -7,7 +7,7 @@ this track proves the harness works and that the specs type-check.
 Owner: the **end-to-end** session, in worktree `../dw-e2e`, branch `phase3/e2e`. Time box: **50 minutes**, the
 last 8 for the AI review.
 Started: 2026-11-15 12:53
-Finished:
+Finished: 2026-11-15 14:00
 
 **Exit gate:** `./scripts/e2e.sh` runs the smoke test green and leaves nothing running; the specs type-check;
 the CI file has been checked; steps C1–C5 committed; the AI review done; the Review brief written.
@@ -125,9 +125,12 @@ questions and Handover). For anything else, stop and ask.
   arguments to Playwright). A full run, as expected before the merge: smoke passed; the tour logged in and stopped
   at s1 on the stub page; E1 reached `/watchlist`; E7 and E10 found no paste box; E12 found no CSP.
 
-- [ ] **C6 Gate.** Run the **AI review** (see "How the build is checked" in `README.md`) and fix what it
+- [x] **C6 Gate.** Run the **AI review** (see "How the build is checked" in `README.md`) and fix what it
   confirms. Fill in `Finished:`, write the **Review brief** below, and add a Handover entry: "ready to merge".
   Commit: `docs(plan): hand over phase 3C at step C6`
+  Done: AI review done in a fresh session; every confirmed finding fixed in its own commit (Review brief); specs
+  updated for the add sheet; smoke 2 passed and nothing left running; `tsc --noEmit` in `e2e/` clean; `composer qa`
+  green (162 tests). The scenarios themselves first run in Phase 4.
 
 **Optional, only if ahead:** Should 3 (gitleaks in CI). Commit: `ci: scan for secrets`
 
@@ -146,10 +149,10 @@ means that.
 | `scripts/e2e.sh` | Throwaway `.env.e2e`, fresh `e2e.sqlite`, the three processes, readiness wait, Playwright, stop all | A1 "End-to-end suite"; T13 (`APP_DEBUG=false`), T19 (own database and port, `127.0.0.1`) | Smoke run green, `lsof` empty after; run with `DB_DATABASE=/nonexistent/other.sqlite APP_DEBUG=true` exported still seeded `e2e.sqlite` (12 users); the guard refuses unless environment, connection, database file and debug are the run's |
 | `e2e/package.json`, `package-lock.json`, `tsconfig.json`, `.gitignore` | Playwright 1.65.1 and TypeScript, pinned; type check | V15 | `npx tsc --noEmit` in `e2e/` |
 | `e2e/playwright.config.ts` | Chromium only, no retries, list + HTML; recording mode: video, 1280×800, `slowMo` 250, `@tour` only | A1 "End-to-end suite", "Walkthrough" (recording mode) | Smoke run; recording mode runs in Phase 4 |
-| `e2e/tests/helpers.ts` | `login`, `paste`, `pasteAndReadProps`, `xsrfRequest`; the CSP watcher (auto fixture); `pace`, `spotlight`, `chapter`, `chapters.json` and `video.webm` | A1 "Walkthrough" (the recording contract); E12 | Smoke run (the CSP fixture is on); recording runs in Phase 4 |
+| `e2e/tests/helpers.ts` | `login`; `openAddSheet`, `closeAddSheet`, `paste`, `pasteAndReadProps` (waits for the sheet to close or stay open, from the answer); `xsrfRequest`; the CSP watcher (auto fixture); `pace`, `spotlight`, `chapter`, `chapters.json` and `video.webm` | A1 "Walkthrough" (the recording contract), "UI contract"; A3 D8 `AddSheet`; E12 | Smoke run (the CSP fixture is on); the rest runs in Phase 4 |
 | `e2e/tests/smoke.spec.ts` | `/up` answers 200; the login page renders | C3 | `./scripts/e2e.sh tests/smoke.spec.ts`: 2 passed |
-| `e2e/tests/tour.spec.ts` | s1–s11 with the narration's ids; E2–E6, E8, E9, E10 (switching user), E11 | A3 walkthrough script; D3 `Queued`, `Ok`, `Expired`, `InRedemption`, `NotRegistered`, `Unknown`; A1 sorting; T4, T6, T9–T11 | Runs in Phase 4 (today it logs in and stops at s1 on the stub page) |
-| `e2e/tests/edges.spec.ts` | E1, E7, E10's forged DELETE, E12, each as its own user | A1 E1, E7, E10, E12; T1, T9, T13, T17 | Runs in Phase 4 (today E1 reaches `/watchlist`, then stops on the stub page) |
+| `e2e/tests/tour.spec.ts` | s1–s11 with the narration's ids, through the add sheet; E2–E6, E8, E9, E10 (switching user), E11 | A3 walkthrough script; D3 `Queued`, `Ok`, `Expired`, `InRedemption`, `NotRegistered`, `Unknown`; D8 `AddSheet` (stays open with entries to fix, Esc closes, focus back on the trigger); A1 sorting; T4, T6, T9–T11 | Runs in Phase 4 (before the sheet update it logged in and stopped at s1 on the stub page) |
+| `e2e/tests/edges.spec.ts` | E1, E7, E10's forged DELETE, E12, and the add sheet (a clean add closes it, summary on the page; Esc returns focus), each as its own user | A1 E1, E7, E10, E12; A3 D8 `AddSheet`; A2 "The add sheet"; T1, T9, T13, T17 | Runs in Phase 4 (before the sheet update E1 reached `/watchlist`, then stopped on the stub page) |
 
 **AI review findings** (`/code-review` and `/security-review`), each with its fix commit, or why it was
 rejected. `/security-review` couldn't run (it needs `origin/HEAD`, and nothing is pushed), so the reviewer
@@ -175,6 +178,8 @@ applied its method by hand.
   `script-src`, `img[onerror]` exists and one CSP violation is logged), so each of s8's checks can fail.
 - Also asked: s2 asserts each toured control visible before ringing it (`527328b`); the kit's duplicate
   `tests.yml` removed (`9b5a044`).
+- After the review, the approved redesign moved the paste box into a side sheet: the specs follow it in
+  `01d07ae` (type-checked; runs in Phase 4).
 - Rejected: lower-casing the expected reasons (the copy deck is capitalised, and the page must match it word for
   word); the s2 spotlight list repeating the narration (the narration is frozen, and the list follows its order).
 - Found by this session, not the review: the first guard piped `artisan env` into `grep -q`, which can fail under
@@ -183,17 +188,19 @@ applied its method by hand.
 **Least sure about** (up to three places, each with its file and line, where the plan was unclear or the code
 had to guess):
 
-- `e2e/tests/tour.spec.ts:153` and `:156`: "Checking…" lasts only until the first poll, about 2 s after the add,
-  and the fake registry answers at once. s4 pauses only briefly so the video still shows it. The every-row check
-  reads the props of the page the add returned to; it would fail if the worker finished a job in the few
-  milliseconds between the add's commit and that page's query, which is unlikely but possible. If Phase 4 sees
-  that flake, the fix is a fixed answer delay in the fake registry, which the plan doesn't have: the human's call.
-- `e2e/tests/tour.spec.ts:45` and `:226`: the redirect row expects "(HTTP 302)", which assumes 3A keeps a 3xx
+- `e2e/tests/tour.spec.ts:170` and `:174`: "Checking…" lasts only until the first poll, about 2 s after the add,
+  and the fake registry answers at once. s4 now also closes the sheet before s5, so a recording has even less time
+  to show the badge. The every-row check reads the props of the page the add returned to; it would fail if the
+  worker finished a job in the few milliseconds between the add's commit and that page's query, which is unlikely
+  but possible. If Phase 4 sees either, the fix is a fixed answer delay in the fake registry, which the plan
+  doesn't have: the human's call.
+- `e2e/tests/tour.spec.ts:47` and `:246`: the redirect row expects "(HTTP 302)", which assumes 3A keeps a 3xx
   status for the message; the dialog text follows A2's "Remove {n} domains?", while A1 words it "Remove 3 domains
   from your watchlist?".
-- `e2e/tests/helpers.ts:117`–`:170`: recording mode has never run (it records only the tour, which needs the
-  merged app). The video, `chapters.json` (an array of `{ id, startMs, endMs }`) and the screenshots are
-  type-checked, not proved.
+- `e2e/tests/helpers.ts:156`–`:230`: recording mode has never run (it records only the tour, which needs the
+  merged app). The video, `chapters.json` (an array of `{ id, startMs, endMs }`), the screenshots and the order in
+  which the fixtures tear down are type-checked and reasoned, not proved. The add-sheet helpers above them are
+  written from A1 and A2 only: the rebuilt page hasn't been seen.
 
 ## Open questions
 
@@ -227,3 +234,8 @@ had to guess):
   merging `main`; Review brief written. C6 stays unticked and `Finished:` empty: the add-form sheet redesign
   (A1 and A2 on `main`, new test ids) still needs the tour updated in one more commit. Checks: smoke 2 passed,
   nothing on 8081 or 8099 after; `tsc --noEmit` in `e2e/` clean; `composer qa` green (162 tests).
+- **2026-11-15 14:00.** Last step: C6. **Ready to merge.** Merged `main` with the add-sheet redesign and updated
+  the specs for it (`01d07ae`); C6 ticked, `Finished:` filled. Checks: smoke 2 passed, nothing on 8081 or 8099
+  after; `tsc --noEmit` in `e2e/` clean; `composer qa` green (162 tests). For Phase 4: the scenarios have never run
+  against a real page; open the Review brief's least-sure places first, and correct the narration for s2–s5 and
+  s10 to match the recording.
