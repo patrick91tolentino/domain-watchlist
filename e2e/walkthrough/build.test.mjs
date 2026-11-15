@@ -420,6 +420,29 @@ describe('refusals', () => {
         assert.doesNotThrow(() => buildWalkthrough(validInput()));
     });
 
+    it('refuses a bad commit before any git command can run', () => {
+        const scratch = mkdtempSync(path.join(os.tmpdir(), 'walkthrough-cli-'));
+        const written = path.join(scratch, 'written');
+        try {
+            const result = spawnSync(
+                process.execPath,
+                [
+                    path.join(HERE, 'build.mjs'),
+                    `--commit=--output=${written}`,
+                    `--recording=${path.join(HERE, 'sample')}`,
+                    `--out=${path.join(scratch, 'out')}`,
+                    `--repo=${REPO}`,
+                ],
+                { encoding: 'utf8' },
+            );
+            assert.equal(result.status, 1);
+            assert.match(result.stderr, /the commit must be a hex SHA/);
+            assert.ok(!existsSync(written), 'git wrote no file');
+        } finally {
+            rmSync(scratch, { recursive: true, force: true });
+        }
+    });
+
     it('exits with code 1 and names the problem when run from the command line', () => {
         const result = spawnSync(
             process.execPath,

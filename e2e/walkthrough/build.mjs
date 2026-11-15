@@ -585,6 +585,13 @@ function parseCli(argv) {
     if (missing.length > 0) {
         throw new BuildRefusal(missing.map((name) => `--${name} is required`));
     }
+    const problems = inputProblems({
+        repo: values.repo,
+        commit: values.commit,
+    });
+    if (problems.length > 0) {
+        throw new BuildRefusal(problems);
+    }
     return {
         root: path.resolve(values.root ?? path.join(HERE, '..', '..')),
         narration: values.narration ?? path.join(HERE, 'narration.json'),
@@ -598,10 +605,14 @@ function parseCli(argv) {
 }
 
 function changedSinceKit(root, commit) {
-    const output = execFileSync('git', ['diff', '--name-only', 'kit', commit], {
-        cwd: root,
-        encoding: 'utf8',
-    });
+    const output = execFileSync(
+        'git',
+        ['diff', '--name-only', '--end-of-options', 'kit', commit],
+        {
+            cwd: root,
+            encoding: 'utf8',
+        },
+    );
     return output.split('\n').filter((line) => line !== '');
 }
 
