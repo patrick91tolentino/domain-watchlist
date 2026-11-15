@@ -137,3 +137,14 @@ it('ignores every override in production: IANA, https and the allow-list still a
     Http::assertSent(fn(Request $request): bool => $request->url() === IANA_URL);
     Http::assertSentCount(1);
 });
+
+it('refuses plain http and a port in production even on an allow-listed host, with RDAP_ALLOW_HTTP set (T19)', function (string $url): void {
+    app()->detectEnvironment(fn(): string => 'production');
+    setRdapOverrides(allowHttp: true);
+    Http::fake([IANA_URL => Http::response(bootstrapListing([$url]))]);
+
+    expect(app(RdapBootstrap::class)->baseUrlFor('com'))->toBeNull();
+})->with([
+    'plain http' => 'http://rdap.verisign.com/com/v1/',
+    'a port' => 'https://rdap.verisign.com:8443/com/v1/',
+]);
