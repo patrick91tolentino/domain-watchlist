@@ -61,12 +61,20 @@ directly has been checked, and every finding is fixed and recorded below.
   `e7eaeed` (Finding 56), then red. Each break was undone with `git restore` and the tree checked clean before
   the next; nothing committed.
 
-- [ ] **4.5 Failure drills** on the demo:
+- [x] **4.5 Failure drills** on the demo:
     - Turn the network off and add a domain → "Unknown", with "no answer" as the reason (or "no lookup server"
       if the bootstrap file wasn't cached yet), while the other rows keep their data. Turn the network on, and a
       newly added domain is checked normally.
     - Run `php artisan serve` without a worker and add 3 domains → they wait on "Checking…". Start
       `php artisan queue:work` in a second terminal → they complete.
+
+  Done: the network drill was **simulated at the app** (the human's decision: turning the network off would also
+  cut off the session running the check): the demo (`local`) with the worker's `RDAP_*` overrides pointing at a
+  bootstrap file whose com, net and org servers are a closed port on `127.0.0.1`, so a lookup fails as with no
+  network but with the bootstrap available, as when it's cached. Then a worker with normal settings. The second
+  drill ran as written. Both on `php artisan serve` on port 8000, as `demo@example.com`, driven in Chromium; the
+  five drill domains were removed afterwards, the demo rows compared equal to before, and nothing was left
+  running.
 
 - [ ] **4.6 Ground truth.** For each seeded registered domain, compare the app's expiry date with the
   registry's, e.g. `curl -s <base>domain/google.com | jq -r '.events[] | select(.eventAction=="expiration") |
@@ -135,8 +143,8 @@ says so.
 
 | Drill | Expected | Observed |
 |---|---|---|
-| Network off | Unknown, with the reason; other rows keep their data | |
-| No worker, then a worker started | Rows wait on "Checking…", then complete | |
+| Network off (**simulated**: every registry behind a closed port on `127.0.0.1`) | Unknown, with the reason; other rows keep their data | `example.com` → **Unknown, "No answer within 5 seconds"** (stored `failed`, `no_answer`); the 8 other rows unchanged in the database and on the page. With the normal worker back, `example.net` → OK, expires 2027-08-30 |
+| No worker, then a worker started | Rows wait on "Checking…", then complete | `example.org`, `iana.org`, `icann.org` added: all three still "Checking…" after 15 s, 3 jobs waiting. `queue:work` started: all three OK within 8 s (2027-08-30, 2027-12-08, 2028-12-07), 0 jobs left |
 
 ### Ground truth
 
