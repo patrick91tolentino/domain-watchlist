@@ -166,3 +166,9 @@ had to guess):
   `retain-on-failure`, so `only-on-failure`; `artisan serve` moves to the next port when 8081 is taken, so the
   script refuses while anything answers on 8081 or 8099; the server, worker and registry logs go to
   `e2e/report/logs/`, which CI uploads on failure. Nothing left running (`lsof` on 8081 and 8099 empty).
+- **2026-11-15 13:30.** Last step: C5. Next: C6, the AI review in a fresh session, then the Review brief and
+  `Finished:`. Gate conditions met: `./scripts/e2e.sh tests/smoke.spec.ts` 2 passed and nothing listening on 8081
+  or 8099 afterwards; `tsc --noEmit` in `e2e/` clean; CI file read and parsed; `composer qa` green (162 tests).
+  Surprises: the guard before `migrate:fresh` first piped `artisan env` into `grep -q`, which can fail under
+  `pipefail`, fixed in its own commit; in recording mode "Checking…" is visible only until the first poll, about
+  2 s after the add, so s4 pauses briefly and s5 asserts at least one row checking (see Least sure about).
