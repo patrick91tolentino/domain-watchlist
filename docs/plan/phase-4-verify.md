@@ -53,9 +53,13 @@ directly has been checked, and every finding is fixed and recorded below.
   (Findings 54, 55: `01347a3`, `81c64cc`); then the full suite green **twice in a row**, 9/9 each (23.8 s and
   21.6 s); s5's "Checking…" held both times; nothing left on 8081 or 8099.
 
-- [ ] **4.4 Sabotage checks.** For each row: break it, run the named checks, confirm they go **red**, then
+- [x] **4.4 Sabotage checks.** For each row: break it, run the named checks, confirm they go **red**, then
   revert with `git checkout -- .`. Never commit a break. If nothing goes red, the check is too weak: strengthen
   it (commit `test(<area>): …`) and record that.
+  Done: all eight breaks caught (table below). Row 4 stayed green at first: the ASCII check before lowercasing
+  already refuses the Kelvin sign, so nothing tested the `strtolower` half of T8's control; strengthened in
+  `e7eaeed` (Finding 56), then red. Each break was undone with `git restore` and the tree checked clean before
+  the next; nothing committed.
 
 - [ ] **4.5 Failure drills** on the demo:
     - Turn the network off and add a domain → "Unknown", with "no answer" as the reason (or "no lookup server"
@@ -110,7 +114,7 @@ says so.
 |---|---|---|
 | Unit | 133 | green (after 4.1's fixes) |
 | Feature | 182 | green (after 4.1's fixes) |
-| Arch | 8 | green (after 4.1's fixes) |
+| Arch | 9 | green (8 after 4.1's fixes; 9 with `AsciiCaseTest` from 4.4) |
 | End-to-end, run 1 | 9 (smoke 2, edges 6, tour 1 with s1–s11) | green, 23.8 s |
 | End-to-end, run 2 | 9 | green, 21.6 s |
 
@@ -118,14 +122,14 @@ says so.
 
 | Break | Expected to fail | Went red? | Notes |
 |---|---|---|---|
-| Query all domains instead of the user's own (`destroy` and the presenter) | PHPStan (direct `WatchedDomain` query); B4 and B5 isolation tests; E10 | | |
-| `<` becomes `<=` in `HealthClassifier` | the 0-days boundary test | | |
-| `withoutRedirecting()` removed from `RdapClient` | the 302 test, E4 | | |
-| `mb_strtolower` instead of `strtolower` in `DomainName` | the Kelvin-sign test | | |
-| The 5,000-character cap removed from `AddDomainsRequest` | the oversized-paste test, E7 | | |
-| `RateLimited` removed from the job's middleware | the registry-limit test | | |
-| The T19 environment check removed from `RdapBootstrap` | the production-guard test | | |
-| The controller calls `RdapClient` directly | the arch test: the web app never calls a registry | | |
+| Query all domains instead of the user's own (`destroy` and the presenter) | PHPStan (direct `WatchedDomain` query); B4 and B5 isolation tests; E10 | **Yes**, all three | `WatchedDomain::query()` in `index` (the presenter's input) and `destroy`: PHPStan 2 errors (the T1 rule); "removes nothing when user B sends user A's ids (T1)" and "shows a user only their own rows (T1)" failed; E10 failed (A's rows gone) |
+| `<` becomes `<=` in `HealthClassifier` | the 0-days boundary test | **Yes** | "classifies by whole UTC days left": both 0-days cases (later today, earlier today) failed, Expired instead of Expiring soon |
+| `withoutRedirecting()` removed from `RdapClient` | the 302 test, E4 | **Yes**, both | "does not follow a redirect …(T6)" errored: it tried to follow to `169.254.169.254`, which `preventStrayRequests` blocked; the tour failed at s6 (E4): the redirect row read "No answer within 5 seconds" instead of "(HTTP 302)" |
+| `mb_strtolower` instead of `strtolower` in `DomainName` | the Kelvin-sign test | **No at first; yes after `e7eaeed`** | The Kelvin tests stayed green (all 141 unit and arch tests): the ASCII check runs first. The new arch test (`AsciiCaseTest`: no multibyte case functions in `App\Watchlist` or `App\Rdap`) fails on this break, and on `mb_strtolower` in the parser's `ldhName` check |
+| The 5,000-character cap removed from `AddDomainsRequest` | the oversized-paste test, E7 | **Yes**, both | "adds nothing from a paste over 5,000 characters (T9)" failed; E7 failed: no "That's more than 5,000 characters" error |
+| `RateLimited` removed from the job's middleware | the registry-limit test | **Yes** | "waits in the queue once the registry lookup limit is reached (T10)" failed (PHPStan stayed green, as expected) |
+| The T19 environment check removed from `RdapBootstrap` | the production-guard test | **Yes** | `overridesAllowed()` returning `true`: "ignores every override in production …(T19)" and both cases of "refuses plain http and a port in production …(T19)" failed |
+| The controller calls `RdapClient` directly | the arch test: the web app never calls a registry | **Yes** | `store` looking up each name: "the web app never calls a registry" failed ("Expecting 'App\Http' not to use 'App\Rdap\RdapClient'") |
 
 ### Failure drills
 
@@ -213,6 +217,7 @@ Everything the gates, the AI reviews, the review briefs, the sabotage checks and
 | 53 | Integrator | `scripts/e2e.sh` ran `npx playwright test`; without `e2e/node_modules`, npx runs whatever Playwright it finds or installs (without asking when not on a terminal), outside the lockfile and the audit. Approved by the human as a T15 addition | `90fb073` | None automated (shell). Checked on a scratch copy of the script: without the bin it refuses (exit 1) before writing anything; with it, it goes on to the next guard. `npx --no-install` in a folder without Playwright refuses to install it |
 | 54 | 4.3, first end-to-end run | E10 failed: Playwright follows a 302 with the same method and body, so the forged DELETE, redirected to its own URL, repeated ten times until the write limit answered 429 (ten `count: 0` log lines) | `01347a3` | E10 now sends it without following redirects and asserts the 302 back to the watchlist |
 | 55 | 4.3, first end-to-end run | The tour failed at s9: the polite live region (3B finding 7, row 21) carries the same words as the visible "Removed 2 domains.", so the text locator matched two elements | `81c64cc` | Tour s9 checks the visible message, not the live region |
+| 56 | 4.4, sabotage row 4 | `mb_strtolower` in `DomainName` left every test green: the ASCII check before lowercasing already refuses the Kelvin sign, so the `strtolower` half of T8's control had no test (the same break in the parser's `ldhName` check was also uncaught) | `e7eaeed` | `tests/Arch/AsciiCaseTest.php`: no `mb_strtolower`, `mb_strtoupper` or `mb_convert_case` in `App\Watchlist` or `App\Rdap`; red on both breaks |
 
 ### Review
 
