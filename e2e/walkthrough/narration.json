@@ -79,7 +79,7 @@
         {
             "id": "s4",
             "step": "Summary and reasons",
-            "explain": "At the top of the sheet: \"Added 8.\" and each invalid entry with its reason from the copy deck. The duplicate is collapsed. The four invalid entries are back in the box, so the sheet stays open until Esc closes it; the summary then stays above the list, where every row shows Checking….",
+            "explain": "At the top of the sheet: \"Added 8.\" and each invalid entry with its reason from the copy deck. The duplicate is collapsed. The four invalid entries are back in the box, so the sheet stays open until Esc closes it; the summary then stays above the list, where every row shows Checking…",
             "states": [],
             "code": [
                 "app/Watchlist/DomainName.php#tryFromInput",
