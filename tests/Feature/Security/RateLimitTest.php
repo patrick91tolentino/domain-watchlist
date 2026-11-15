@@ -74,3 +74,20 @@ it('refuses the 61st watchlist read in a minute with a 429 (T10)', function (): 
 
     $this->get(route('watchlist.index'))->assertTooManyRequests();
 });
+
+it('says the registration wait in singular and plural minutes', function (int $secondsLater, string $wait): void {
+    $allowed = config()->integer('watchlist.limits.registrations_per_hour');
+
+    foreach (range(1, $allowed) as $number) {
+        $this->post(route('register.store'), registrationPayload($number));
+        auth()->logout();
+    }
+
+    $this->travel($secondsLater)->seconds();
+
+    $this->post(route('register.store'), registrationPayload($allowed + 1))
+        ->assertSessionHasErrors(['email' => "Too many accounts created from this address. Try again in {$wait}."]);
+})->with([
+    'one minute left' => [3570, '1 minute'],
+    'two minutes left' => [3510, '2 minutes'],
+]);

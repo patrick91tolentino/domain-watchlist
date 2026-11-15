@@ -30,9 +30,11 @@ class CreateNewUser implements CreatesNewUsers
         $key = $this->throttleKey($limit);
 
         if (RateLimiter::tooManyAttempts($key, $limit->maxAttempts)) {
+            $minutes = (int) ceil(RateLimiter::availableIn($key) / 60);
+            $wait = $minutes === 1 ? '1 minute' : "{$minutes} minutes";
+
             throw ValidationException::withMessages([
-                'email' => 'Too many accounts created from this address. Try again in '
-                    . (int) ceil(RateLimiter::availableIn($key) / 60) . ' minutes.',
+                'email' => "Too many accounts created from this address. Try again in {$wait}.",
             ]);
         }
 
