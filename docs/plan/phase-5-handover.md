@@ -60,8 +60,12 @@ clone runs the demo and the end-to-end suite; the README and the security model 
   `validateCsrfTokens`, `PreventRequestForgery` or `withoutMiddleware` in `app/`, `bootstrap/`, `config/`,
   `routes/`, `resources/` or `database/`: no CSRF exceptions. `composer qa` green (324 tests).
 
-- [ ] **5.3 The screenshot.** The demo (`composer dev`), logged in as `demo@example.com`, results filled in,
+- [x] **5.3 The screenshot.** The demo (`composer dev`), logged in as `demo@example.com`, results filled in,
   saved as `docs/screenshot.png`. Commit it with 5.1 or on its own: `docs: add a screenshot`
+  Done: taken at 16:21 with the locked Playwright's Chromium (1280×800, 2× scale) on the `composer dev` the human
+  had started at 16:19, so it wasn't started or stopped here, and port 8000 is still theirs. It shows the 8
+  seeded rows, 7 OK and the random name Not registered, all filled in from 4.2, and "Demo user": no email, no
+  other data; no console error; the PNG holds no metadata chunks. `composer qa` green (324 tests).
 
 - [ ] **5.4 Before pushing:**
     - `git ls-files | grep -E '(^|/)\.env|\.sqlite' | grep -v '\.env\.example$'` → nothing
