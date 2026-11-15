@@ -41,11 +41,13 @@ Read-only for this track: everything Phase 2 froze, including the real fixtures 
   ASCII-only `strtolower` before the filter (`CLIENT HOLD` kept, the Kelvin-sign `Keep` dropped); Cc and Cf stripped
   (U+202E test); `composer qa` green, 180 tests.
 
-- [ ] **A2 Classify health.** `HealthClassifier::classify()`, following "Health" in `a1-requirements.md`. Tests use
+- [x] **A2 Classify health.** `HealthClassifier::classify()`, following "Health" in `a1-requirements.md`. Tests use
   a fixed "today": 31, 30, 0 and −1 days left; `redemption period` with a 2099 date; `pending delete`; no expiry
   date; failed; never checked; not registered.
   Check: `composer qa`.
   Commit: `feat(watchlist): classify domain health`
+  Done: 18 tests (31/30/0/−1 days, UTC midnight, redemption and pending delete with 2099, no date, failed with the
+  `{code}` filled, never checked, not registered, the threshold from config via the container); `composer qa` green, 198 tests.
 
 - [ ] **A3 Order by expiry.** `ExpiryOrder::sort()`, following "Sorting" in `a1-requirements.md`, with a test for each
   rule and for ties.
