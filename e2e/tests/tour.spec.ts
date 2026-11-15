@@ -79,10 +79,13 @@ const URGENCY_ORDER = [
 
 const SCRIPT_PASTE = 'ok-e2e-test.com <img src=x onerror=window.__xss=1>.com';
 
+// config('watchlist.limits.writes_per_minute'): the next write is refused.
 const WRITES_PER_MINUTE = 10;
-// The tour's earlier writes share the limiter's one-minute window, which can
-// end mid-loop when recording: then a fresh window needs 11 more writes.
-const MAX_WRITES = 2 * WRITES_PER_MINUTE + 1;
+const LIMITED_WRITE = WRITES_PER_MINUTE + 1;
+// Recording is slow enough for the limiter's one-minute window, which opened at
+// the tour's first write, to end mid-loop; the fresh window then needs
+// LIMITED_WRITE more. So at most WRITES_PER_MINUTE + LIMITED_WRITE in all.
+const MAX_WRITES = WRITES_PER_MINUTE + LIMITED_WRITE;
 
 type Marked = Window & { __xss?: number; __noReload?: boolean };
 
@@ -208,19 +211,39 @@ async function removeDomains(page: Page, recorder: Recorder) {
     await recorder.pace(READ_MS);
 }
 
-async function hitRateLimit(page: Page, recorder: Recorder) {
-    for (let write = 1; write <= MAX_WRITES; write += 1) {
-        const props = await pasteAndReadProps(page, 'ok-e2e-test.com');
-        if (typeof props.rateLimitedFor === 'number') {
-            break;
+// Every write the tour sends, so the rate limit can be pinned to the right one.
+function countWrites(page: Page): () => number {
+    let writes = 0;
+    page.on('request', (request) => {
+        const isWrite = ['POST', 'DELETE'].includes(request.method());
+        if (isWrite && new URL(request.url()).pathname === '/watchlist') {
+            writes += 1;
         }
+    });
+
+    return () => writes;
+}
+
+async function hitRateLimit(
+    page: Page,
+    tour: { recorder: Recorder; writes: () => number },
+) {
+    const lastWrite = recording ? MAX_WRITES : LIMITED_WRITE;
+    let limited = false;
+    while (!limited && tour.writes() < lastWrite) {
+        const props = await pasteAndReadProps(page, 'ok-e2e-test.com');
+        limited = typeof props.rateLimitedFor === 'number';
+    }
+    expect(limited, `rate limited by write ${lastWrite}`).toBe(true);
+    if (!recording) {
+        expect(tour.writes(), 'the write that was refused').toBe(LIMITED_WRITE);
     }
     await expect(page.getByTestId('rate-limit-message')).toHaveText(
         /^Too many requests\. Try again in \d+ seconds?\.$/,
     );
     // The first write of the loop added it back, so the list isn't empty.
     await expect(page.getByTestId('row-ok-e2e-test.com')).toBeVisible();
-    await recorder.pace(READ_MS);
+    await tour.recorder.pace(READ_MS);
 }
 
 async function switchUser(page: Page, recorder: Recorder) {
@@ -233,6 +256,7 @@ async function switchUser(page: Page, recorder: Recorder) {
 
 test('the main flow @tour', async ({ page, recorder }) => {
     test.setTimeout(recording ? 300_000 : 120_000);
+    const writes = countWrites(page);
 
     await recorder.chapter('s1', async () => {
         await login(page, 1);
@@ -246,6 +270,8 @@ test('the main flow @tour', async ({ page, recorder }) => {
     await recorder.chapter('s7', () => showUrgencyOrder(page, recorder));
     await recorder.chapter('s8', () => pasteScript(page, recorder));
     await recorder.chapter('s9', () => removeDomains(page, recorder));
-    await recorder.chapter('s10', () => hitRateLimit(page, recorder));
+    await recorder.chapter('s10', () =>
+        hitRateLimit(page, { recorder, writes }),
+    );
     await recorder.chapter('s11', () => switchUser(page, recorder));
 });
