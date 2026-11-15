@@ -96,7 +96,7 @@ the host, because it reads the source files and `git`.
   `node --test e2e/walkthrough/` 41/41 (adds: no `innerHTML` in the template); `composer qa` green. The pause
   toggle needs a recording, so Phase 4 checks it.
 
-- [ ] **D3 The script.** `scripts/walkthrough.sh`, on the host:
+- [x] **D3 The script.** `scripts/walkthrough.sh`, on the host:
     1. `set -euo pipefail`. Refuse to run with uncommitted changes under `app/`, `bootstrap/`, `config/`,
        `database/`, `routes/`, `resources/` or `e2e/`, so the excerpts and links match a commit.
     2. Unless `--build-only`: `RECORD=1 ./scripts/e2e.sh` (track 3C's script records the tour into
@@ -110,6 +110,11 @@ the host, because it reads the source files and `git`.
 
   Check: `shellcheck scripts/walkthrough.sh` if installed, otherwise a careful read. The real run is in Phase 4.
   Commit: `build(walkthrough): add the walkthrough script`
+  Done: shellcheck isn't installed, so a careful read plus `bash -n`. Exercised: an untracked file under `e2e/`
+  is refused (exit 1, listed); an unknown flag exits 2; `--build-only` with no recording stops at the
+  builder's refusal and leaves `docs/walkthrough/` untouched; the remote conversion gives
+  `https://github.com/<owner>/<repo>` for SSH, `ssh://`, `https://user@`, `https://user:token@` and plain
+  forms; the replace-and-copy step, run by hand on the sample, removes stale files.
 
 - [ ] **D4 Gate.** `node --test e2e/walkthrough/` green. Run the **AI review** (see "How the build is checked"
   in `README.md`) and fix what it confirms. Fill in `Finished:`, write the **Review brief** below, and add a
