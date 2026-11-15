@@ -1,6 +1,15 @@
-// E1, E7, E10's forged request and E12, each with its own seeded user.
+// E1, E7, E10's forged request, E12 and the add sheet's closing rules, each
+// with its own seeded user.
 import type { WatchlistPageProps } from '../../resources/js/types/watchlist';
-import { expect, login, paste, PASSWORD, test, xsrfRequest } from './helpers';
+import {
+    closeAddSheet,
+    expect,
+    login,
+    paste,
+    PASSWORD,
+    test,
+    xsrfRequest,
+} from './helpers';
 
 const rows = '[data-testid^="row-"]';
 
@@ -95,4 +104,27 @@ test('E12: the security headers are set and X-Powered-By is not', async ({
     expect(headers).not.toHaveProperty('x-powered-by');
     // The CSP watcher in helpers.ts fails this test, and every other one, on a
     // violation in the console.
+});
+
+test('the add sheet closes after a clean add and the summary shows on the page', async ({
+    page,
+}) => {
+    await login(page, 8);
+    await paste(page, 'ok-e2e-test.com');
+
+    // Nothing left to fix (D8 AddSheet): closed, focus on the header's button.
+    await expect(page.getByTestId('add-sheet')).toBeHidden();
+    await expect(page.getByTestId('add-summary')).toContainText('Added 1.');
+    await expect(page.getByTestId('open-add-sheet')).toBeFocused();
+});
+
+test('Esc closes the add sheet and returns focus to its button', async ({
+    page,
+}) => {
+    await login(page, 9);
+    await page.getByTestId('open-add-sheet').click();
+    await expect(page.getByTestId('add-sheet')).toBeVisible();
+    await expect(page.getByTestId('paste-input')).toBeFocused();
+
+    await closeAddSheet(page);
 });

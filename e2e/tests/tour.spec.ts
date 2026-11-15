@@ -5,8 +5,10 @@ import type { Page } from '@playwright/test';
 import type { WatchlistPageProps } from '../../resources/js/types/watchlist';
 
 import {
+    closeAddSheet,
     expect,
     login,
+    openAddSheet,
     paste,
     pasteAndReadProps,
     QUEUE_TIMEOUT,
@@ -98,6 +100,7 @@ const MAX_WRITES = WRITES_PER_MINUTE + LIMITED_WRITE;
 type Marked = Window & { __xss?: number; __noReload?: boolean };
 
 const rows = (page: Page) => page.locator('[data-testid^="row-"]');
+const sheet = (page: Page) => page.getByTestId('add-sheet');
 
 const escapeRegExp = (text: string) =>
     text.replaceAll(/[.*+?^${}()|[\]\\/]/g, String.raw`\$&`);
@@ -106,13 +109,19 @@ async function showEmptyWatchlist(page: Page, recorder: Recorder) {
     await expect(page.getByTestId('empty-state')).toContainText(
         'No domains yet.',
     );
+    // The toolbar stays on the empty list, disabled (A2, S0).
+    await expect(page.getByTestId('select-all')).toBeDisabled();
     await expect(page.getByTestId('remove-selected')).toBeDisabled();
-    for (const testId of [
-        'paste-input',
-        'add-button',
+    // The paste box and Add button are in the sheet, so s3 rings them.
+    await ringControls(page, recorder, [
+        'open-add-sheet',
         'select-all',
         'remove-selected',
-    ]) {
+    ]);
+}
+
+async function ringControls(page: Page, recorder: Recorder, testIds: string[]) {
+    for (const testId of testIds) {
         // So a missing control fails every run, not only the recording.
         await expect(page.getByTestId(testId)).toBeVisible();
         await recorder.spotlight(testId, SPOTLIGHT_MS);
@@ -130,17 +139,25 @@ async function pasteMixedList(
         names[0],
         ...INVALID.map((invalid) => invalid.entry),
     ].join('\n');
+    // The list is empty, so the empty state's button opens the sheet.
+    await openAddSheet(page);
+    await expect(page.getByTestId('paste-input')).toBeFocused();
+    await ringControls(page, recorder, ['paste-input', 'add-button']);
     await page.getByTestId('paste-input').fill(text);
     await recorder.pace(READ_MS);
+    // Invalid entries are left to fix, so the sheet stays open (D8 AddSheet).
     const added = await pasteAndReadProps(page, text);
-    await expect(page.getByTestId('add-summary')).toBeVisible();
+    await expect(sheet(page).getByTestId('add-summary')).toBeVisible();
 
     return added;
 }
 
 async function showSummary(page: Page, recorder: Recorder) {
-    await expect(page.getByTestId('add-summary')).toContainText('Added 8.');
-    const invalidList = page.getByTestId('add-summary-invalid');
+    // At the top of the sheet, which stays open while entries are left to fix.
+    await expect(sheet(page).getByTestId('add-summary')).toContainText(
+        'Added 8.',
+    );
+    const invalidList = sheet(page).getByTestId('add-summary-invalid');
     for (const { entry, reason } of INVALID) {
         await expect(invalidList).toContainText(`${entry}: ${reason}`);
     }
@@ -151,6 +168,7 @@ async function showSummary(page: Page, recorder: Recorder) {
     await expect(box).not.toHaveValue(/e2e-test/);
     // Short, so the next chapter still sees the rows before the first poll.
     await recorder.pace(READ_MS / 3);
+    await closeAddSheet(page);
 }
 
 async function showChecking(
@@ -210,17 +228,19 @@ async function showUrgencyOrder(page: Page, recorder: Recorder) {
 
 async function pasteScript(page: Page, recorder: Recorder) {
     await paste(page, `ok-e2e-test.com ${SCRIPT_ENTRY}`);
-    const summary = page.getByTestId('add-summary');
+    // An invalid entry keeps the sheet open, with the summary at its top.
+    const summary = sheet(page).getByTestId('add-summary');
     await expect(summary).toContainText('Nothing added.');
     await expect(summary).toContainText('1 already on your list.');
     await expect(summary).toContainText('1 not valid:');
     // One entry, shown as literal text.
-    await expect(page.getByTestId('add-summary-invalid')).toContainText(
+    await expect(sheet(page).getByTestId('add-summary-invalid')).toContainText(
         `${SCRIPT_ENTRY}: ${SCRIPT_REASON}`,
     );
     await expect(page.locator('img[onerror]')).toHaveCount(0);
     expect(await page.evaluate(() => (window as Marked).__xss)).toBeUndefined();
     await recorder.pace(READ_MS);
+    await closeAddSheet(page);
 }
 
 async function confirmRemoval(page: Page, count: number) {
@@ -271,7 +291,10 @@ async function hitRateLimit(
     if (!recording) {
         expect(tour.writes(), 'the write that was refused').toBe(LIMITED_WRITE);
     }
-    await expect(page.getByTestId('rate-limit-message')).toHaveText(
+    // A refused write leaves the paste to send again: the sheet stays open,
+    // with the message at its top. Each clean add before it closed the sheet,
+    // and paste() opened it again.
+    await expect(sheet(page).getByTestId('rate-limit-message')).toHaveText(
         /^Too many requests\. Try again in \d+ seconds?\.$/,
     );
     // The first write of the loop added it back, so the list isn't empty.
@@ -282,6 +305,7 @@ async function hitRateLimit(
 async function switchUser(page: Page, recorder: Recorder) {
     await page.context().clearCookies();
     await login(page, 2);
+    await expect(page.getByTestId('open-add-sheet')).toBeVisible();
     await expect(page.getByTestId('empty-state')).toBeVisible();
     await expect(rows(page)).toHaveCount(0);
     await recorder.pace(READ_MS);
@@ -293,7 +317,7 @@ test('the main flow @tour', async ({ page, recorder }) => {
 
     await recorder.chapter('s1', async () => {
         await login(page, 1);
-        await expect(page.getByTestId('paste-input')).toBeVisible();
+        await expect(page.getByTestId('open-add-sheet')).toBeVisible();
     });
     await recorder.chapter('s2', () => showEmptyWatchlist(page, recorder));
     const added: { props?: WatchlistPageProps } = {};

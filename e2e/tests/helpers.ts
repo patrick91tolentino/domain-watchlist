@@ -51,13 +51,48 @@ export async function login(page: Page, userNumber: number): Promise<void> {
     await expect(page).toHaveURL(/\/watchlist$/);
 }
 
+// Opens the add sheet unless it's open: from the empty state while the list is
+// empty, otherwise from the header (A1, "UI contract").
+export async function openAddSheet(page: Page): Promise<void> {
+    const sheet = page.getByTestId('add-sheet');
+    if (await sheet.isVisible()) {
+        return;
+    }
+    const emptyStateAdd = page.getByTestId('empty-state-add');
+    const trigger = (await emptyStateAdd.isVisible())
+        ? emptyStateAdd
+        : page.getByTestId('open-add-sheet');
+    await trigger.click();
+    await expect(sheet).toBeVisible();
+}
+
+// Esc closes the sheet and gives focus back to the header's button (A2).
+export async function closeAddSheet(page: Page): Promise<void> {
+    await page.keyboard.press('Escape');
+    await expect(page.getByTestId('add-sheet')).toBeHidden();
+    await expect(page.getByTestId('open-add-sheet')).toBeFocused();
+}
+
 export async function paste(page: Page, text: string): Promise<void> {
+    await openAddSheet(page);
     await page.getByTestId('paste-input').fill(text);
     await page.getByTestId('add-button').click();
 }
 
+type AnsweredProps = WatchlistPageProps & { errors?: Record<string, string> };
+
+// D8's AddSheet: an add closes the sheet only when nothing is left to fix.
+function leavesSomethingToFix(props: AnsweredProps): boolean {
+    return (
+        typeof props.rateLimitedFor === 'number' ||
+        (props.summary?.invalid.length ?? 0) > 0 ||
+        Object.keys(props.errors ?? {}).length > 0
+    );
+}
+
 // Pastes, then returns the props of the page the add redirects to. Waiting for
-// that followed GET, not the redirect itself, means the page has its answer.
+// that followed GET, not the redirect itself, means the page has its answer;
+// waiting for the sheet to open or close means the next step starts settled.
 export async function pasteAndReadProps(
     page: Page,
     text: string,
@@ -68,11 +103,15 @@ export async function pasteAndReadProps(
             new URL(response.url()).pathname === '/watchlist',
     );
     await paste(page, text);
-    const body = (await (await followed).json()) as {
-        props: WatchlistPageProps;
+    const { props } = (await (await followed).json()) as {
+        props: AnsweredProps;
     };
+    const sheet = page.getByTestId('add-sheet');
+    await (leavesSomethingToFix(props)
+        ? expect(sheet).toBeVisible()
+        : expect(sheet).toBeHidden());
 
-    return body.props;
+    return props;
 }
 
 // A request made by hand, outside the page, with the session's CSRF token: what
