@@ -75,6 +75,15 @@ clone runs the demo and the end-to-end suite; the README and the security model 
     - `git log --format='%an <%ae>' | sort -u` → only the repo-local identity (and the Claude co-author)
     - **[you]** the private checks in your own checklist, outside the repo
 
+  Automated part, run at 16:22 (not ticked: the **[you]** check remains): `.env`/SQLite files: nothing.
+  Local paths: 3 lines, each the pattern quoted in rule text (`CLAUDE.md:78`, `phase-3d-walkthrough.md:52`, this
+  file's line above), no real local path. Emails: 77 lines; outside `@example.com`, `@example.org` and
+  `@example.net` only URL user info in credential-stripping tests and their record (`x:tok`, `user` and
+  `user:secret` before `github.com` or `rdap.verisign.com`: Open questions); the kit's two mixed-case addresses in
+  `ProfileUpdateTest` are example.com. Identities: one, the repo-local no-reply address (the Claude
+  co-author is a trailer, not an author). Also, not in the list: `npm audit --audit-level=high` 0 vulnerabilities
+  at the root and in `e2e/`; `composer audit` no advisories (run by `composer update --lock`).
+
 - [ ] **5.5 Push.** `git push -u origin main` (the remote was added in Phase 0). **[you]** CI is green on
   GitHub, the end-to-end job included. If it isn't, fix it in a commit and push again.
 
@@ -96,4 +105,34 @@ clone runs the demo and the end-to-end suite; the README and the security model 
 - **Stage A's and the practice runs' hours.** The README's time section needs them in hours, but no phase file
   records them. They read `TODO` in `README.md` until the human gives them; fill them in before the push (5.5).
 
+- **The `kit` tag isn't on GitHub.** The walkthrough builder diffs against the local tag `kit` (`2e778c6`, Phase 1),
+  and `git push -u origin main` pushes no tags (`git ls-remote --tags origin` lists none). On a fresh clone,
+  `./scripts/walkthrough.sh`, which the README says re-records the walkthrough, would fail at `git diff kit`; 5.7
+  doesn't run it, so it wouldn't show. Options: (a) at 5.5 also run `git push origin kit`, a ref to a commit
+  already in `main`; (b) say in the README that re-recording needs the tag. Proposed: (a).
+
+- **5.4's local-path check** expects nothing and finds three lines that quote the pattern itself (the rule in
+  `CLAUDE.md`, the builder's refusal in `phase-3d-walkthrough.md`, and 5.4's own command). Accept them as rule
+  text, or reword them?
+
+- **5.4's email check** expects only `@example.com` and `noreply`. Outside the example domains it finds fake
+  credentials in URLs, the inputs of the credential-stripping tests, not email addresses:
+  `tests/Feature/Rdap/RdapBootstrapTest.php:82`–`83` (T6: user info `user` and `user:secret` on
+  `rdap.verisign.com`), `e2e/walkthrough/build.test.mjs:401` (T14: user info `x:tok` on `github.com`) and
+  `phase-3d-walkthrough.md:136` (3D's `Done:` note quoting the same test URLs). Left as they are. Also one
+  address each at the reserved `example.org` and `example.net`, in `build.test.mjs:367` and `:383`, the inputs of
+  T20's refusal of emails outside example.com. Accept all of these as test data, or change them?
+
 ## Handover
+
+- **2026-11-15 16:24.** Last step: 5.3, plus 5.4's automated checks (above; 5.4 unticked). Next: **5.4's [you]
+  step**, the human's private checklist outside the repo, and the answers to the Open questions (Stage A's and the
+  practice runs' hours for the README's `TODO`s; the `kit` tag; how 5.4 treats the local-path and URL user-info
+  matches). Then 5.5, the push, only on the human's go-ahead. Done since the start: 5.1 (`4901ab9`), 5.2
+  (`977a5f0`), 5.3 (`40b7f4c`); and two changes the human asked for: PHP 8.5 required in `composer.json`
+  (`a2e248b`: `composer update --lock` moved only the lock's content hash and platform line; `composer validate`
+  and `composer qa` green), and a Requirements section in the README (`4f1f123`). Surprises: the human started
+  `composer dev` at 16:19 (port 8000, Vite with `public/hot`), so the screenshot was taken on it and nothing was
+  started or stopped here; it's still running. Corrections to the requested Requirements: `curl` isn't a PHP
+  extension Composer requires, but the command is, for `scripts/e2e.sh`; Vite's 5173 is its default, not set in
+  the config. Nothing of this session's is left running.
