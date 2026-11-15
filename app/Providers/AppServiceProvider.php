@@ -29,6 +29,9 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        // PHP's built-in server sends it on every response, including ones no middleware sees (T13).
+        header_remove('X-Powered-By');
+
         $this->configureDefaults();
         $this->configureRateLimiters();
     }
