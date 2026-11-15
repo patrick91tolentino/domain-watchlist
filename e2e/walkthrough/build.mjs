@@ -317,12 +317,26 @@ export function reviewDirectly(changedFiles, namedFiles, context) {
     return changedFiles
         .filter((file) =>
             REVIEWED_DIRECTORIES.some((directory) =>
-                file.startsWith(directory),
+                file.path.startsWith(directory),
             ),
         )
-        .filter((file) => !named.has(file))
-        .sort()
-        .map((file) => ({ path: file, url: blobUrl(context, file, null) }));
+        .filter((file) => !named.has(file.path))
+        .sort((left, right) => left.path.localeCompare(right.path))
+        .map((file) => ({
+            path: file.path,
+            deleted: file.deleted,
+            url: file.deleted ? null : blobUrl(context, file.path, null),
+        }));
+}
+
+export function parseChangedFiles(nameStatus) {
+    return nameStatus
+        .split('\n')
+        .filter((line) => line !== '')
+        .map((line) => {
+            const [status, file] = line.split('\t');
+            return { path: file, deleted: status === 'D' };
+        });
 }
 
 function mergeSteps(input, problems) {
@@ -607,13 +621,20 @@ function parseCli(argv) {
 function changedSinceKit(root, commit) {
     const output = execFileSync(
         'git',
-        ['diff', '--name-only', '--end-of-options', 'kit', commit],
+        [
+            'diff',
+            '--name-status',
+            '--no-renames',
+            '--end-of-options',
+            'kit',
+            commit,
+        ],
         {
             cwd: root,
             encoding: 'utf8',
         },
     );
-    return output.split('\n').filter((line) => line !== '');
+    return parseChangedFiles(output);
 }
 
 function main(argv) {

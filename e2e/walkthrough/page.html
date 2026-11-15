@@ -443,6 +443,15 @@
                 return item;
             }
 
+            function reviewItem(file) {
+                return file.deleted
+                    ? element(
+                          'li',
+                          `${file.path} (deleted since the starter kit)`,
+                      )
+                    : testItem(file);
+            }
+
             function renderScreenshot(step) {
                 const holder = byId('now-screenshot');
                 holder.replaceChildren();
@@ -661,7 +670,7 @@
                 const files = data.review.reviewDirectly;
                 byId('review-directly').replaceChildren(
                     ...(files.length > 0
-                        ? files.map(testItem)
+                        ? files.map(reviewItem)
                         : [
                               element(
                                   'li',

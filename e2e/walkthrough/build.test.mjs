@@ -18,6 +18,7 @@ import {
     buildFromDisk,
     buildWalkthrough,
     findSymbolLine,
+    parseChangedFiles,
     readSourceAt,
     resolveCode,
     reviewDirectly,
@@ -128,6 +129,10 @@ function validInput(overrides = {}) {
         commit: COMMIT,
         ...overrides,
     };
+}
+
+function modified(...paths) {
+    return paths.map((file) => ({ path: file, deleted: false }));
 }
 
 function withNarration(change) {
@@ -456,7 +461,7 @@ describe('refusals', () => {
 
 describe('the review map', () => {
     it('lists changed files no step or source line names, under Review directly', () => {
-        const changed = [
+        const changed = modified(
             'app/Watchlist/DomainName.php',
             'app/Http/Controllers/WatchlistController.php',
             'app/Models/User.php',
@@ -465,18 +470,42 @@ describe('the review map', () => {
             'tests/Unit/DomainNameTest.php',
             'docs/plan/README.md',
             'composer.json',
-        ];
+        );
         const { merged } = buildWalkthrough(
             validInput({ changedFiles: changed }),
         );
         assert.deepEqual(merged.review.reviewDirectly, [
             {
                 path: 'app/Models/User.php',
+                deleted: false,
                 url: `${REPO}/blob/${COMMIT}/app/Models/User.php`,
             },
             {
                 path: 'resources/js/app.tsx',
+                deleted: false,
                 url: `${REPO}/blob/${COMMIT}/resources/js/app.tsx`,
+            },
+        ]);
+    });
+
+    it('lists a file deleted since the kit as deleted, without a link', () => {
+        const changed = parseChangedFiles(
+            'M\tapp/Models/User.php\nD\tapp/Http/Controllers/DashboardController.php\n',
+        );
+        const listed = reviewDirectly(changed, [], {
+            repo: REPO,
+            commit: COMMIT,
+        });
+        assert.deepEqual(listed, [
+            {
+                path: 'app/Http/Controllers/DashboardController.php',
+                deleted: true,
+                url: null,
+            },
+            {
+                path: 'app/Models/User.php',
+                deleted: false,
+                url: `${REPO}/blob/${COMMIT}/app/Models/User.php`,
             },
         ]);
     });
@@ -484,7 +513,12 @@ describe('the review map', () => {
     it('filters only by the reviewed directories', () => {
         const context = { repo: REPO, commit: COMMIT };
         const listed = reviewDirectly(
-            ['bootstrap/app.php', 'config/a.php', 'database/b.php', 'e2e/x.ts'],
+            modified(
+                'bootstrap/app.php',
+                'config/a.php',
+                'database/b.php',
+                'e2e/x.ts',
+            ),
             [],
             context,
         );
@@ -619,7 +653,7 @@ describe('the sample', () => {
                 states: path.join(sample, 'state-machine.mmd'),
                 recording: sample,
                 out,
-                changedFiles: ['app/Models/User.php'],
+                changedFiles: modified('app/Models/User.php'),
                 repo: REPO,
                 commit: execFileSync('git', ['rev-parse', 'HEAD'], {
                     cwd: HERE,
