@@ -265,6 +265,13 @@ Everything the gates, the AI reviews, the review briefs, the sabotage checks and
   T15 addition.** Done in `fix(e2e): run only the locked Playwright`, with T15's control and proof in
   `docs/security.md`.
 
+- **The chapter track from a local file (Finding 57).** Opened as a local file, Chromium refuses
+  `chapters.vtt` for the video's `<track>` and logs an error; everything else on the page works from the
+  inlined data, and on GitHub Pages the track loads. A1 says the page "also works when opened as a local file".
+  Options: (a) accept it and say so in the README (the page works locally, the browser's own chapter track
+  doesn't); (b) fix it in the template: the page builds the track from the inlined chapters with a Blob URL, so
+  nothing is fetched (a builder test can assert the template has no `src="chapters.vtt"`). Which?
+
 ## Handover
 
 - **2026-11-15 14:56.** Last step: 4.1, with the integration fixes. Next: **4.2, the human's step**: run
@@ -278,3 +285,13 @@ Everything the gates, the AI reviews, the review briefs, the sabotage checks and
   `resources/js/app.tsx` still fell back to "Laravel" (fixed, Finding 52). `e2e.sh` ran three times for E12
   only (green; red twice under the sabotage in Finding 48, each put back with `git restore`).
 
+- **2026-11-15 16:00.** Last step: 4.7 (`469f6e9`). Next: **4.8, the human's review**, then 4.9. Done since the
+  last entry: 4.2 recorded; 4.3 green twice after two spec fixes; 4.4 all eight sabotage checks caught, one after
+  strengthening (`e7eaeed`); 4.5 drills (the network one simulated, as the human decided); 4.6 ground truth all
+  match; 4.7 recorded and built. Nothing is running; the demo database holds the seeded rows as the human left
+  them. Surprises: Playwright's request API repeats a DELETE on a 302 (Finding 54); the multibyte sabotage was
+  invisible to the tests (Finding 56); the chapter track fails from a local file (Finding 57, Open questions).
+  For 4.8, open `docs/walkthrough/index.html` and turn on "Pause before each step". Places to look at first:
+  s4 (0.9 s) and s5 (1.6 s) are short, and "Checking…" shows only at s4's end and s5's start; s9 keeps its title
+  "Remove two, confirmed" (the D9 box's label) though it also empties the list; in recording mode the limiter's
+  window can restart, so s10's refused write may come later than the 11th; Review directly lists 79 files.
