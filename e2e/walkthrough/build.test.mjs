@@ -159,11 +159,20 @@ function inlineData(html) {
     return JSON.parse(match[1]);
 }
 
-describe('toVttTime', () => {
+describe('WebVTT', () => {
     it('writes HH:MM:SS.mmm', () => {
         assert.equal(toVttTime(0), '00:00:00.000');
         assert.equal(toVttTime(59_999), '00:00:59.999');
         assert.equal(toVttTime(3_723_004), '01:02:03.004');
+    });
+
+    it('writes one WebVTT cue per step, titled with its id and name', () => {
+        const { vtt } = buildWalkthrough(validInput());
+        assert.match(vtt, /^WEBVTT\n\n/);
+        assert.match(
+            vtt,
+            /s2\n00:00:01\.000 --> 00:00:02\.500\ns2 · Paste a mixed list/,
+        );
     });
 });
 
@@ -216,215 +225,225 @@ describe('findSymbolLine', () => {
     });
 });
 
-describe('refusals', () => {
-    /** @type {Array<[string, ReturnType<typeof validInput>, RegExp]>} */
-    const cases = [
-        [
-            'a step with no explain',
-            withNarration((n) => (n.steps[0].explain = ' ')),
-            /s1 has no explain/,
-        ],
-        [
-            'a step with no code',
-            withNarration((n) => (n.steps[1].code = [])),
-            /s2 has no code/,
-        ],
-        [
-            'a step with no tests',
-            withNarration((n) => (n.steps[1].tests = [])),
-            /s2 has no tests/,
-        ],
-        [
-            'a step with no states list',
-            withNarration((n) => delete n.steps[0].states),
-            /s1 has no states list/,
-        ],
-        [
-            'a step with no title',
-            withNarration((n) => (n.steps[1].step = ' ')),
-            /s2 has no title/,
-        ],
-        [
-            'a narration with no checks list',
-            withNarration((n) => delete n.checks),
-            /the narration has no checks list/,
-        ],
-        [
-            'ids out of order',
-            withNarration((n) => (n.steps[1].id = 's3')),
-            /ids must be s1…sN in order/,
-        ],
-        [
-            'a step with no chapter',
-            validInput({ chapters: [{ id: 's1', startMs: 0, endMs: 1000 }] }),
-            /s2 has no chapter/,
-        ],
-        [
-            'chapters out of time order',
-            validInput({
-                chapters: [
-                    { id: 's1', startMs: 0, endMs: 1000 },
-                    { id: 's2', startMs: 500, endMs: 2500 },
-                ],
-            }),
-            /time order/,
-        ],
-        [
-            'a chapter whose start is not before its end',
-            validInput({
-                chapters: [
-                    { id: 's1', startMs: 1000, endMs: 1000 },
-                    { id: 's2', startMs: 1000, endMs: 2500 },
-                ],
-            }),
-            /chapter s1 needs startMs < endMs/,
-        ],
-        [
-            'a flow box with no step',
-            validInput({ flowText: `${FLOW}\n  s2 --> s3["Extra"]` }),
-            /flow.mmd uses s3/,
-        ],
-        [
-            'a dashed box with no source line',
-            validInput({ flowText: FLOW.replace(/^.*%% source.*$/m, '') }),
-            /dashed box x_cancel with no %% source line/,
-        ],
-        [
-            'a code file that does not exist',
-            withNarration((n) => (n.steps[0].code = ['app/Missing.php'])),
-            /app\/Missing.php names a file that doesn't exist/,
-        ],
-        [
-            'a code symbol that is not defined',
-            withNarration(
-                (n) =>
-                    (n.steps[1].code = [
-                        'app/Watchlist/DomainName.php#fromString',
-                    ]),
+/** @type {Array<[string, ReturnType<typeof validInput>, RegExp]>} */
+const REFUSAL_CASES = [
+    [
+        'a step with no explain',
+        withNarration((n) => (n.steps[0].explain = ' ')),
+        /s1 has no explain/,
+    ],
+    [
+        'a step with no code',
+        withNarration((n) => (n.steps[1].code = [])),
+        /s2 has no code/,
+    ],
+    [
+        'a step with no tests',
+        withNarration((n) => (n.steps[1].tests = [])),
+        /s2 has no tests/,
+    ],
+    [
+        'a step with no states list',
+        withNarration((n) => delete n.steps[0].states),
+        /s1 has no states list/,
+    ],
+    [
+        'a step with no title',
+        withNarration((n) => (n.steps[1].step = ' ')),
+        /s2 has no title/,
+    ],
+    [
+        'a narration with no checks list',
+        withNarration((n) => delete n.checks),
+        /the narration has no checks list/,
+    ],
+    [
+        'ids out of order',
+        withNarration((n) => (n.steps[1].id = 's3')),
+        /ids must be s1…sN in order/,
+    ],
+    [
+        'a step with no chapter',
+        validInput({ chapters: [{ id: 's1', startMs: 0, endMs: 1000 }] }),
+        /s2 has no chapter/,
+    ],
+    [
+        'chapters out of time order',
+        validInput({
+            chapters: [
+                { id: 's1', startMs: 0, endMs: 1000 },
+                { id: 's2', startMs: 500, endMs: 2500 },
+            ],
+        }),
+        /time order/,
+    ],
+    [
+        'a chapter whose start is not before its end',
+        validInput({
+            chapters: [
+                { id: 's1', startMs: 1000, endMs: 1000 },
+                { id: 's2', startMs: 1000, endMs: 2500 },
+            ],
+        }),
+        /chapter s1 needs startMs < endMs/,
+    ],
+    [
+        'a flow box with no step',
+        validInput({ flowText: `${FLOW}\n  s2 --> s3["Extra"]` }),
+        /flow.mmd uses s3/,
+    ],
+    [
+        'a dashed box with no source line',
+        validInput({ flowText: FLOW.replace(/^.*%% source.*$/m, '') }),
+        /dashed box x_cancel with no %% source line/,
+    ],
+    [
+        'a code file that does not exist',
+        withNarration((n) => (n.steps[0].code = ['app/Missing.php'])),
+        /app\/Missing.php names a file that doesn't exist/,
+    ],
+    [
+        'a code symbol that is not defined',
+        withNarration(
+            (n) =>
+                (n.steps[1].code = ['app/Watchlist/DomainName.php#fromString']),
+        ),
+        /#fromString names a symbol that isn't defined/,
+    ],
+    [
+        'a code symbol that is only called there',
+        withNarration(
+            (n) =>
+                (n.steps[1].code = [
+                    'app/Http/Controllers/WatchlistController.php#tryFromInput',
+                ]),
+        ),
+        /#tryFromInput names a symbol that isn't defined/,
+    ],
+    [
+        'a symbol mentioned only in a comment',
+        {
+            ...withNarration(
+                (n) => (n.steps[0].code = ['routes/web.php#handle']),
             ),
-            /#fromString names a symbol that isn't defined/,
-        ],
-        [
-            'a code symbol that is only called there',
-            withNarration(
-                (n) =>
-                    (n.steps[1].code = [
-                        'app/Http/Controllers/WatchlistController.php#tryFromInput',
-                    ]),
-            ),
-            /#tryFromInput names a symbol that isn't defined/,
-        ],
-        [
-            'a symbol mentioned only in a comment',
-            {
-                ...withNarration(
-                    (n) => (n.steps[0].code = ['routes/web.php#handle']),
-                ),
-                readSource: withSources({
-                    'routes/web.php': '<?php\n// the function handle runs\n',
-                }),
-            },
-            /#handle names a symbol that isn't defined/,
-        ],
-        [
-            'a source line whose symbol is not defined',
-            validInput({ flowText: FLOW.replace('#destroy', '#cancel') }),
-            /#cancel names a symbol that isn't defined/,
-        ],
-        [
-            'a test file that does not exist',
-            withNarration((n) => (n.steps[1].tests = ['tests/Missing.php'])),
-            /tests\/Missing.php names a file that doesn't exist/,
-        ],
-        [
-            'a state proof file that does not exist',
-            withNarration(
-                (n) => (n.stateProofs.LookingUp = ['tests/Gone.php']),
-            ),
-            /tests\/Gone.php names a file that doesn't exist/,
-        ],
-        [
-            'a step state that is not in D3',
-            withNarration((n) => (n.steps[1].states = ['Paused'])),
-            /s2 shows state Paused, which isn't in state-machine.mmd/,
-        ],
-        [
-            'a D3 state that no step shows and no test proves',
-            withNarration((n) => (n.stateProofs = {})),
-            /state LookingUp is neither shown by a step nor named in stateProofs/,
-        ],
-        [
-            'a local path in the narration',
-            withNarration((n) => (n.steps[0].explain = `See ${LOCAL_PATH}`)),
-            /the narration contains a local path/,
-        ],
-        [
-            'an email outside example.com in the narration',
-            withNarration((n) => (n.checks = ['Ask reviewer@example.org.'])),
-            /the narration contains an email address outside @example.com/,
-        ],
-        [
-            'a local path in an excerpt',
-            validInput({
-                readSource: withSources({
-                    'routes/web.php': `<?php\n// ${LOCAL_PATH}\n`,
-                }),
+            readSource: withSources({
+                'routes/web.php': '<?php\n// the function handle runs\n',
             }),
-            /the excerpt of routes\/web.php contains a local path/,
-        ],
-        [
-            'an email outside example.com in an excerpt',
-            validInput({
-                readSource: withSources({
-                    'routes/web.php': "<?php\n$to = 'ops@example.net';\n",
-                }),
+        },
+        /#handle names a symbol that isn't defined/,
+    ],
+    [
+        'a source line whose symbol is not defined',
+        validInput({ flowText: FLOW.replace('#destroy', '#cancel') }),
+        /#cancel names a symbol that isn't defined/,
+    ],
+    [
+        'a test file that does not exist',
+        withNarration((n) => (n.steps[1].tests = ['tests/Missing.php'])),
+        /tests\/Missing.php names a file that doesn't exist/,
+    ],
+    [
+        'a state proof file that does not exist',
+        withNarration((n) => (n.stateProofs.LookingUp = ['tests/Gone.php'])),
+        /tests\/Gone.php names a file that doesn't exist/,
+    ],
+    [
+        'a step state that is not in D3',
+        withNarration((n) => (n.steps[1].states = ['Paused'])),
+        /s2 shows state Paused, which isn't in state-machine.mmd/,
+    ],
+    [
+        'a D3 state that no step shows and no test proves',
+        withNarration((n) => (n.stateProofs = {})),
+        /state LookingUp is neither shown by a step nor named in stateProofs/,
+    ],
+    [
+        'a local path in the narration',
+        withNarration((n) => (n.steps[0].explain = `See ${LOCAL_PATH}`)),
+        /the narration contains a local path/,
+    ],
+    [
+        'an email outside example.com in the narration',
+        withNarration((n) => (n.checks = ['Ask reviewer@example.org.'])),
+        /the narration contains an email address outside @example.com/,
+    ],
+    [
+        'a local path in an excerpt',
+        validInput({
+            readSource: withSources({
+                'routes/web.php': `<?php\n// ${LOCAL_PATH}\n`,
             }),
-            /the excerpt of routes\/web.php contains an email address outside @example.com/,
-        ],
-        [
-            'a path outside the repository',
-            withNarration((n) => (n.steps[0].code = ['../outside.php'])),
-            /outside the repository/,
-        ],
-        [
-            'a repo URL that is not https',
-            validInput({ repo: 'javascript:alert(1)' }),
-            REPO_SHAPE,
-        ],
-        [
-            'a repo URL with user info or a token (T14)',
-            validInput({
-                repo: 'https://x:tok@github.com/owner/domain-watchlist',
+        }),
+        /the excerpt of routes\/web.php contains a local path/,
+    ],
+    [
+        'an email outside example.com in an excerpt',
+        validInput({
+            readSource: withSources({
+                'routes/web.php': "<?php\n$to = 'ops@example.net';\n",
             }),
-            REPO_SHAPE,
-        ],
-        [
-            'a repo URL with an odd-case host',
-            validInput({ repo: 'https://GitHub.com/owner/domain-watchlist' }),
-            REPO_SHAPE,
-        ],
-        [
-            'a repo URL with a port',
-            validInput({
-                repo: 'https://github.com:443/owner/domain-watchlist',
-            }),
-            REPO_SHAPE,
-        ],
-        [
-            'a repo URL on another host',
-            validInput({ repo: 'https://gitlab.com/owner/domain-watchlist' }),
-            REPO_SHAPE,
-        ],
-    ];
+        }),
+        /the excerpt of routes\/web.php contains an email address outside @example.com/,
+    ],
+    [
+        'a path outside the repository',
+        withNarration((n) => (n.steps[0].code = ['../outside.php'])),
+        /outside the repository/,
+    ],
+    [
+        'a repo URL that is not https',
+        validInput({ repo: 'javascript:alert(1)' }),
+        REPO_SHAPE,
+    ],
+    [
+        'a repo URL with user info or a token (T14)',
+        validInput({
+            repo: 'https://x:tok@github.com/owner/domain-watchlist',
+        }),
+        REPO_SHAPE,
+    ],
+    [
+        'a repo URL with an odd-case host',
+        validInput({ repo: 'https://GitHub.com/owner/domain-watchlist' }),
+        REPO_SHAPE,
+    ],
+    [
+        'a repo URL with a port',
+        validInput({
+            repo: 'https://github.com:443/owner/domain-watchlist',
+        }),
+        REPO_SHAPE,
+    ],
+    [
+        'a repo URL on another host',
+        validInput({ repo: 'https://gitlab.com/owner/domain-watchlist' }),
+        REPO_SHAPE,
+    ],
+    [
+        'a commit that is not a hex SHA',
+        validInput({ commit: 'HEAD' }),
+        /the commit must be a hex SHA/,
+    ],
+    [
+        'a state proof for a state that is not in D3',
+        withNarration(
+            (n) => (n.stateProofs.Paused = ['tests/Unit/DomainNameTest.php']),
+        ),
+        /stateProofs names Paused, which isn't in state-machine.mmd/,
+    ],
+];
 
-    for (const [name, input, pattern] of cases) {
+describe('refusals', () => {
+    for (const [name, input, pattern] of REFUSAL_CASES) {
         it(`refuses ${name}`, () => assertRefused(input, pattern));
     }
 
     it('accepts the valid input, example.com addresses included', () => {
         assert.doesNotThrow(() => buildWalkthrough(validInput()));
     });
+});
 
+describe('the command line', () => {
     it('refuses a bad commit before any git command can run', () => {
         const scratch = mkdtempSync(path.join(os.tmpdir(), 'walkthrough-cli-'));
         const written = path.join(scratch, 'written');
@@ -459,7 +478,7 @@ describe('refusals', () => {
     });
 });
 
-describe('the review map', () => {
+describe('Review directly', () => {
     it('lists changed files no step or source line names, under Review directly', () => {
         const changed = modified(
             'app/Watchlist/DomainName.php',
@@ -488,6 +507,26 @@ describe('the review map', () => {
         ]);
     });
 
+    it('filters only by the reviewed directories', () => {
+        const context = { repo: REPO, commit: COMMIT };
+        const listed = reviewDirectly(
+            modified(
+                'bootstrap/app.php',
+                'config/a.php',
+                'database/b.php',
+                'e2e/x.ts',
+            ),
+            [],
+            context,
+        );
+        assert.deepEqual(
+            listed.map((file) => file.path),
+            ['bootstrap/app.php', 'config/a.php', 'database/b.php'],
+        );
+    });
+});
+
+describe('a file deleted since the kit', () => {
     it('lists a file deleted since the kit as deleted, without a link', () => {
         const changed = parseChangedFiles(
             'M\tapp/Models/User.php\nD\tapp/Http/Controllers/DashboardController.php\n',
@@ -509,25 +548,9 @@ describe('the review map', () => {
             },
         ]);
     });
+});
 
-    it('filters only by the reviewed directories', () => {
-        const context = { repo: REPO, commit: COMMIT };
-        const listed = reviewDirectly(
-            modified(
-                'bootstrap/app.php',
-                'config/a.php',
-                'database/b.php',
-                'e2e/x.ts',
-            ),
-            [],
-            context,
-        );
-        assert.deepEqual(
-            listed.map((file) => file.path),
-            ['bootstrap/app.php', 'config/a.php', 'database/b.php'],
-        );
-    });
-
+describe('the merge', () => {
     it('merges the timings, the screenshots, the code and the tests into the narration', () => {
         const { merged } = buildWalkthrough(validInput());
         const [login, paste] = merged.steps;
@@ -564,7 +587,9 @@ describe('the review map', () => {
             'tests/Unit/DomainNameTest.php',
         );
     });
+});
 
+describe('excerpts', () => {
     it('cuts an excerpt at 40 lines', () => {
         const long = Array.from(
             { length: 100 },
@@ -576,15 +601,6 @@ describe('the review map', () => {
         assert.equal(
             merged.steps[0].review.code[0].excerpt.split('\n').length,
             40,
-        );
-    });
-
-    it('writes one WebVTT cue per step, titled with its id and name', () => {
-        const { vtt } = buildWalkthrough(validInput());
-        assert.match(vtt, /^WEBVTT\n\n/);
-        assert.match(
-            vtt,
-            /s2\n00:00:01\.000 --> 00:00:02\.500\ns2 · Paste a mixed list/,
         );
     });
 });
@@ -606,6 +622,23 @@ describe('the page', () => {
         assert.ok(data.steps[0].review.code[0].excerpt.includes(PAYLOAD));
     });
 
+    it('puts text into the page only as text', () => {
+        assert.ok(
+            !/innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(
+                TEMPLATE,
+            ),
+        );
+    });
+
+    it('inlines the diagrams and marks the missing video', () => {
+        const data = inlineData(buildWalkthrough(validInput()).html);
+        assert.equal(data.video, null);
+        assert.equal(data.diagrams.flow, FLOW);
+        assert.equal(data.diagrams.states, STATES);
+    });
+});
+
+describe("the page's only third-party script (T20)", () => {
     it('loads Mermaid from jsDelivr at a pinned version with an integrity hash (T20)', () => {
         const { html } = buildWalkthrough(validInput());
         const scripts = [
@@ -625,19 +658,8 @@ describe('the page', () => {
         assert.ok(!/@import|url\(\s*['"]?https?:/.test(TEMPLATE));
     });
 
-    it('puts text into the page only as text', () => {
-        assert.ok(
-            !/innerHTML|outerHTML|insertAdjacentHTML|document\.write/.test(
-                TEMPLATE,
-            ),
-        );
-    });
-
-    it('inlines the diagrams and marks the missing video', () => {
-        const data = inlineData(buildWalkthrough(validInput()).html);
-        assert.equal(data.video, null);
-        assert.equal(data.diagrams.flow, FLOW);
-        assert.equal(data.diagrams.states, STATES);
+    it('runs Mermaid at its strict security level', () => {
+        assert.match(TEMPLATE, /securityLevel: 'strict'/);
     });
 });
 
